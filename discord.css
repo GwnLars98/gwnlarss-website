@@ -384,3 +384,4 @@ label.blok > * { margin-top: 6px; font-weight: 400; }
   .acties li { grid-template-columns: minmax(0, 1fr); }
   .zoekbalk select { width: 100%; }
 }
+.vel .snel input:checked { background: var(--label); }
