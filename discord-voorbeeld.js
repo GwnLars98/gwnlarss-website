@@ -8,20 +8,25 @@ const alle = w => Object.fromEntries(SOORTEN.map(s => [s, w]));
 const leeg = () => ({
   welkom: { aan: false, kanaal: null, titel: 'Welkom bij {server}!', tekst: 'Leuk dat je er bent, {lid}!', kleur: '#5865F2' },
   afscheid: { aan: false, kanaal: null, tekst: '{naam} heeft de server verlaten.' },
-  autorol: { aan: false, rol: null },
+  autorol: { aan: false, rol: null, rolBots: null },
+  rolmenu: { aan: false, kanaal: null, titel: 'Kies je rollen', tekst: '', meerdere: true, rollen: [] },
+  socials: { aan: false, kanaal: null, rol: null, opruimen: true, tekstLive: '🔴 **{naam}** is live op {platform}!', tekstPost: '**{naam}** heeft een nieuwe {soort} op {platform}!', lijst: [] },
   logboek: { aan: false, kanaal: null, kanalen: alle(null), soorten: alle(true) },
-  moderatie: { aan: false, woorden: [], invites: false, mentions: false, flood: false, ip: false, timeoutMinuten: 10, banBijHerhaling: false },
-  levels: { aan: false, kanaal: null, tekst: '{lid} is nu **level {level}**!' },
+  moderatie: {
+    aan: false, woorden: [], flood: false, floodAantal: 5, floodSeconden: 5, herhaal: false, mentions: false, mentionsMax: 5, caps: false, emoji: false, invites: false, links: false, linksMag: [], ip: false,
+    straf: 'timeout', timeoutMinuten: 10, herhaling: 'niets', naAantal: 2, nieuwAccount: 'niets', nieuwDagen: 7, nietKanalen: [], nietRollen: [],
+  },
+  levels: { aan: false, kanaal: null, tekst: '{lid} is nu **level {level}**!', beloningen: [] },
   eigenkanaal: { aan: false, kanaal: null, naam: "🔊 {naam}'s kanaal" },
 });
 const maak = (id, naam, leden, kanalen, voice, rollen) => ({
   id, naam, icoon: null, leden,
   kanalen: kanalen.map(([k, groep, kan = true], i) => ({ id: `${id}1${i}`, naam: k, groep, kan })),
   voice: voice.map((k, i) => ({ id: `${id}2${i}`, naam: k, groep: 'Voice' })),
-  rollen: rollen.map(([r, bezwaar = null], i) => ({ id: `${id}3${i}`, naam: r, kleur: null, bezwaar })),
+  rollen: rollen.map(([r, bezwaar = null], i) => ({ id: `${id}3${i}`, naam: r, kleur: null, bezwaar, ping: true })), magEveryone: true, socialStatus: {}, acties: [],
   instellingen: leeg(), opSlot: {}, problemen: {}, levels: { aantal: 0, top: [] }, jij: { naam: 'Sam', avatar: null }, kanWissen: true,
 });
-const ROLLEN = [['Eigenaar', 'geeft beheerrechten'], ['Moderator', 'geeft beheerrechten'], ["GwnLarss Studio's", 'hoort bij een bot of koppeling'], ['Vaste kijker'], ['Lid']];
+const ROLLEN = [['Eigenaar', 'geeft beheerrechten'], ['Moderator', 'geeft beheerrechten'], ["GwnLarss Studio's", 'hoort bij een bot of koppeling'], ['Vaste kijker'], ['Meldingen'], ['Minecraft'], ['Lid']];
 
 const huiskamer = maak('1001', 'De Huiskamer', 128, [['welkom', 'Info'], ['mededelingen', 'Info', false], ['algemeen', 'Kletsen'], ['memes', 'Kletsen'], ['levels', 'Kletsen'], ['logboek', 'Team']], ['Maak je eigen kanaal', 'Samen gamen'], ROLLEN);
 const kanaal = naam => huiskamer.kanalen.find(k => k.naam === naam).id;
@@ -30,6 +35,13 @@ Object.assign(huiskamer.instellingen.logboek, { aan: true, kanaal: kanaal('logbo
 Object.assign(huiskamer.instellingen.moderatie, { aan: true, invites: true, flood: true, woorden: ['sukkel'] });
 Object.assign(huiskamer.instellingen.levels, { aan: true, kanaal: kanaal('levels') });
 huiskamer.levels = { aantal: 61, top: [['Noor', 12, 8140], ['Joost', 9, 4890], ['Sam', 7, 3015], ['Bibi', 7, 2870], ['Driss', 5, 1720]].map(([naam, level, xp]) => ({ naam, level, xp })) };
+
+const rol = naam => huiskamer.rollen.find(x => x.naam === naam).id;
+Object.assign(huiskamer.instellingen.rolmenu, { aan: true, kanaal: kanaal('welkom'), tekst: 'Klik aan wat bij je past.', rollen: [{ rol: rol('Meldingen'), uitleg: 'wil een ping als er iemand live is' }, { rol: rol('Minecraft'), uitleg: 'speelt mee op de server' }] });
+Object.assign(huiskamer.instellingen.levels, { beloningen: [{ level: 10, rol: rol('Vaste kijker') }] });
+Object.assign(huiskamer.instellingen.socials, { aan: true, kanaal: kanaal('algemeen'), rol: rol('Meldingen'), lijst: [{ platform: 'twitch', id: 'a', login: 'daan_plays', naam: 'daan_plays', avatar: null, live: true, posts: false }, { platform: 'tiktok', id: 'b', login: 'daanplays', naam: 'Daan', avatar: null, live: true, posts: true }] });
+huiskamer.socialStatus = { 'twitch:a': { live: true, fout: null } };
+huiskamer.acties = [['free_nitro_4820', 'Discord-invite link gepost', 'Timeout (10 min), 1e overtreding', 12], ['xKevinx', 'Flood (5 berichten in 5s)', 'Timeout (10 min), 1e overtreding', 340], ['bram.exe', 'Verboden taalgebruik gebruikt', 'Timeout (10 min), 2e overtreding', 1600]].map(([wie, reden, actie, min]) => ({ wie, reden, actie, op: Date.now() - min * 60000 }));
 
 const servers = [huiskamer, maak('1002', 'Minecraft-avond', 23, [['algemeen', null], ['bouwplannen', null], ['staf', null]], ['Maak je eigen kanaal', 'Mijnschacht'], ROLLEN)];
 const zonderBot = [maak('1003', 'Voetbal op zondag', 16, [['algemeen', null], ['opstelling', null]], ['Maak je eigen kanaal'], ROLLEN)];
@@ -43,13 +55,20 @@ export async function api(pad, body) {
   const s = servers.find(x => x.id === id) ?? fout('Deze server bestaat niet in het voorbeeld.', 403);
   if (actie === 'bewaar') {
     const { module, waarden: v } = kopie(body), oud = s.instellingen[module];
-    if (module === 'autorol') { if (v.aan && !v.rol) fout('Kies eerst een rol.'); } else if (v.aan && !v.kanaal && !['moderatie', 'levels'].includes(module)) {
+    if (module === 'autorol') { if (v.aan && !v.rol && !v.rolBots) fout('Kies eerst een rol.'); } else if (v.aan && !v.kanaal && !['moderatie', 'levels'].includes(module)) {
       fout(module === 'logboek' ? 'Het logkanaal is nog niet gekozen.' : module === 'eigenkanaal' ? 'Het voicekanaal is nog niet gekozen.' : 'Het kanaal is nog niet gekozen.');
     }
-    if (module === 'moderatie') v.timeoutMinuten = Math.min(1440, Math.max(1, Math.round(v.timeoutMinuten) || 10));
-    s.instellingen[module] = Object.fromEntries(Object.keys(oud).map(k => [k, v[k] ?? (k === 'kanaal' || k === 'rol' ? null : oud[k])]));
+    if (module === 'rolmenu' && v.aan && !v.rollen.length) fout('Voeg minstens één rol toe.');
+    for (const k of ['timeoutMinuten', 'floodAantal', 'floodSeconden', 'mentionsMax', 'naAantal', 'nieuwDagen']) if (k in v) v[k] = Math.max(1, Math.round(v[k]) || oud[k]);
+    s.instellingen[module] = Object.fromEntries(Object.keys(oud).map(k => [k, v[k] ?? (['kanaal', 'rol', 'rolBots'].includes(k) ? null : oud[k])]));
   }
-  if (actie === 'wis') { s.instellingen = leeg(); s.levels = { aantal: 0, top: [] }; }
+  if (actie === 'zoek') {
+    const login = String(body.invoer).trim().replace(/^https?:\/\//, '').replace(/[/?#]+$/, '').split('/').pop().replace(/^@/, '').slice(0, 30);
+    if (!/^[\w.-]{2,}$/.test(login)) fout('Niet gevonden. Controleer de naam of plak de link van het profiel.', 404);
+    return { account: { platform: body.platform, id: login.toLowerCase(), login: login.toLowerCase(), naam: login, avatar: null, live: true, posts: ['youtube', 'tiktok'].includes(body.platform) } };
+  }
+  if (actie === 'deel') { if (!/^https:\/\//.test(String(body.link).trim())) fout('Plak de hele link, beginnend met https://'); return { tekst: 'In een echte server staat deze post nu in je kanaal.' }; }
+  if (actie === 'wis') { s.instellingen = leeg(); s.levels = { aantal: 0, top: [] }; s.acties = []; s.socialStatus = {}; }
   if (actie === 'test') return { tekst: `In een echte server staat dit bericht nu in #${s.kanalen.find(k => k.id === s.instellingen[body.module].kanaal)?.naam}.` };
   return kopie(s);
 }

@@ -24,6 +24,17 @@
         <path d="M26 62V47q0-9 9-9h50q9 0 9 9v15Z" fill="#ff4fa3"/><rect x="51" y="32" width="18" height="11" rx="3" fill="#c9c3d8" stroke-width="3.5"/>
         <text x="60" y="58" font-size="13" text-anchor="middle" fill="#fff" stroke="none">IK BEN</text><path d="M37 86q5-14 9-3t8-2 8 1 7-3 13 2" fill="none" stroke="#7a4be0" stroke-width="4.5"/>`,
     },
+    // pet met embleem
+    rolmenu: {
+      vorm: '<path d="M18 72Q16 28 58 26Q98 26 98 68L112 78Q116 88 100 90L26 88Q16 86 18 72Z"/><circle cx="58" cy="24" r="6"/>',
+      tek: `<path d="M18 74Q16 28 58 26Q98 26 98 70Z" fill="#4a9bf0"/><path d="M58 26Q40 44 40 73M58 26Q78 42 78 71" fill="none" stroke-width="3.5"/><path d="M62 70 98 66 112 78Q116 88 100 90L60 88Z" fill="#2f74bd"/><path d="M18 73 62 70 60 88 26 88Q17 86 18 73Z" fill="#4a9bf0"/>
+        <circle cx="58" cy="24" r="5" fill="#ffc94a" stroke-width="3.5"/><circle cx="59" cy="54" r="13" fill="#fff" stroke-width="3.5"/><text x="59" y="61" font-size="20" text-anchor="middle" fill="${INKT}" stroke="none">?</text>`,
+    },
+    // megafoon
+    socials: {
+      vorm: '<path d="M20 48 44 44 94 18V92L44 72 20 68Z"/><path d="M34 70H52L58 100H42Z"/><path d="M94 42q14 2 14 13t-14 13Z"/>',
+      tek: `<path d="M34 68H52L58 100H42Z" fill="#b32268"/><path d="M94 44q12 1 12 11t-12 11Z" fill="#c9c3d8"/><path d="M42 44 94 18V92L42 72Z" fill="#ff4fa3"/><path d="M18 46H42V72H18Q12 59 18 46Z" fill="#fff"/><path d="M82 24V86" stroke-width="4"/><path d="M54 52 70 45M54 63 70 68" stroke-width="3.5"/>`,
+    },
     // schrift met potlood
     logboek: {
       vorm: '<rect x="22" y="16" width="66" height="88" rx="8"/><path d="M98 34 110 42 78 96 64 102 66 88Z"/>',
