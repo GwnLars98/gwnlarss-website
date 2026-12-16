@@ -26,7 +26,7 @@
     clearTimeout(timer); timer = setTimeout(() => { meldingEl.hidden = true; }, fout ? 8000 : 3500);
   };
   async function api(pad, body) {
-    if (VOORBEELD) return (await import('/discord-voorbeeld.js?v=1')).api(pad, body);
+    if (VOORBEELD) return (await import('/discord-voorbeeld.js?v=2')).api(pad, body);
     let r;
     try {
       r = await fetch(`${API}/api/dashboard/${pad}`, { credentials: 'include', ...(body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) });
@@ -106,13 +106,31 @@
       el('div', { class: 'voice' }, el('span', {}, '🔊 Maak je eigen kanaal'), el('span', {}, "🔊 Noor's kanaal"), el('small', {}, 'Noor'), el('small', {}, 'Sam'))), berichten), uitleg);
   }
 
+  const LOS = [['levels', 2, 4, -9], ['moderatie', 25, 0, 7], ['welkom', 49, 8, -4], ['eigenkanaal', 75, 0, 10], ['logboek', 12, 50, 6], ['afscheid', 37, 52, -7], ['autorol', 62, 50, 5]];
+  function losseStickers() {
+    let boven = 1;
+    return el('div', { class: 'los', 'aria-hidden': 'true' }, LOS.map(([m, x, y, hoek]) => {
+      const st = glSticker(m);
+      st.style.cssText = `left:${x}%;top:${y}%;rotate:${hoek}deg`;
+      st.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'mouse' || e.button) return;   // met een vinger moet je gewoon kunnen scrollen
+        e.preventDefault(); st.setPointerCapture(e.pointerId); st.style.zIndex = ++boven; st.classList.add('vast');
+        const b = { x: e.clientX, y: e.clientY, dx: st._dx ?? 0, dy: st._dy ?? 0 };
+        const mee = v => { st._dx = b.dx + v.clientX - b.x; st._dy = b.dy + v.clientY - b.y; st.style.translate = `${st._dx}px ${st._dy}px`; };
+        const los = () => { st.classList.remove('vast'); st.removeEventListener('pointermove', mee); };
+        st.addEventListener('pointermove', mee); st.addEventListener('lostpointercapture', los, { once: true });
+      });
+      return st;
+    }));
+  }
+
   function start(fout) {
     account.replaceChildren();
     document.body.className = 'voor';
     document.title = "De Discord-bot van GwnLarss Studio's";
     toon(el('div', { class: 'start' },
       fout && el('div', { class: 'let-op' }, el('p', {}, fout)),
-      el('h1', {}, 'Zet mijn bot in jouw Discord'),
+      el('div', { class: 'start-kop' }, el('h1', {}, 'Zet mijn bot in jouw Discord'), losseStickers()),
       el('div', { class: 'start-twee' }, venster(),
         el('div', { class: 'start-tekst' },
           el('p', {}, 'Klik door de kanalen om te zien wat hij doet. Wil je hem ook? Log in, voeg hem toe aan je server en zet aan wat je nodig hebt. Wat je niet aanzet, doet hij niet.'),
@@ -166,7 +184,10 @@
   function overzicht() {
     const totaal = Object.keys(MODULES).length, aan = Object.keys(MODULES).filter(m => srv.instellingen[m].aan).length;
     return [el('h1', {}, srv.naam), el('p', { class: 'uitleg' }, `${leden(srv.leden)}. ${aan ? `${aan} van de ${totaal} onderdelen ${aan === 1 ? 'staat' : 'staan'} aan.` : 'Alles staat nog uit. Kies hieronder waar je mee wilt beginnen.'}`),
-      el('ul', { class: 'overzicht' }, Object.entries(MODULES).map(([m, [n, t]]) => el('li', {}, el('a', { href: `#${srv.id}/${m}` }, el('b', {}, n), el('span', { class: 'dim' }, srv.problemen[m]?.[0] ?? t), standEl(m))))),
+      el('ul', { class: 'vel' }, Object.entries(MODULES).map(([m, [n, t]]) => {
+        const aan = srv.instellingen[m].aan, let_op = srv.problemen[m]?.[0];
+        return el('li', {}, el('a', { href: `#${srv.id}/${m}` }, glSticker(m, !aan), el('b', {}, n), el('span', { class: `vel-stand${let_op ? ' let' : aan ? ' aan' : ''}` }, let_op ? 'Let op' : aan ? 'Aan' : 'Uit'), el('span', { class: 'vel-tekst' }, let_op ?? t)));
+      }), el('li', { class: 'vel-merk', 'aria-hidden': 'true' }, el('img', { src: '/gwnlarss-studios-emote.png', alt: '' }))),
       srv.kanWissen && el('div', { class: 'gevaar' }, el('h3', {}, 'Alles wissen'), el('p', { class: 'dim' }, 'Verwijdert alle instellingen en levels van deze server. Dit kan niet ongedaan worden gemaakt.'),
         el('button', { class: 'knop stil klein', type: 'button', onclick: async () => {
           if (!confirm(`Alle instellingen en levels van ${srv.naam} definitief wissen?`)) return;
@@ -206,9 +227,21 @@
   const LID = { '{lid}': 'Vermelding van het lid', '{naam}': 'Naam van het lid', '{server}': 'Naam van je server', '{aantal}': 'Aantal leden' };
   const kies = (...k) => Object.fromEntries(k.map(x => [x, LID[x]]));
 
+  function kleurVeld(waarde) {
+    const vrij = el('input', { type: 'color', name: 'kleur', value: waarde, 'aria-label': 'Eigen kleur' });
+    const stalen = [['#ff4fa3', 'Roze'], ['#7a4be0', 'Paars'], ['#4a9bf0', 'Blauw'], ['#4cc38a', 'Groen'], ['#ffc94a', 'Geel'], ['#ed4245', 'Rood']].map(([k, n]) => {
+      const b = el('button', { type: 'button', class: 'staal', 'aria-label': n, title: n, onclick: () => { vrij.value = k; vrij.dispatchEvent(new Event('input', { bubbles: true })); } });
+      b.style.background = k; b._k = k;
+      return b;
+    });
+    const bij = () => stalen.forEach(b => b.setAttribute('aria-pressed', String(b._k === vrij.value.toLowerCase())));
+    vrij.addEventListener('input', bij); bij();
+    return el('fieldset', {}, el('legend', {}, 'Kleur van de rand'), el('div', { class: 'stalen' }, stalen, el('label', { class: 'vrij' }, vrij, 'Eigen kleur')));
+  }
+
   const FORM = {
     welkom: i => [veld('Kanaal', kanaalLijst('kanaal', i.kanaal, 'Kies een kanaal')), veld('Titel', tekstvak('titel', i.titel, 200, kies('{naam}', '{server}'), true)),
-      veld('Tekst', tekstvak('tekst', i.tekst, 1500, LID), 'Zet **sterretjes** om woorden die vet moeten zijn.'), veld('Kleur van de rand', el('input', { type: 'color', name: 'kleur', value: i.kleur }))],
+      veld('Tekst', tekstvak('tekst', i.tekst, 1500, LID), 'Zet **sterretjes** om woorden die vet moeten zijn.'), kleurVeld(i.kleur)],
     afscheid: i => [veld('Kanaal', kanaalLijst('kanaal', i.kanaal, 'Kies een kanaal')), veld('Tekst', tekstvak('tekst', i.tekst, 1000, kies('{naam}', '{server}', '{aantal}')))],
     autorol: i => {
       const s = el('select', { name: 'rol' }, el('option', { value: '' }, 'Kies een rol'), srv.rollen.map(r => el('option', { value: r.id, disabled: Boolean(r.bezwaar) && r.id !== i.rol }, r.bezwaar ? `${r.naam} (${r.bezwaar})` : r.naam)));
@@ -248,9 +281,12 @@
     return uit;
   }
 
+  let netAan = null;
   function moduleScherm(module) {
     const [naam, uitleg] = MODULES[module], i = srv.instellingen[module], letOp = srv.problemen[module];
-    const kop = [el('h1', {}, naam), el('p', { class: 'uitleg' }, uitleg), letOp && el('div', { class: 'let-op' }, letOp.map(t => el('p', {}, t)))];
+    const plaatje = glSticker(module, !i.aan);
+    if (netAan === module) { plaatje.classList.add('plak'); netAan = null; }
+    const kop = [el('div', { class: 'module-kop' }, plaatje, el('div', {}, el('h1', {}, naam), el('p', { class: 'uitleg' }, uitleg))), letOp && el('div', { class: 'let-op' }, letOp.map(t => el('p', {}, t)))];
     if (srv.opSlot[module]) return [...kop, el('p', {}, `Dit onderdeel staat ${i.aan ? 'aan' : 'uit'}. Om het te wijzigen heb je zelf in Discord het recht "${srv.opSlot[module]}" nodig.`)];
 
     const form = el('form', { novalidate: true }, schakel('aan', i.aan, `${naam} aanzetten`, null, true), FORM[module](i));
@@ -284,7 +320,7 @@
       try {
         const nieuw = await api(`server/${wie}/bewaar`, { module, waarden: lees(module, form) });
         meld('Opgeslagen.');
-        if (form.isConnected) { srv = nieuw; tekenServer(module); }
+        if (form.isConnected) { if (!i.aan && nieuw.instellingen[module].aan) netAan = module; srv = nieuw; tekenServer(module); }
       } catch (f) { fout(f); opslaan.disabled = false; opslaan.textContent = 'Opslaan'; }
     });
     tekenVoorbeeld();

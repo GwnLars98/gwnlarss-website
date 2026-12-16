@@ -25,7 +25,7 @@ const ROLLEN = [['Eigenaar', 'geeft beheerrechten'], ['Moderator', 'geeft beheer
 
 const huiskamer = maak('1001', 'De Huiskamer', 128, [['welkom', 'Info'], ['mededelingen', 'Info', false], ['algemeen', 'Kletsen'], ['memes', 'Kletsen'], ['levels', 'Kletsen'], ['logboek', 'Team']], ['Maak je eigen kanaal', 'Samen gamen'], ROLLEN);
 const kanaal = naam => huiskamer.kanalen.find(k => k.naam === naam).id;
-Object.assign(huiskamer.instellingen.welkom, { aan: true, kanaal: kanaal('welkom'), tekst: `Leuk dat je er bent, {lid}! Stel je even voor in <#${kanaal('algemeen')}>.`, kleur: '#ff4fa3' });
+Object.assign(huiskamer.instellingen.welkom, { aan: true, kanaal: kanaal('welkom'), tekst: 'Leuk dat je er bent, {lid}! Stel je even voor in **#algemeen**.', kleur: '#ff4fa3' });
 Object.assign(huiskamer.instellingen.logboek, { aan: true, kanaal: kanaal('logboek') });
 Object.assign(huiskamer.instellingen.moderatie, { aan: true, invites: true, flood: true, woorden: ['sukkel'] });
 Object.assign(huiskamer.instellingen.levels, { aan: true, kanaal: kanaal('levels') });

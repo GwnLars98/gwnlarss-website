@@ -101,20 +101,25 @@ form { max-width: 40rem; min-width: 0; }
 .veld > label, fieldset legend { display: block; font-weight: 600; margin-bottom: 6px; padding: 0; }
 .veld .tip { color: var(--dim); font-size: .93rem; margin-top: 6px; }
 input[type=text], input[type=number], select, textarea { width: 100%; min-height: 46px; padding: 10px 12px; border: 2px solid var(--lijn); border-radius: 8px; background: var(--vlak); }
-select { text-overflow: ellipsis; }
+select { appearance: none; text-overflow: ellipsis; padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12'%3E%3Cpath d='M2 2h14L9 10Z' fill='%23ff4fa3' stroke='%23ff4fa3' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
 input[type=number] { width: 8rem; }
 textarea { min-height: 130px; resize: vertical; line-height: 1.5; display: block; }
 input[type=color] { width: 64px; height: 46px; padding: 4px; border: 2px solid var(--lijn); border-radius: 8px; background: var(--vlak); cursor: pointer; }
 fieldset { border: 0; margin: 0 0 22px; padding: 0; min-width: 0; }
 .schakel { display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; cursor: pointer; min-width: 0; }
-.schakel input { appearance: none; flex: none; width: 46px; height: 26px; margin: 0; border-radius: 13px; background: #5b5277; position: relative; cursor: pointer; transition: background .15s; }
-.schakel input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
-.schakel input:checked { background: var(--paars); }
+.schakel input { appearance: none; flex: none; width: 48px; height: 28px; margin: 0; border: 3px solid var(--inkt); border-radius: 7px; background: #62567f; position: relative; cursor: pointer; transition: background .12s; }
+.schakel input::after { content: ''; position: absolute; left: 2px; top: 2px; width: 18px; height: 18px; border-radius: 3px; background: #fff; transition: transform .12s; }
+.schakel input:checked { background: var(--label); }
 .schakel input:checked::after { transform: translateX(20px); }
+.schakel.groot input { width: 96px; height: 42px; border-radius: 9px; box-shadow: 0 0 0 3px #fff; margin-left: 3px; }
+.schakel.groot input::before { content: 'UIT'; position: absolute; right: 12px; top: 0; font: 800 1.1rem/37px var(--display); color: #fff; }
+.schakel.groot input::after { left: 3px; top: 3px; width: 30px; height: 30px; border-radius: 5px; }
+.schakel.groot input:checked::before { content: 'AAN'; right: auto; left: 10px; }
+.schakel.groot input:checked::after { transform: translateX(54px); }
 .schakel b { font-weight: 600; display: block; }
 .schakel .dim { font-size: .93rem; display: block; }
-.schakel.groot { padding: 0 0 22px; }
-.schakel.groot b { font: 800 1.2rem/28px var(--display); }
+.schakel.groot { padding: 3px 0 24px; }
+.schakel.groot b { font: 800 1.2rem/42px var(--display); }
 .soort { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); gap: 14px; align-items: center; border-top: 1px solid var(--lijn); padding: 4px 0; }
 .codes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .codes button { border: 0; border-radius: 8px; background: var(--vlak2); padding: 5px 10px; min-height: 32px; font-size: .9rem; cursor: pointer; }
@@ -161,3 +166,58 @@ fieldset { border: 0; margin: 0 0 22px; padding: 0; min-width: 0; }
 .keuze h1, .inhoud h1 { text-shadow: 0 .03em 0 var(--paars), 0 .06em 0 var(--paars); }
 .strook { background: var(--goud); color: #2a1d00; font-weight: 600; padding: 10px clamp(16px, 3vw, 36px); margin-bottom: 14px; }
 .start-tekst .proef { color: #fff; font-weight: 600; display: inline-block; padding: 4px 0; margin-bottom: 14px; }
+
+/* ---------- stickers (discord-stickers.js) ---------- */
+.sticker { display: block; overflow: visible; }
+.sticker text { font-family: var(--display); font-weight: 800; }
+.sticker .snij { fill: #fff; stroke: #fff; }
+.start-kop { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: center; margin-bottom: clamp(26px, 4.5vh, 48px); }
+.start-kop h1 { margin: 0; }
+.los { position: relative; aspect-ratio: 2.05; }
+.los .sticker { position: absolute; width: 25%; cursor: grab; }
+.los .sticker:hover { scale: 1.06; }
+.los .sticker.vast { cursor: grabbing; scale: 1.12; }
+
+/* stickervel: lege plek = staat uit */
+.vel { list-style: none; margin: 8px 0 0; padding: 14px; max-width: 70rem; background: #ddd2f3; color: var(--inkt); border-radius: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 6px; }
+.vel a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-content: start; height: 100%; padding: 16px 16px 18px; border-radius: 9px; color: inherit; text-decoration: none; }
+.vel a:hover { background: #cdbeeb; }
+.vel a:focus-visible { outline-color: var(--inkt); }
+.vel .sticker { grid-column: 1 / -1; width: 124px; margin: 0 auto 12px; }
+.vel li:nth-child(odd) .sticker { rotate: -4deg; }
+.vel li:nth-child(even) .sticker { rotate: 5deg; }
+.vel a:hover .sticker:not(.leeg) { rotate: 0deg; }
+.vel .leeg .snij { fill: #c6b6e6; stroke: #c6b6e6; }
+.vel b { font: 800 1.2rem/1.2 var(--display); }
+.vel-stand { font: 800 1rem/1.45 var(--display); color: #5d4f7c; }
+.vel-stand.aan { color: #136b43; }
+.vel-stand.let { background: var(--goud); color: #2a1d00; border-radius: 5px; padding: 0 7px; align-self: start; }
+.vel-tekst { grid-column: 1 / -1; font-size: .93rem; line-height: 1.45; color: #43365f; }
+.vel-merk { display: grid; place-items: center; }
+.vel-merk img { width: 112px; height: auto; rotate: -6deg; }
+
+.module-kop { display: flex; align-items: center; gap: 22px; margin-bottom: 24px; }
+.module-kop .sticker { width: 112px; flex: none; rotate: -5deg; }
+.module-kop .leeg .snij { fill: var(--vlak2); stroke: var(--vlak2); }
+.module-kop .uitleg { margin: 8px 0 0; }
+.plak { animation: plak .28s cubic-bezier(.3, 0, .2, 1); }
+@keyframes plak { from { scale: 1.7; rotate: 14deg; opacity: 0; } 70% { scale: .94; opacity: 1; } }
+
+.stalen { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.staal { width: 42px; height: 42px; padding: 0; border: 3px solid var(--inkt); border-radius: 8px; cursor: pointer; }
+.staal[aria-pressed=true] { box-shadow: 0 0 0 3px #fff; }
+.vrij { display: flex; align-items: center; gap: 10px; margin-left: 6px; cursor: pointer; color: var(--dim); }
+.vrij input[type=color] { width: 52px; height: 42px; }
+
+@media (max-width: 820px) {
+  .start-kop { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .los { aspect-ratio: auto; display: flex; padding-left: 4px; }
+  .los .sticker { position: static; width: 17%; margin-right: -2.6%; flex: none; }
+  .vel { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 8px; }
+  .vel a { padding: 12px 10px 14px; grid-template-columns: minmax(0, 1fr); }
+  .vel .sticker { width: 92px; }
+  .vel-stand { justify-self: start; }
+  .module-kop { gap: 14px; align-items: flex-start; }
+  .module-kop .sticker { width: 76px; }
+}
+@media (prefers-reduced-motion: reduce) { .plak { animation: none; } }
