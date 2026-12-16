@@ -73,10 +73,28 @@
   const gegevens = () => ({ naam: srv.jij.naam, avatar: srv.jij.avatar, server: srv.naam, aantal: srv.leden, level: 5 });
 
   // ---------- schermen ----------
+  // losse stickers naast de kop, met de muis te verslepen
+  function losseStickers() {
+    let boven = 1;
+    return el('div', { class: 'los', 'aria-hidden': 'true' }, [['levels', 2, 2, -9], ['moderatie', 25, 0, 7], ['welkom', 50, 6, -4], ['eigenkanaal', 76, 0, 10], ['logboek', 11, 50, 6], ['afscheid', 37, 53, -7], ['autorol', 63, 49, 5]].map(([m, x, y, hoek]) => {
+      const p = glSticker(m);
+      p.style.cssText = `left:${x}%;top:${y}%;rotate:${hoek}deg`;
+      let dx = 0, dy = 0;
+      p.addEventListener('pointerdown', b => {
+        if (b.pointerType !== 'mouse' || b.button) return;   // met een vinger moet je gewoon kunnen scrollen
+        b.preventDefault(); p.setPointerCapture(b.pointerId); p.style.zIndex = ++boven;
+        const bx = dx, by = dy, mee = v => { dx = bx + v.clientX - b.clientX; dy = by + v.clientY - b.clientY; p.style.translate = `${dx}px ${dy}px`; };
+        p.addEventListener('pointermove', mee); p.addEventListener('lostpointercapture', () => p.removeEventListener('pointermove', mee), { once: true });
+      });
+      return p;
+    }));
+  }
+
   function start(fout) {
     account.replaceChildren();
     document.body.className = 'voor';
     document.title = "De Discord-bot van GwnLarss Studio's";
+    const kamer = glHuiskamer({ el, welkomVoorbeeld }), doe = (t, wat) => el('button', { type: 'button', onclick: () => kamer.doe[wat]() }, t);
     const inloggen = () => el('a', { class: 'knop', href: INLOGGEN }, 'Inloggen met Discord');
     toon(el('div', { class: 'start' },
       fout && el('div', { class: 'let-op' }, el('p', {}, fout)),
@@ -84,9 +102,9 @@
         el('div', {}, el('h1', {}, 'Zet mijn bot in jouw Discord'),
           el('p', {}, 'Hij zwaait nieuwe mensen binnen, gooit reclame eruit en houdt bij wie het meest kletst. Jij kiest wat aan staat.'),
           el('div', { class: 'rij' }, inloggen(), el('a', { class: 'knop wit', href: '?voorbeeld' }, 'Eerst uitproberen'))),
-        el('div', { class: 'tafereel' }, glBank(), el('img', { src: '/gwnlarss-studios-emote.png', alt: "GwnLarss Studio's" }))),
-      el('div', { class: 'tussenkop' }, el('h2', {}, 'Kom even binnen'), el('p', {}, 'De Huiskamer is een nagemaakte server. Typ iets, plak een invite-link of open je eigen voicekanaal en kijk wat de bot doet.')),
-      glHuiskamer({ el, bericht, welkomVoorbeeld }),
+        losseStickers()),
+      kamer,
+      el('p', { class: 'doe' }, 'Dit is een nepserver, dus ga je gang: ', doe('plak een invite-link', 'invite'), ', ', doe('scheld iemand uit', 'scheld'), ' of ', doe('typ een /', 'slash'), '. Daarna in #logboek kijken.'),
       el('div', { class: 'tussenkop' }, el('h2', {}, 'Dit zit erin'), el('p', {}, 'Klik op een sticker om te zien wat je kunt instellen.')),
       el('ul', { class: 'vel' }, Object.entries(MODULES).map(([m, [n, t]]) => el('li', {}, el('a', { href: `?voorbeeld#1001/${m}` }, glSticker(m), el('b', {}, n), el('span', { class: 'vel-tekst' }, t)))),
         el('li', { class: 'vel-merk', 'aria-hidden': 'true' }, el('img', { src: '/gwnlarss-studios-emote.png', alt: '' }))),
@@ -137,12 +155,39 @@
     if (nu) menu.scrollLeft = nu.offsetLeft - menu.offsetLeft - 16;
   }
 
+  let netAan = null;   // onderdeel dat zojuist is aangezet: die sticker wordt erop geplakt
+  function plakje(m, aan) {
+    const p = glSticker(m, !aan);
+    if (netAan === m) { p.classList.add('plak'); netAan = null; }
+    return p;
+  }
+  // aan en uit zetten vanuit het overzicht; mist er nog iets (een kanaal of rol), dan door naar de instellingen
+  function snelSchakel(m) {
+    const vak = el('input', { type: 'checkbox', role: 'switch', name: `snel-${m}`, checked: srv.instellingen[m].aan, disabled: Boolean(srv.opSlot[m]), 'aria-label': `${MODULES[m][0]} aan of uit`, onchange: async () => {
+      const aan = vak.checked, id = srv.id;
+      app.querySelectorAll('.vel input').forEach(x => { x.disabled = true; });
+      try {
+        const nieuw = await api(`server/${id}/bewaar`, { module: m, waarden: { ...srv.instellingen[m], aan } });
+        if (!vak.isConnected) return;
+        if (aan) netAan = m;
+        srv = nieuw; tekenServer();
+        app.querySelector(`[name="snel-${m}"]`)?.focus({ preventScroll: true });
+        meld(`${MODULES[m][0]} staat ${aan ? 'aan' : 'uit'}.`);
+      } catch (e) {
+        if (!vak.isConnected) return;
+        if (aan && e.status === 400) location.hash = `${id}/${m}`; else if (e.status !== 401) tekenServer();
+        fout(e);
+      }
+    } });
+    return el('label', { class: 'schakel snel', title: srv.opSlot[m] ? `Hiervoor heb je het recht "${srv.opSlot[m]}" nodig` : null }, vak);
+  }
+
   function overzicht() {
     const totaal = Object.keys(MODULES).length, aan = Object.keys(MODULES).filter(m => srv.instellingen[m].aan).length;
     return [el('h1', {}, srv.naam), el('p', { class: 'uitleg' }, `${leden(srv.leden)}. ${aan ? `${aan} van de ${totaal} onderdelen ${aan === 1 ? 'staat' : 'staan'} aan.` : 'Alles staat nog uit. Kies hieronder waar je mee wilt beginnen.'}`),
       el('ul', { class: 'vel' }, Object.entries(MODULES).map(([m, [n, t]]) => {
         const aan = srv.instellingen[m].aan, let_op = srv.problemen[m]?.[0];
-        return el('li', {}, el('a', { href: `#${srv.id}/${m}` }, glSticker(m, !aan), el('b', {}, n), el('span', { class: `vel-stand${let_op ? ' let' : aan ? ' aan' : ''}` }, let_op ? 'Let op' : aan ? 'Aan' : 'Uit'), el('span', { class: 'vel-tekst' }, let_op ?? t)));
+        return el('li', {}, el('a', { href: `#${srv.id}/${m}` }, plakje(m, aan), el('b', {}, n), let_op && el('span', { class: 'vel-stand let' }, 'Let op'), el('span', { class: 'vel-tekst' }, let_op ?? t)), snelSchakel(m));
       }), el('li', { class: 'vel-merk', 'aria-hidden': 'true' }, el('img', { src: '/gwnlarss-studios-emote.png', alt: '' }))),
       srv.kanWissen && el('div', { class: 'gevaar' }, el('h3', {}, 'Alles wissen'), el('p', { class: 'dim' }, 'Verwijdert alle instellingen en levels van deze server. Dit kan niet ongedaan worden gemaakt.'),
         el('button', { class: 'knop stil klein', type: 'button', onclick: async () => {
@@ -237,11 +282,9 @@
     return uit;
   }
 
-  let netAan = null;
   function moduleScherm(module) {
     const [naam, uitleg] = MODULES[module], i = srv.instellingen[module], letOp = srv.problemen[module];
-    const plaatje = glSticker(module, !i.aan);
-    if (netAan === module) { plaatje.classList.add('plak'); netAan = null; }
+    const plaatje = plakje(module, i.aan);
     const kop = [el('div', { class: 'module-kop' }, plaatje, el('div', {}, el('h1', {}, naam), el('p', { class: 'uitleg' }, uitleg))), letOp && el('div', { class: 'let-op' }, letOp.map(t => el('p', {}, t)))];
     if (srv.opSlot[module]) return [...kop, el('p', {}, `Dit onderdeel staat ${i.aan ? 'aan' : 'uit'}. Om het te wijzigen heb je zelf in Discord het recht "${srv.opSlot[module]}" nodig.`)];
 

@@ -1,171 +1,179 @@
 /* De Huiskamer: het werkende Discord-venster op de startpagina van gwnlarss.nl/discord. Alles gebeurt in de
    browser, er gaat niets naar de bot. De teksten en regels zijn die van de echte bot. */
 (() => {
-  const K = 'stroke="#140b24" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
-  const oog = (x, y) => `<circle cx="${x}" cy="${y}" r="1.7" fill="#140b24"/>`;
-  const AVATAR = {
-    // kat
-    Noor: ['#3aa675', `<path d="M9 34V14l7 6h8l7-6v20Z" fill="#ffc94a" ${K}/>${oog(15.5, 25)}${oog(24.5, 25)}<path d="M18 29q2 2 4 0M9 28H5M31 28h4" fill="none" ${K}/>`],
-    // gebakken ei
-    Sam: ['#ff4fa3', `<path d="M20 7c7-2 13 3 12 9 4 5 1 13-6 14-5 5-13 3-15-3-6-3-6-11-1-14 1-4 5-6 10-6Z" fill="#fff" ${K}/><circle cx="21" cy="19" r="6.5" fill="#ffc94a" ${K}/>`],
-    // cactus
-    Joost: ['#4a9bf0', `<path d="M16 34V11q0-4 4-4t4 4v23Z" fill="#4cc38a" ${K}/><path d="M16 26h-4q-3 0-3-3v-4M24 23h4q3 0 3-3v-4" fill="none" stroke="#140b24" stroke-width="6.5" stroke-linecap="round"/><path d="M16 26h-4q-3 0-3-3v-4M24 23h4q3 0 3-3v-4" fill="none" stroke="#4cc38a" stroke-width="2.6" stroke-linecap="round"/>${oog(18.3, 16)}${oog(21.7, 16)}`],
-    // cadeautje waar je niet op moet klikken
-    xX_gratis_Xx: ['#8d5a3b', `<path d="M8 17h24v16H8Z" fill="#ed4245" ${K}/><path d="M6 13h28v6H6Z" fill="#ff7a7c" ${K}/><path d="M18 13h4v20h-4Z" fill="#ffc94a" ${K}/><path d="M20 13q-9-1-7-6t7 6q5-11 7-6t-7 6Z" fill="#ffc94a" ${K}/>`],
-    // spookje
-    jij: ['#7a4be0', `<path d="M9 33V18a11 11 0 0 1 22 0v15l-4-3-3.500 3L20 30l-3.500 3L13 30Z" fill="#fff" ${K}/>${oog(16, 18)}${oog(24, 18)}<circle cx="20" cy="23.500" r="1.800" fill="#140b24"/>`],
-    // bank, het icoon van de server
-    huis: ['#ffc94a', `<path d="M10 20v-7q0-3 3-3h14q3 0 3 3v7Z" fill="#ff4fa3" ${K}/><path d="M6 19q5-2 6 4h16q1-6 6-4 2 1 1 5l-1 6H6l-1-6q-1-4 1-5Z" fill="#dc2a80" ${K}/><path d="M10 30v4M30 30v4" ${K}/>`],
-  };
-  const svg = naam => {
-    const [kleur, tek] = AVATAR[naam] ?? AVATAR.jij, t = document.createElement('template');
-    t.innerHTML = `<svg class="bot poppetje" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${kleur}"/>${tek}</svg>`;
-    return t.content.firstElementChild;
+  const P = '/discord-plaatjes/';
+  const LEDEN = {
+    daan_plays: ['leeg2.png', '#e0843a'], sjoerdje04: ['leeg1.png', '#f47fff'], pannenkoek_: ['leeg3.png', '#8fa1ff'], mirthe: ['leeg4.png', '#8fa1ff'], free_nitro_4820: ['leeg3.png', null],
   };
   const INVITE = /(discord\.gg\/|discord(?:app)?\.com\/invite\/)\S+/i;
   const IP = /\b(?:(?:25[0-5]|2[0-4]\d|[01]?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d?\d)\b/;
+  const COMMANDS = [['/rank', 'Bekijk je level en xp'], ['/leaderboard', 'Top 10 van de berenladder'], ['/coinflip', 'Gooi een muntje op']];
   const xpVoor = l => 50 * l * l + 50 * l;
   const levelVan = xp => { let l = 0; while (xpVoor(l + 1) <= xp) l++; return l; };
 
-  window.glHuiskamer = ({ el, bericht, welkomVoorbeeld }) => {
+  window.glHuiskamer = ({ el, welkomVoorbeeld }) => {
     const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let naam = 'Jij', xp = 60, leden = 128, kanaal = null, inVoice = false, begroet = false, tijden = [];
-    const stand = [['Noor', 3940], ['Joost', 2310], ['Sam', 340]];
-
+    let naam = 'jij', xp = 60, leden = 56, kanaal = null, inVoice = false, begroet = false, tijden = [], recent = [];
+    const stand = [['sjoerdje04', 3940], ['mirthe', 2310], ['pannenkoek_', 340]];
     const KANALEN = {
-      welkom: ['Elke nieuwkomer krijgt een welkom. Kanaal, tekst en kleur kies je zelf.', 'Typ je naam en kom binnen', 24],
-      algemeen: ['De bot let op reclame, spam en woorden die jij verbiedt.', 'Typ een bericht in #algemeen', 200],
-      levels: ['Wie meepraat krijgt punten en gaat een level omhoog.', null],
-      logboek: ['Alleen voor je team. Alles wat jij hier doet, komt erin te staan.', null],
+      welkom: ['👋', 'zeg even hallo', 'Vul een naam in om binnen te komen', 24],
+      kletshol: ['💬', 'doe normaal, de bot leest mee', 'Bericht #kletshol', 200],
+      levels: ['🏆', 'hoe meer je typt, hoe hoger je komt', null],
+      logboek: ['🔒', 'alleen staff, hier zie je wat de bot doet', null],
     };
-    const lijst = {}, knop = {};
-    for (const k of Object.keys(KANALEN)) {
-      lijst[k] = el('div', { class: 'berichten', role: 'log', 'aria-label': `Berichten in ${k}`, hidden: true });
-      knop[k] = el('button', { type: 'button', onclick: () => open(k) }, `# ${k}`);
-    }
-    const onderwerp = el('span', { class: 'onderwerp' }), titel = el('b', {});
-    const invoer = el('input', { type: 'text', autocomplete: 'off', enterkeyhint: 'send' });
-    const stuur = el('button', { type: 'submit' }, 'Stuur');
-    const formulier = el('form', { class: 'typen', onsubmit: e => {
-      e.preventDefault();
-      const t = invoer.value.trim(); if (!t) return;
-      invoer.value = '';
-      if (kanaal === 'welkom') binnen(t); else zeg(t);
-    } }, invoer, stuur);
-    const probeer = el('div', { class: 'probeer' }, el('span', {}, 'Probeer'),
-      [['Een invite-link', 'Kom naar mijn server! discord.gg/gratis'], ['Schelden', 'wat een sukkel ben je'], ['/rank', '/rank'], ['/leaderboard', '/leaderboard'], ['/coinflip', '/coinflip']]
-        .map(([label, t]) => el('button', { type: 'button', onclick: () => zeg(t) }, label)));
+    const img = (f, klas, alt = '') => el('img', { class: klas, src: P + f, alt, draggable: 'false' });
+    const opmaak = t => String(t).split(/(@\w+)/g).filter(Boolean).map(d => (d[0] === '@' && d.length > 1 ? el('span', { class: 'at' }, d) : d));
+    const alleenEmoji = t => /^(\p{Extended_Pictographic}|\uFE0F|\u200D|\s)+$/u.test(t);
 
     // ---------- berichten ----------
+    const lijst = {}, knop = {}, laatste = {};
     const klok = () => new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
-    const at = n => el('span', { class: 'at' }, `@${n}`);
-    const inzet = (kleur, ...inhoud) => { const e = el('div', { class: 'embed' }, el('div', {}, inhoud)); e.style.borderLeftColor = kleur; return e; };
-    function plaats(k, b) {
-      b.querySelector('.wie')?.append(el('time', {}, klok()));
+    function plaats(k, wie, inhoud, { tijd = klok(), stil = false } = {}) {
+      const vervolg = laatste[k] === wie, bot = wie === 'bot', [plaatje, kleur] = bot ? ['bot.png', '#f2f3f5'] : LEDEN[wie] ?? ['leeg0.png', '#f2f3f5'];
+      const kop = el('div', { class: 'wie' }, el('b', {}, bot ? "GwnLarss Studio's" : wie), bot && el('i', {}, 'APP'), el('time', {}, tijd));
+      kop.firstChild.style.color = kleur ?? '#b5bac1';
+      const b = el('div', { class: `regel${vervolg ? ' vervolg' : ''}` }, vervolg ? el('time', {}, tijd) : img(plaatje, 'pfp'), el('div', { class: 'lijf' }, !vervolg && kop, inhoud));
+      laatste[k] = wie;
       lijst[k].append(b);
-      while (lijst[k].children.length > 60) lijst[k].firstChild.remove();
+      while (lijst[k].children.length > 70) lijst[k].firstChild.remove();
       lijst[k].scrollTop = lijst[k].scrollHeight;
-      if (k !== kanaal) knop[k].classList.add('nieuw');
+      if (!stil && k !== kanaal) knop[k].classList.add('nieuw');
       return b;
     }
-    const mens = (wie, tekst, ik) => el('div', { class: 'dc' }, svg(ik ? 'jij' : wie), el('div', {}, el('div', { class: 'wie' }, wie), el('div', { class: 'tekst' }, tekst)));
-    const bot = (k, ...inhoud) => plaats(k, bericht(...inhoud));
-    const tekst = (...t) => el('div', { class: 'tekst' }, t);
-    const log = (kleur, kop, ...regel) => bot('logboek', inzet(kleur, el('div', { class: 'titel' }, kop), regel));
-    const straks = (ms, fn) => setTimeout(() => { if (venster.isConnected) fn(); }, rustig ? 0 : ms);
-    function haalWeg(b) {
-      b.classList.add('verwijderd');
-      b.querySelector('.tekst').append(el('em', {}, 'verwijderd door de bot'));
+    const tekst = t => el('div', { class: `tekst${typeof t === 'string' && alleenEmoji(t) ? ' groot' : ''}` }, typeof t === 'string' ? opmaak(t) : t);
+    const zegt = (wie, t, opties) => plaats('kletshol', wie, tekst(t), opties);
+    function reactie(b, e, n) {
+      let rij = b.querySelector('.reacties');
+      if (!rij) b.querySelector('.lijf').append(rij = el('div', { class: 'reacties' }));
+      const tel = el('span', {}, String(n));
+      const k = el('button', { type: 'button', 'aria-pressed': 'false', 'aria-label': `Reageer met ${e}`, onclick: () => { const aan = k.getAttribute('aria-pressed') !== 'true'; k.setAttribute('aria-pressed', String(aan)); tel.textContent = String(n + (aan ? 1 : 0)); } }, el('span', {}, e), tel);
+      rij.append(k);
+      lijst.kletshol.scrollTop = lijst.kletshol.scrollHeight;
     }
+    const inzet = (kleur, ...inhoud) => { const e = el('div', { class: 'embed' }, el('div', {}, inhoud)); e.style.borderLeftColor = kleur; return e; };
+    const log = (kleur, kop, ...regel) => plaats('logboek', 'bot', inzet(kleur, el('div', { class: 'titel' }, kop), el('div', {}, regel)));
+    const straks = (ms, fn) => setTimeout(() => { if (venster.isConnected) fn(); }, rustig ? 0 : ms);
+    const dik = t => el('strong', {}, t);
 
     // ---------- wat de bot doet ----------
+    function waarschuw(wie, t) {   // de echte bot haalt zijn waarschuwing ook na 15 seconden weg
+      const b = plaats('kletshol', 'bot', tekst([`⚠️ `, el('span', { class: 'at' }, `@${wie}`), ...t]));
+      setTimeout(() => { b.remove(); laatste.kletshol = null; }, 15000);
+    }
+    function haalWeg(b) { b.remove(); laatste.kletshol = null; }
     function straf(wie, b, reden) {
-      straks(650, () => {
+      straks(700, () => {
         [b].flat().forEach(haalWeg);
-        bot('algemeen', tekst('⚠️ ', at(wie), ', let op! Reden: ', el('strong', {}, reden), '.'));
-        log('#ed4245', '🚨 Spam gedetecteerd', `${wie} in #algemeen. ${reden}. Time-out van 10 minuten.`);
+        waarschuw(wie, [', let op! Reden: ', dik(reden), '.']);
+        log('#ed4245', '🚨 Spam gedetecteerd', dik('Lid'), ` ${wie}`, el('br'), dik('Reden'), ` ${reden}`, el('br'), dik('Actie'), ' Timeout (10 min), 1e overtreding');
       });
+    }
+    function welkom(wie, nr, plaatje, opties) {
+      const v = welkomVoorbeeld({ titel: 'Hee {naam}, welkom!', tekst: 'Schoenen uit, pak een stoel. Kletsen doen we in **#kletshol**.', kleur: '#d27a2c' }, { naam: wie, server: 'De Huiskamer', aantal: nr });
+      const embed = v.querySelector('.embed');
+      embed.querySelector('.foto')?.replaceWith(img(plaatje, 'kiek'));
+      plaats('welkom', 'bot', [tekst([el('span', { class: 'at' }, `@${wie}`)]), embed], opties);
     }
     function binnen(nieuw) {
       naam = nieuw.slice(0, 24); leden++;
-      ikNaam.textContent = naam; aantal.textContent = `${leden} leden`;
+      ikNaam.textContent = ikInLijst.textContent = naam; aantal.textContent = `${leden} leden`;
       if (inVoice) tekenVoice();
-      plaats('welkom', welkomVoorbeeld({ titel: 'Welkom bij {server}!', tekst: 'Leuk dat je er bent, {lid}! Stel je even voor in **#algemeen**.', kleur: '#ff4fa3' }, { naam, server: 'De Huiskamer', aantal: leden }));
+      welkom(naam, leden, 'leeg0.png');
       log('#57f287', '📥 Lid gejoind', naam);
-      log('#5865f2', '📨 Invite gebruikt', `${naam} is binnengekomen via een invite van `, el('strong', {}, 'Noor'));
+      log('#5865f2', '📨 Invite gebruikt', `${naam} is binnengekomen via een invite van `, dik('sjoerdje04'));
     }
-    let recent = [];
     function zeg(t) {
-      if (kanaal !== 'algemeen') open('algemeen');
-      const b = plaats('algemeen', mens(naam, t, true)), nu = Date.now();
+      if (kanaal !== 'kletshol') open('kletshol');
       if (t.startsWith('/')) return commando(t.split(/\s+/)[0].toLowerCase());
+      const b = zegt(naam, t), nu = Date.now();
       if (/s+[^a-z]*[uü]+[^a-z]*k+[^a-z]*[e3]+[^a-z]*l/i.test(t)) return straf(naam, b, 'Verboden taalgebruik gebruikt');
-      if (IP.test(t)) {
-        return straks(650, () => { haalWeg(b); bot('algemeen', tekst('⚠️ ', at(naam), ', je bericht is verwijderd omdat het een IP-adres bevatte (privacy/veiligheid).')); log('#ed4245', '🌐 IP-adres verwijderd', `${naam} in #algemeen`); });
-      }
+      if (IP.test(t)) return straks(700, () => { haalWeg(b); waarschuw(naam, [', je bericht is verwijderd omdat het een IP-adres bevatte (privacy/veiligheid).']); log('#ed4245', '🌐 IP-adres verwijderd', dik('Lid'), ` ${naam}`, el('br'), dik('Kanaal'), ' #kletshol'); });
       if (INVITE.test(t)) return straf(naam, b, 'Discord-invite link gepost');
       tijden = [...tijden.filter(x => nu - x < 5000), nu]; recent = [...recent, b].slice(-5);
       if (tijden.length >= 5) { tijden = []; const weg = recent; recent = []; return straf(naam, weg, 'Flood (5 berichten in 5s)'); }
       const oud = levelVan(xp); xp += 20;
-      if (levelVan(xp) > oud) straks(500, () => bot('levels', inzet('#fee75c', at(naam), ' is nu ', el('strong', {}, `level ${levelVan(xp)}`), '!')));
-      if (!begroet) { begroet = true; straks(1400, () => plaats('algemeen', mens('Noor', `hoi ${naam === 'Jij' ? 'jij' : naam}! gezellig dat je er bent`))); }
+      if (levelVan(xp) > oud) straks(500, () => plaats('levels', 'bot', inzet('#fee75c', '🐻 ', el('span', { class: 'at' }, `@${naam}`), ' klimt naar ', dik(`level ${levelVan(xp)}`), '! 🍯')));
+      if (!begroet) { begroet = true; straks(1800, () => zegt('mirthe', naam === 'jij' ? 'yo' : `yo ${naam}`)); }
     }
     function commando(c) {
-      straks(400, () => {
-        if (c === '/rank') {
-          const l = levelVan(xp);
-          bot('algemeen', inzet('#fee75c', el('div', { class: 'titel' }, `🐻 ${naam}'s berenhol`), el('div', { class: 'velden' }, [['Level', l], ['XP', `${xp - xpVoor(l)} / ${xpVoor(l + 1) - xpVoor(l)} 🍯`], ['Totaal XP', xp]].map(([n, w]) => el('div', {}, el('strong', {}, n), el('span', {}, String(w)))))));
-        } else if (c === '/leaderboard') {
-          const top = [...stand, [naam, xp]].sort((a, b) => b[1] - a[1]);
-          bot('algemeen', inzet('#fee75c', el('div', { class: 'titel' }, '🐻 Berenladder: wie klimt het hoogst? 🍯'), top.map(([n, x], i) => el('div', {}, `${['🥇', '🥈', '🥉'][i] ?? `${i + 1}.`} `, el('strong', {}, n), `: level ${levelVan(x)} (${x} xp)`))));
-        } else if (c === '/coinflip') bot('algemeen', tekst('🪙 Het is ', el('strong', {}, Math.random() < 0.5 ? 'kop' : 'munt'), '!'));
-        else bot('algemeen', tekst('In dit voorbeeld werken /rank, /leaderboard en /coinflip.'));
-      });
+      const gebruikt = el('div', { class: 'gebruikt' }, img('leeg0.png', ''), el('b', {}, naam), ' gebruikte ', el('span', { class: 'at' }, c));
+      const antwoord = (...inhoud) => straks(350, () => { laatste.kletshol = null; plaats('kletshol', 'bot', inhoud).prepend(gebruikt); lijst.kletshol.scrollTop = lijst.kletshol.scrollHeight; laatste.kletshol = null; });
+      if (c === '/rank') {
+        const l = levelVan(xp);
+        antwoord(inzet('#fee75c', el('div', { class: 'titel' }, `🐻 ${naam}'s berenhol`), el('div', { class: 'velden' }, [['Level', l], ['XP', `${xp - xpVoor(l)} / ${xpVoor(l + 1) - xpVoor(l)} 🍯`], ['Totaal XP', xp]].map(([n, w]) => el('div', {}, dik(n), el('span', {}, String(w)))))));
+      } else if (c === '/leaderboard') {
+        const top = [...stand, [naam, xp]].sort((a, b) => b[1] - a[1]);
+        antwoord(inzet('#fee75c', el('div', { class: 'titel' }, '🐻 Berenladder: wie klimt het hoogst? 🍯'), top.map(([n, x], i) => el('div', {}, `${['🥇', '🥈', '🥉'][i] ?? `${i + 1}.`} `, dik(n), `: level ${levelVan(x)} (${x} xp)`))));
+      } else if (c === '/coinflip') antwoord(tekst(`🪙 ${Math.random() < 0.5 ? 'Kop' : 'Munt'}!`));
+      else antwoord(tekst('die ken ik hier niet, typ / voor de lijst'));
     }
+
+    // ---------- typen en het /-menu ----------
+    const invoer = el('input', { type: 'text', autocomplete: 'off', enterkeyhint: 'send' });
+    const stuur = el('button', { type: 'submit', class: 'stuur', 'aria-label': 'Versturen' }, '➤');
+    const menu = el('div', { class: 'menu-slash', hidden: true }, el('p', {}, "GwnLarss Studio's"), COMMANDS.map(([c, u]) => el('button', { type: 'button', onclick: () => { invoer.value = ''; menu.hidden = true; zeg(c); } }, img('bot.png', ''), el('b', {}, c), el('span', {}, u))));
+    invoer.addEventListener('input', () => { menu.hidden = kanaal !== 'kletshol' || !/^\/\w*$/.test(invoer.value); });
+    const formulier = el('form', { class: 'typen', onsubmit: e => {
+      e.preventDefault();
+      const t = invoer.value.trim(); if (!t) return;
+      invoer.value = ''; menu.hidden = true;
+      if (kanaal === 'welkom') binnen(t); else zeg(t);
+    }, onkeydown: e => { if (e.key === 'Escape') menu.hidden = true; } }, menu, el('div', { class: 'balk' }, invoer, stuur));
 
     // ---------- voice ----------
     const voicelijst = el('div', { class: 'eigen' });
-    const maakVoice = el('button', { type: 'button', class: 'spraak', onclick: () => { if (!inVoice) { inVoice = true; tekenVoice(); log('#57f287', '🔊 Voicekanaal betreden', `${naam} is `, el('strong', {}, `🔊 ${naam}'s kanaal`), ' binnengekomen'); } } }, '🔊 Maak je eigen kanaal');
-    const ophangen = el('button', { type: 'button', class: 'ophangen', hidden: true, onclick: () => { inVoice = false; tekenVoice(); log('#ed4245', '🔇 Voicekanaal verlaten', `${naam} heeft `, el('strong', {}, `🔊 ${naam}'s kanaal`), ' verlaten. Het kanaal was leeg en is opgeruimd.'); maakVoice.focus(); } }, 'Ophangen');
+    const maakVoice = el('button', { type: 'button', class: 'spraak', onclick: () => { if (!inVoice) { inVoice = true; tekenVoice(); log('#57f287', '🔊 Voicekanaal betreden', `${naam} is `, dik(`🔊 ${naam}'s kanaal`), ' binnengekomen'); } } }, '➕ Maak je eigen kanaal');
+    const ophangen = el('button', { type: 'button', class: 'ophangen', hidden: true, onclick: () => { inVoice = false; tekenVoice(); log('#ed4245', '🔇 Voicekanaal verlaten', `${naam} heeft `, dik(`🔊 ${naam}'s kanaal`), ' verlaten'); maakVoice.focus(); } }, 'Ophangen');
     function tekenVoice() {
       ophangen.hidden = !inVoice;
-      voicelijst.replaceChildren(...(inVoice ? [el('span', {}, `🔊 ${naam}'s kanaal`), el('small', {}, svg('jij'), naam)] : []));
+      voicelijst.replaceChildren(...(inVoice ? [el('span', {}, `🔊 ${naam}'s kanaal`), el('small', {}, img('leeg0.png', ''), naam)] : []));
     }
 
     // ---------- venster ----------
-    const ikNaam = el('b', {}, naam), aantal = el('span', {}, `${leden} leden`);
+    for (const k of Object.keys(KANALEN)) {
+      lijst[k] = el('div', { class: 'berichten', role: 'log', 'aria-label': `Berichten in ${k}`, hidden: true, tabIndex: 0 });
+      knop[k] = el('button', { type: 'button', onclick: () => open(k) }, el('span', { class: 'hek' }, '#'), `${KANALEN[k][0]}${k}`);
+    }
+    const ikNaam = el('b', {}, naam), ikInLijst = el('span', {}, naam), aantal = el('span', {}, `${leden} leden`), titel = el('b', {}), onderwerp = el('span', { class: 'onderwerp' });
     function open(k) {
       kanaal = k;
       for (const x of Object.keys(KANALEN)) { lijst[x].hidden = x !== k; knop[x].setAttribute('aria-pressed', String(x === k)); }
       knop[k].classList.remove('nieuw');
-      const [uitleg, plek, max] = KANALEN[k];
-      titel.textContent = `# ${k}`; onderwerp.textContent = uitleg;
-      invoer.disabled = stuur.disabled = !plek; invoer.value = '';
-      invoer.placeholder = plek ?? 'Hier schrijft alleen de bot'; invoer.setAttribute('aria-label', invoer.placeholder); invoer.maxLength = max ?? 200;
-      stuur.textContent = k === 'welkom' ? 'Kom binnen' : 'Stuur'; probeer.hidden = k !== 'algemeen';
+      const [teken, uitleg, plek, max] = KANALEN[k];
+      titel.textContent = `${teken}${k}`; onderwerp.textContent = uitleg;
+      invoer.disabled = !plek; formulier.classList.toggle('dicht', !plek); invoer.value = ''; menu.hidden = true;
+      invoer.placeholder = plek ?? 'Je kunt in dit kanaal geen berichten sturen'; invoer.setAttribute('aria-label', invoer.placeholder); invoer.maxLength = max ?? 200;
       lijst[k].scrollTop = lijst[k].scrollHeight;
     }
+    const groep = (n, ...inhoud) => [el('p', { class: 'groep' }, n), inhoud];
+    const lid = (n, onder) => { const [p, kleur] = LEDEN[n], b = el('span', {}, n); b.style.color = kleur; return el('li', {}, img(p, ''), el('div', {}, b, onder && el('small', {}, onder))); };
     const venster = el('section', { class: 'venster', 'aria-label': 'Werkend voorbeeld van een Discord-server' },
-      el('div', { class: 'kanalen' }, el('div', { class: 'servernaam' }, svg('huis'), el('div', {}, el('b', {}, 'De Huiskamer'), aantal)),
-        el('div', { class: 'kanaalrij' }, Object.values(knop), maakVoice), voicelijst,
-        el('div', { class: 'ik' }, svg('jij'), ikNaam, ophangen)),
-      el('div', { class: 'chat' }, el('div', { class: 'chatkop' }, titel, onderwerp), Object.values(lijst), probeer, formulier));
+      el('div', { class: 'kanalen' }, el('div', { class: 'servernaam' }, el('span', { class: 'letters', 'aria-hidden': 'true' }, 'DH'), el('div', {}, el('b', {}, 'De Huiskamer'), aantal)),
+        el('div', { class: 'kanaalrij' }, groep('de gang', knop.welkom), groep('de bank', knop.kletshol, knop.levels), groep('staff', knop.logboek), groep('voice', maakVoice)), voicelijst,
+        el('div', { class: 'ik' }, img('leeg0.png', ''), ikNaam, ophangen)),
+      el('div', { class: 'chat' }, el('div', { class: 'chatkop' }, el('span', { class: 'hek' }, '#'), titel, onderwerp), Object.values(lijst), formulier),
+      el('div', { class: 'ledenlijst' }, el('p', {}, 'Eigenaar, 1'), el('ul', {}, lid('daan_plays', 'zit te eten')), el('p', {}, 'Leden, 4'), el('ul', {}, lid('mirthe'), lid('pannenkoek_', 'speelt Minecraft'), lid('sjoerdje04'), el('li', {}, img('leeg0.png', ''), el('div', {}, ikInLijst))),
+        el('p', {}, "Bot's, 1"), el('ul', {}, el('li', {}, img('bot.png', ''), el('div', {}, el('span', {}, "GwnLarss Studio's"), el('small', {}, 'leest mee'))))));
 
-    // beginstand: er is al een avond gepraat
-    plaats('welkom', welkomVoorbeeld({ titel: 'Welkom bij {server}!', tekst: 'Leuk dat je er bent, {lid}! Stel je even voor in **#algemeen**.', kleur: '#ff4fa3' }, { naam: 'Sam', server: 'De Huiskamer', aantal: 128 })).querySelector('.foto')?.replaceWith(svg('Sam'));
-    bot('welkom', tekst(el('strong', {}, 'Bibi'), ' heeft de server verlaten.'));
-    bot('levels', inzet('#fee75c', at('Noor'), ' is nu ', el('strong', {}, 'level 8'), '!'));
-    bot('levels', inzet('#fee75c', at('Sam'), ' is nu ', el('strong', {}, 'level 2'), '!'));
-    log('#57f287', '📥 Lid gejoind', 'Sam');
-    open('algemeen');
-    Object.values(knop).forEach(k => k.classList.remove('nieuw'));
-    plaats('algemeen', mens('Noor', 'wie doet er vanavond mee met Among Us?'));
-    plaats('algemeen', mens('Joost', 'ik, maar ik ben het nooit'));
-    straks(1500, () => {
-      const b = plaats('algemeen', mens('xX_gratis_Xx', 'GRATIS NITRO, join snel discord.gg/ab12'));
-      straf('xX_gratis_Xx', b, 'Discord-invite link gepost');
-      straks(2400, () => plaats('algemeen', mens('Sam', 'haha, die was snel weg')));
+    // ---------- wat er al stond ----------
+    const oud = { stil: true };
+    welkom('pannenkoek_', 56, 'leeg3.png', { ...oud, tijd: '16:48' });
+    plaats('welkom', 'bot', tekst([dik('bram.exe'), ' heeft de server verlaten.']), { ...oud, tijd: '17:20' });
+    for (const [w, l, tijd] of [['sjoerdje04', 8, '15:02'], ['pannenkoek_', 2, '18:31']]) plaats('levels', 'bot', inzet('#fee75c', '🐻 ', el('span', { class: 'at' }, `@${w}`), ' klimt naar ', dik(`level ${l}`), '! 🍯'), { ...oud, tijd });
+    plaats('logboek', 'bot', inzet('#57f287', el('div', { class: 'titel' }, '📥 Lid gejoind'), 'pannenkoek_'), { ...oud, tijd: '16:48' });
+    open('kletshol');
+    const t = (wie, zin, tijd) => zegt(wie, zin, { ...oud, tijd });
+    t('pannenkoek_', 'hoe laat live vanavond', '18:52');
+    t('daan_plays', 'half 8 denk ik', '18:54');
+    t('daan_plays', 'moet alleen nog ff eten', '18:54');
+    reactie(t('sjoerdje04', 'dat wordt 9 uur dus', '18:55'), '😂', 3);
+    t('daan_plays', '🤦', '18:55');
+    straks(2200, () => {
+      straf('free_nitro_4820', zegt('free_nitro_4820', '@everyone FREE NITRO 1 MONTH 🎁 claim snel discord.gg/ab12'), 'Discord-invite link gepost');
+      straks(2600, () => reactie(zegt('mirthe', 'en weg was ie'), '👏', 2));
     });
+    // voor de links onder het venster
+    venster.doe = { invite: () => zeg('kom ook in mijn server discord.gg/gezellig'), scheld: () => zeg('wat een sukkel'), slash: () => { open('kletshol'); invoer.value = '/'; menu.hidden = false; invoer.focus({ preventScroll: true }); } };
     return venster;
   };
 })();
