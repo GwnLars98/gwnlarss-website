@@ -73,71 +73,27 @@
   const gegevens = () => ({ naam: srv.jij.naam, avatar: srv.jij.avatar, server: srv.naam, aantal: srv.leden, level: 5 });
 
   // ---------- schermen ----------
-  // startpagina: een klein Discord-venster waarin je per kanaal ziet wat de bot daar plaatst
-  const mens = (naam, kleur, tekst, weg) => {
-    const foto = el('span', { class: 'bot letter', 'aria-hidden': 'true' }, naam[0]);
-    foto.style.background = kleur;
-    return el('div', { class: 'dc' }, foto, el('div', {}, el('div', { class: 'wie' }, naam), el('div', { class: `tekst${weg ? ' weg' : ''}` }, tekst)));
-  };
-  const inzet = (kleur, ...inhoud) => { const e = el('div', { class: 'embed' }, el('div', {}, inhoud)); e.style.borderLeftColor = kleur; return e; };
-  const at = naam => el('span', { class: 'at' }, `@${naam}`);
-  const DEMO = [
-    ['welkom', 'Je kiest zelf het kanaal, de tekst en de kleur.', () => [
-      welkomVoorbeeld({ titel: 'Welkom bij {server}!', tekst: 'Leuk dat je er bent, {lid}! Stel je even voor in **#algemeen**.', kleur: '#ff4fa3' }, { naam: 'Sam', server: 'De Huiskamer', aantal: 128 }),
-      bericht(el('div', { class: 'tekst' }, el('strong', {}, 'Joost'), ' heeft de server verlaten.'))]],
-    ['algemeen', 'Reclame, spam en scheldwoorden gaan weg. Jij bepaalt wat er mag.', () => [
-      mens('Noor', '#3aa675', 'wie doet er vanavond mee met Among Us?'), mens('xX_gratis_Xx', '#8d5a3b', 'GRATIS NITRO, join snel discord.gg/ab...', true),
-      bericht(el('div', { class: 'tekst' }, '⚠️ ', at('xX_gratis_Xx'), ', let op! Reden: ', el('strong', {}, 'Discord-invite link gepost'), '.')), mens('Sam', '#ff4fa3', 'ik! half negen?')]],
-    ['levels', 'Wie meepraat, krijgt punten. Met /rank zie je waar je staat.', () => [
-      bericht(inzet('#fee75c', at('Noor'), ' is nu ', el('strong', {}, 'level 12'), '!')), bericht(inzet('#fee75c', at('Sam'), ' is nu ', el('strong', {}, 'level 2'), '!'))]],
-    ['logboek', 'Alleen voor je team. Zo zie je later nog wie wat deed.', () => [
-      bericht(inzet('#ed4245', el('div', { class: 'titel' }, '🗑️ Bericht verwijderd'), 'xX_gratis_Xx in #algemeen')), bericht(inzet('#57f287', el('div', { class: 'titel' }, '📥 Lid gejoind'), 'Sam, account van 4 jaar geleden')),
-      bericht(inzet('#5865f2', el('div', { class: 'titel' }, '📨 Invite gebruikt'), 'Sam is binnengekomen via een invite van ', el('strong', {}, 'Noor')))]],
-  ];
-  function venster() {
-    const berichten = el('div', { class: 'berichten' }), uitleg = el('p', { class: 'onderschrift', 'aria-live': 'polite' });
-    const knoppen = DEMO.map(([naam], n) => el('button', { type: 'button', onclick: () => kies(n) }, `# ${naam}`));
-    const kies = n => {
-      knoppen.forEach((k, x) => k.setAttribute('aria-pressed', String(x === n)));
-      berichten.replaceChildren(...DEMO[n][2]()); uitleg.textContent = DEMO[n][1];
-    };
-    kies(0);
-    return el('div', {}, el('div', { class: 'venster' }, el('div', { class: 'kanalen' }, el('b', {}, 'De Huiskamer'), knoppen,
-      el('div', { class: 'voice' }, el('span', {}, '🔊 Maak je eigen kanaal'), el('span', {}, "🔊 Noor's kanaal"), el('small', {}, 'Noor'), el('small', {}, 'Sam'))), berichten), uitleg);
-  }
-
-  const LOS = [['levels', 2, 4, -9], ['moderatie', 25, 0, 7], ['welkom', 49, 8, -4], ['eigenkanaal', 75, 0, 10], ['logboek', 12, 50, 6], ['afscheid', 37, 52, -7], ['autorol', 62, 50, 5]];
-  function losseStickers() {
-    let boven = 1;
-    return el('div', { class: 'los', 'aria-hidden': 'true' }, LOS.map(([m, x, y, hoek]) => {
-      const st = glSticker(m);
-      st.style.cssText = `left:${x}%;top:${y}%;rotate:${hoek}deg`;
-      st.addEventListener('pointerdown', e => {
-        if (e.pointerType !== 'mouse' || e.button) return;   // met een vinger moet je gewoon kunnen scrollen
-        e.preventDefault(); st.setPointerCapture(e.pointerId); st.style.zIndex = ++boven; st.classList.add('vast');
-        const b = { x: e.clientX, y: e.clientY, dx: st._dx ?? 0, dy: st._dy ?? 0 };
-        const mee = v => { st._dx = b.dx + v.clientX - b.x; st._dy = b.dy + v.clientY - b.y; st.style.translate = `${st._dx}px ${st._dy}px`; };
-        const los = () => { st.classList.remove('vast'); st.removeEventListener('pointermove', mee); };
-        st.addEventListener('pointermove', mee); st.addEventListener('lostpointercapture', los, { once: true });
-      });
-      return st;
-    }));
-  }
-
   function start(fout) {
     account.replaceChildren();
     document.body.className = 'voor';
     document.title = "De Discord-bot van GwnLarss Studio's";
+    const inloggen = () => el('a', { class: 'knop', href: INLOGGEN }, 'Inloggen met Discord');
     toon(el('div', { class: 'start' },
       fout && el('div', { class: 'let-op' }, el('p', {}, fout)),
-      el('div', { class: 'start-kop' }, el('h1', {}, 'Zet mijn bot in jouw Discord'), losseStickers()),
-      el('div', { class: 'start-twee' }, venster(),
-        el('div', { class: 'start-tekst' },
-          el('p', {}, 'Klik door de kanalen om te zien wat hij doet. Wil je hem ook? Log in, voeg hem toe aan je server en zet aan wat je nodig hebt. Wat je niet aanzet, doet hij niet.'),
-          el('a', { class: 'knop', href: INLOGGEN }, 'Inloggen met Discord'),
-          el('p', {}, el('a', { class: 'proef', href: '?voorbeeld' }, 'Eerst uitproberen zonder in te loggen')),
-          el('p', { class: 'klein' }, 'Het kost niks. Je hebt wel "Server beheren" nodig in de server die je wilt instellen.'),
-          el('details', {}, el('summary', {}, 'Wat bewaart de bot?'), el('p', {}, 'Je Discord-naam en je serverlijst (7 dagen, of tot je uitlogt), de instellingen van je server en de punten voor levels. Berichten niet: het logboek staat in je eigen server.'))))));
+      el('div', { class: 'held' },
+        el('div', {}, el('h1', {}, 'Zet mijn bot in jouw Discord'),
+          el('p', {}, 'Hij zwaait nieuwe mensen binnen, gooit reclame eruit en houdt bij wie het meest kletst. Jij kiest wat aan staat.'),
+          el('div', { class: 'rij' }, inloggen(), el('a', { class: 'knop wit', href: '?voorbeeld' }, 'Eerst uitproberen'))),
+        el('div', { class: 'tafereel' }, glBank(), el('img', { src: '/gwnlarss-studios-emote.png', alt: "GwnLarss Studio's" }))),
+      el('div', { class: 'tussenkop' }, el('h2', {}, 'Kom even binnen'), el('p', {}, 'De Huiskamer is een nagemaakte server. Typ iets, plak een invite-link of open je eigen voicekanaal en kijk wat de bot doet.')),
+      glHuiskamer({ el, bericht, welkomVoorbeeld }),
+      el('div', { class: 'tussenkop' }, el('h2', {}, 'Dit zit erin'), el('p', {}, 'Klik op een sticker om te zien wat je kunt instellen.')),
+      el('ul', { class: 'vel' }, Object.entries(MODULES).map(([m, [n, t]]) => el('li', {}, el('a', { href: `?voorbeeld#1001/${m}` }, glSticker(m), el('b', {}, n), el('span', { class: 'vel-tekst' }, t)))),
+        el('li', { class: 'vel-merk', 'aria-hidden': 'true' }, el('img', { src: '/gwnlarss-studios-emote.png', alt: '' }))),
+      el('div', { class: 'slot' },
+        el('div', {}, el('h2', {}, 'Ook in jouw server?'), el('p', {}, 'Het kost niks. Je logt in, kiest je server en voegt de bot toe. Daarna staat alles uit tot jij iets aanzet. Je hebt wel het recht "Server beheren" nodig.'), inloggen()),
+        el('div', { class: 'slot-klein' }, el('h3', {}, 'Wat bewaart de bot?'), el('p', {}, 'Je Discord-naam, je profielfoto en je serverlijst (7 dagen, of tot je uitlogt), de instellingen van je server en de punten voor levels. Berichten niet: het logboek staat in je eigen server.'),
+          el('h3', {}, 'Kom je er niet uit?'), el('p', {}, 'Vraag het in ', el('a', { href: 'https://discord.gg/NDBSrTyhSw', target: '_blank', rel: 'noopener' }, 'mijn Discord'), '.')))));
   }
 
   function accountBalk() {
