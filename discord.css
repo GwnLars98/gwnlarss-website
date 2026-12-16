@@ -120,7 +120,7 @@ body.voor .merk span { color: var(--inkt); }
 .stuur { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 6px; background: none; color: #b5bac1; font-size: 1.15rem; cursor: pointer; }
 .stuur:hover { color: #fff; }
 .dicht .stuur { display: none; }
-.menu-slash { position: absolute; left: 16px; right: 16px; bottom: calc(100% - 12px); background: #232428; border: 1px solid #17181a; border-radius: 6px; padding: 8px; z-index: 2; }
+.menu-slash { position: absolute; left: 16px; right: 16px; bottom: calc(100% + 8px); background: #232428; border: 1px solid #17181a; border-radius: 6px; padding: 8px; z-index: 2; }
 .menu-slash p { font-size: .75rem; font-weight: 600; color: #b5bac1; padding: 4px 8px 6px; }
 .menu-slash button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; border-radius: 4px; background: none; color: #f2f3f5; padding: 7px 8px; min-height: 42px; cursor: pointer; }
 .menu-slash button:hover, .menu-slash button:focus-visible { background: #404249; }
