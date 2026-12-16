@@ -2,6 +2,7 @@
    utils/dashboardDiscord.js); daar wordt ook alles gecontroleerd, deze pagina toont het alleen. */
 (() => {
   const API = location.hostname === 'localhost' ? '' : 'https://api.gwnlarss.nl';
+  const VOORBEELD = new URLSearchParams(location.search).has('voorbeeld');   // oefenversie: discord-voorbeeld.js
   const INLOGGEN = `${API}/api/dashboard/inloggen`;
   const BOT_PLAATJE = '/studios-bot.png';
   const app = document.getElementById('app'), account = document.getElementById('account'), meldingEl = document.getElementById('melding');
@@ -25,6 +26,7 @@
     clearTimeout(timer); timer = setTimeout(() => { meldingEl.hidden = true; }, fout ? 8000 : 3500);
   };
   async function api(pad, body) {
+    if (VOORBEELD) return (await import('/discord-voorbeeld.js?v=1')).api(pad, body);
     let r;
     try {
       r = await fetch(`${API}/api/dashboard/${pad}`, { credentials: 'include', ...(body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) });
@@ -115,11 +117,16 @@
         el('div', { class: 'start-tekst' },
           el('p', {}, 'Klik door de kanalen om te zien wat hij doet. Wil je hem ook? Log in, voeg hem toe aan je server en zet aan wat je nodig hebt. Wat je niet aanzet, doet hij niet.'),
           el('a', { class: 'knop', href: INLOGGEN }, 'Inloggen met Discord'),
+          el('p', {}, el('a', { class: 'proef', href: '?voorbeeld' }, 'Eerst uitproberen zonder in te loggen')),
           el('p', { class: 'klein' }, 'Het kost niks. Je hebt wel "Server beheren" nodig in de server die je wilt instellen.'),
           el('details', {}, el('summary', {}, 'Wat bewaart de bot?'), el('p', {}, 'Je Discord-naam en je serverlijst (7 dagen, of tot je uitlogt), de instellingen van je server en de punten voor levels. Berichten niet: het logboek staat in je eigen server.'))))));
   }
 
   function accountBalk() {
+    if (VOORBEELD) {
+      document.querySelector('.kop').after(el('p', { class: 'strook' }, 'Dit is een voorbeeld met een verzonnen server. Klik en wijzig wat je wilt, er gebeurt niets in het echt.'));
+      return account.replaceChildren(el('a', { class: 'knop stil klein', href: location.pathname }, 'Voorbeeld sluiten'));
+    }
     account.replaceChildren(ik.avatar ? el('img', { src: ik.avatar, alt: '' }) : '', el('span', {}, ik.naam),
       el('button', { class: 'knop stil klein', type: 'button', onclick: async () => {
         try { await api('uitloggen', {}); } catch (e) { if (e.status !== 401) return fout(e); }
@@ -134,9 +141,9 @@
       ik.servers.length
         ? el('ul', { class: 'servers' }, ik.servers.map(s => el('li', {}, el('a', { href: `#${s.id}` }, icoon(s), el('span', { class: 'naam' }, s.naam), el('span', { class: 'dim' }, leden(s.leden))))))
         : el('p', { class: 'uitleg' }, 'De bot zit nog niet in een server die jij beheert.'),
-      ik.zonderBot.length > 0 && [el('h2', {}, 'Bot toevoegen'), el('p', { class: 'dim' }, 'Discord opent in een nieuw tabblad. Kom daarna hier terug: je server staat er dan meteen bij.'),
-        el('ul', { class: 'servers' }, ik.zonderBot.map(s => el('li', {}, el('a', { href: `${ik.uitnodigen}&guild_id=${s.id}&disable_guild_select=true`, target: '_blank', rel: 'noopener' }, icoon(s), el('span', { class: 'naam' }, s.naam), el('span', { class: 'actie' }, 'Toevoegen')))))],
-      el('p', { class: 'klein-druk' }, 'Staat je server er niet bij? ', el('a', { href: INLOGGEN }, 'Haal je serverlijst opnieuw op'), '. Je hebt in die server het recht "Server beheren" nodig.')));
+      ik.zonderBot.length > 0 && [el('h2', {}, 'Bot toevoegen'), el('p', { class: 'dim' }, VOORBEELD ? 'In het echt opent Discord nu en geef je toestemming. Hier staat de bot er meteen in.' : 'Discord opent in een nieuw tabblad. Kom daarna hier terug: je server staat er dan meteen bij.'),
+        el('ul', { class: 'servers' }, ik.zonderBot.map(s => el('li', {}, el('a', VOORBEELD ? { href: '#', onclick: async e => { e.preventDefault(); ik = await api(`toevoegen/${s.id}`); kiezen(); meld(`De bot zit nu in ${s.naam}.`); } } : { href: `${ik.uitnodigen}&guild_id=${s.id}&disable_guild_select=true`, target: '_blank', rel: 'noopener' }, icoon(s), el('span', { class: 'naam' }, s.naam), el('span', { class: 'actie' }, 'Toevoegen')))))],
+      !VOORBEELD && el('p', { class: 'klein-druk' }, 'Staat je server er niet bij? ', el('a', { href: INLOGGEN }, 'Haal je serverlijst opnieuw op'), '. Je hebt in die server het recht "Server beheren" nodig.')));
   }
 
   const standEl = m => {
@@ -261,7 +268,7 @@
       form.append(el('button', { class: 'knop stil', type: 'button', disabled: !i.kanaal, onclick: async e => {
         if (vuil) return meld('Sla eerst je wijzigingen op.', true);
         const knop = e.currentTarget; knop.disabled = true;
-        try { const r = await api(`server/${srv.id}/test`, { module }); meld(`Testbericht gestuurd in #${r.kanaal}.`); } catch (f) { fout(f); } finally { knop.disabled = false; }
+        try { const r = await api(`server/${srv.id}/test`, { module }); meld(r.tekst ?? `Testbericht gestuurd in #${r.kanaal}.`); } catch (f) { fout(f); } finally { knop.disabled = false; }
       } }, 'Stuur een testbericht'));
     }
     const opslaan = el('button', { class: 'knop klein', type: 'submit' }, 'Opslaan');
@@ -295,7 +302,7 @@
   let vorigeHash = location.hash, beurt = 0;
   async function ga() {
     if (!ik) return;
-    if (vuil && !confirm('Je hebt wijzigingen die nog niet zijn opgeslagen. Toch verder gaan?')) return history.replaceState(null, '', vorigeHash || location.pathname);
+    if (vuil && !confirm('Je hebt wijzigingen die nog niet zijn opgeslagen. Toch verder gaan?')) return history.replaceState(null, '', vorigeHash || location.pathname + location.search);
     const [id, module] = location.hash.slice(1).split('/'), deze = ++beurt;
     vuil = false; vorigeHash = location.hash;
     if (!/^\d+$/.test(id)) return kiezen();

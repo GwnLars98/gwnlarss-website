@@ -159,3 +159,5 @@ fieldset { border: 0; margin: 0 0 22px; padding: 0; min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .keuze h1, .inhoud h1 { text-shadow: 0 .03em 0 var(--paars), 0 .06em 0 var(--paars); }
+.strook { background: var(--goud); color: #2a1d00; font-weight: 600; padding: 10px clamp(16px, 3vw, 36px); margin-bottom: 14px; }
+.start-tekst .proef { color: #fff; font-weight: 600; display: inline-block; padding: 4px 0; margin-bottom: 14px; }
