@@ -48,8 +48,6 @@ body.voor .merk span { color: var(--inkt); }
 .held h1 { font-size: clamp(2.8rem, 6.4vw, 5.5rem); letter-spacing: -.025em; line-height: .98; }
 .held p { font-size: 1.15rem; max-width: 33rem; margin: 26px 0 28px; }
 .held .rij { gap: 18px; padding-left: 3px; }
-.knop.wit { background: #fff; color: var(--inkt); }
-.knop.wit:hover { background: #e7dcff; }
 .los { position: relative; aspect-ratio: 1.95; }
 .los .sticker { position: absolute; width: 25%; cursor: grab; }
 .los .sticker:active { cursor: grabbing; }

@@ -142,7 +142,7 @@
       el('div', { class: 'held' },
         el('div', {}, el('h1', {}, 'Zet mijn bot in jouw Discord'),
           el('p', {}, 'Hij zwaait nieuwe mensen binnen, gooit reclame eruit en houdt bij wie het meest kletst. Jij kiest wat aan staat.'),
-          el('div', { class: 'rij' }, inloggen(), el('a', { class: 'knop wit', href: '?voorbeeld' }, 'Eerst uitproberen'))),
+          el('div', { class: 'rij' }, inloggen())),
         losseStickers()),
       kamer,
       el('p', { class: 'doe' }, 'Dit is een nepserver, dus ga je gang: ', doe('plak een invite-link', 'invite'), ', ', doe('scheld iemand uit', 'scheld'), ', ', doe('kies een rol', 'rol'), ', ', doe('open een ticket', 'ticket'), ', ', doe('bedien de muziek', 'muziek'), ', ', doe('doe mee met de giveaway', 'giveaway'), ' of ', doe('typ een /', 'slash'), '. Daarna zie je in ', doe('#logboek', 'logboek'), ' wat de bot deed.'),
