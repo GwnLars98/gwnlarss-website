@@ -464,3 +464,32 @@ form.zoekbalk { max-width: none; } .speler .zoekbalk select { flex: 1 1 12rem; w
 .veldfout { color: #ffb3b3; font-weight: 600; margin-top: 8px; }
 [aria-invalid=true] { border-color: #ff7a7a !important; }
 .knop.wissen { color: #ffb3b3; } .knop.wissen:hover { background: #6b1d2c; color: #fff; }
+
+/* ---------- Huiskamer: meer kanalen, knoppen onder berichten, muziek en tickets ---------- */
+.venster { height: 680px; }
+.kanaalrij { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 10px; scrollbar-width: thin; scrollbar-color: #1a1b1e transparent; }
+.kanaalrij button { flex: none; min-height: 32px; }
+.ticketgroep { display: flex; flex-direction: column; } .ticketgroep button { max-width: 100%; overflow: hidden; }
+.kanaalrij .eigen { padding: 2px 8px; }
+.dc-rij { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.dk { display: inline-flex; align-items: center; border: 0; border-radius: 4px; min-height: 34px; padding: 4px 14px; font-size: .88rem; font-weight: 500; line-height: 1.2; color: #fff; }
+button.dk { cursor: pointer; }
+.dk.grijs { background: #4e5058; } button.dk.grijs:hover { background: #6d6f78; }
+.dk.blauw { background: #5865f2; } button.dk.blauw:hover { background: #4752c4; }
+.dk.groen { background: #1f7a45; } button.dk.groen:hover { background: #1a6338; }
+.dk.rood { background: #c62f33; } button.dk.rood:hover { background: #a12828; }
+.alleen-jij { background: #393c52; padding-block: 6px; }
+.alleen-jij-tekst { display: block; color: #a5abb3; font-size: .75rem; margin-top: 3px; }
+.venster .embed p { margin: 6px 0; }
+.plaat { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 10px 18px 10px 12px; background: #1e1f22; border-radius: 6px; }
+.plaat .sticker { width: 76px; flex: none; rotate: -5deg; }
+.plaat strong, .plaat span { display: block; } .plaat span { color: #b5bac1; }
+.ledenlijst .weg li { opacity: .78; }
+.ledenlijst small:empty { display: none; }
+.start .doe { line-height: 1.75; }
+@media (max-width: 820px) {
+  .kanaalrij { flex: none; padding-bottom: 5px; }
+  .ticketgroep { flex-direction: row; } .kanaalrij .eigen { display: none; }
+  .dk { min-height: 40px; }
+  .venster { height: min(640px, 84vh); }
+}

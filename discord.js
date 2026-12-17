@@ -145,7 +145,7 @@
           el('div', { class: 'rij' }, inloggen(), el('a', { class: 'knop wit', href: '?voorbeeld' }, 'Eerst uitproberen'))),
         losseStickers()),
       kamer,
-      el('p', { class: 'doe' }, 'Dit is een nepserver, dus ga je gang: ', doe('plak een invite-link', 'invite'), ', ', doe('scheld iemand uit', 'scheld'), ' of ', doe('typ een /', 'slash'), '. Daarna in #logboek kijken.'),
+      el('p', { class: 'doe' }, 'Dit is een nepserver, dus ga je gang: ', doe('plak een invite-link', 'invite'), ', ', doe('scheld iemand uit', 'scheld'), ', ', doe('kies een rol', 'rol'), ', ', doe('open een ticket', 'ticket'), ', ', doe('bedien de muziek', 'muziek'), ', ', doe('doe mee met de giveaway', 'giveaway'), ' of ', doe('typ een /', 'slash'), '. Daarna zie je in ', doe('#logboek', 'logboek'), ' wat de bot deed.'),
       el('div', { class: 'tussenkop' }, el('h2', {}, 'Dit zit erin'), el('p', {}, 'Klik op een sticker om te zien wat je kunt instellen.')),
       el('ul', { class: 'vel' }, VOLGORDE.map(m => [m, MODULES[m]]).map(([m, [n, t]]) => el('li', {}, el('a', { href: `?voorbeeld#1001/${m}` }, glSticker(m), el('b', {}, n), el('span', { class: 'vel-tekst' }, t)))),
         el('li', { class: 'vel-merk', 'aria-hidden': 'true' }, el('img', { src: '/gwnlarss-studios-emote.png', alt: '' }))),
