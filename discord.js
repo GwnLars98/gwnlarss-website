@@ -46,7 +46,7 @@
     socials: ['Socials', 'Een melding als iemand live gaat of iets nieuws plaatst op Twitch, YouTube, TikTok of Kick.'],
     giveaways: ['Giveaways', 'Verloot iets onder je leden. De bot telt af, loot eerlijk en maakt de winnaar bekend.'],
     verjaardagen: ['Verjaardagen', 'Leden zetten hun verjaardag erin met /verjaardag. De bot feliciteert ze op de dag zelf.'],
-    radio: ['Radio', 'Meer dan 100 zenders in je voicekanaal met /radio, of de hele dag door.'],
+    radio: ['Muziek en radio', 'Nummers van SoundCloud en meer dan 100 radiozenders in je voicekanaal.'],
     tickets: ['Tickets', 'Leden openen met een knop een eigen kanaal met je team.'],
     logboek: ['Logboek', 'Houdt bij wat er gebeurt: wie er komt en gaat, verwijderde berichten, wijzigingen aan kanalen en rollen.'],
     moderatie: ['Moderatie', 'Haalt spam, scheldwoorden en ongewenste links weg. Jij bepaalt de grenzen en de straf.'],
@@ -356,11 +356,11 @@
       el('p', { class: 'dim' }, `${srv.jarigen ?? 0} ${srv.jarigen === 1 ? 'lid heeft' : 'leden hebben'} een verjaardag ingevuld. Weghalen kan altijd met /verjaardag-weg.`)],
     radio: i => {
       const keus = el('div', { class: 'regel-extra radio-keus' }, veld('Voicekanaal', kanaalLijst('kanaal', i.kanaal, 'Kies een voicekanaal', srv.voice)), veld('Zender', (() => { const x = el('select', { name: 'zender' }, el('option', { value: '' }, 'Kies een zender'), srv.zenders.map(z => el('option', { value: z.id }, z.naam))); x.value = i.zender ?? ''; return x; })()));
-      const vast = schakel('vast', i.vast, 'De hele dag door', 'De bot blijft in het kanaal en speelt altijd. Na opslaan begint hij binnen een minuut.'), vak = vast.querySelector('input');
+      const vast = schakel('vast', i.vast, 'Radio, de hele dag door', 'De bot blijft in het kanaal en speelt altijd. Na opslaan begint hij binnen een minuut.'), vak = vast.querySelector('input');
       const bij = () => { keus.hidden = !vak.checked; };
       vak.addEventListener('input', bij); bij();
-      return [veld('Wie mag de radio bedienen?', (() => { const x = el('select', { name: 'djRol' }, el('option', { value: '' }, 'Iedereen die meeluistert'), srv.rollen.map(r => el('option', { value: r.id }, r.naam))); x.value = i.djRol ?? ''; return x; })(), 'Wie de server beheert, mag altijd.'), vast, keus,
-        el('p', { class: 'dim' }, 'In Discord: /radio om te starten, /stop om te stoppen, /pause en /resume. Luistert er 5 minuten niemand, dan gaat de bot weg.')];
+      return [veld('Wie mag de muziek bedienen?', (() => { const x = el('select', { name: 'djRol' }, el('option', { value: '' }, 'Iedereen die meeluistert'), srv.rollen.map(r => el('option', { value: r.id }, r.naam))); x.value = i.djRol ?? ''; return x; })(), 'Wie de server beheert, mag altijd.'), vast, keus,
+        el('p', { class: 'dim' }, 'In Discord: /play voor een nummer, /radio voor een zender, en /skip, /pause, /resume, /queue en /stop. Luistert er 5 minuten niemand, dan gaat de bot weg. Sommige bekende nummers zijn op SoundCloud niet vrij, dan laat de bot een andere versie zien.')];
     },
     tickets: i => [veld('Kanaal voor de knoppen', kanaalLijst('kanaal', i.kanaal, 'Kies een kanaal')), veld('Titel', tekstvak('titel', i.titel, 200, {}, true)), veld('Tekst erbij', tekstvak('tekst', i.tekst, 1500, {})),
       el('fieldset', {}, el('legend', {}, 'Soorten tickets'), el('p', { class: 'dim' }, 'Elke soort wordt een knop. De begroeting staat bovenaan in het nieuwe ticket.'), zelfLijst('soorten', i.soorten, { max: 5, leeg: 'Nog geen soorten.', knop: 'Soort toevoegen', maak: x => {
