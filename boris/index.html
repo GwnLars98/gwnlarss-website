@@ -122,6 +122,15 @@
         <div class="voorbeeld" id="statsVoorbeeld"><iframe id="statsFrame" src="stats.html?voorbeeld" title="Voorbeeld van de stream stats"></iframe></div>
     </section>
 
+    <section class="stap">
+        <h2><span class="nr">🖥️</span>Scherm achter je in beeld</h2>
+        <p>Een liggend scherm (1920 × 1080) met je B-zon, je volgers en subs, en of je live bent. Bij een volger, sub, bits, raid of donatie spoelt er een golf over het scherm met de naam erop. Open de link op de tv of monitor achter je en druk op <b>F11</b> voor volledig scherm. Het scherm maakt zelf geen geluid.</p>
+        <div class="link"><input id="schermLink" aria-label="Link naar je scherm" readonly value="https://gwnlarss.nl/boris/scherm.html"><button class="knop zacht" id="kopieerScherm">Kopieer</button></div>
+        <div class="zuinig"><span class="statsMaten" id="schermLicht"><button class="knop zacht" data-licht="0.5">Donker</button><button class="knop zacht" data-licht="0.7">Gedempt</button><button class="knop zacht gekozen" data-licht="0.85">Normaal</button><button class="knop zacht" data-licht="1">Vol</button></span>
+            <small>Is het scherm te fel voor je camera? Kies dan een donkerdere stand. Je keuze zit in de link: kopieer hem daarna opnieuw.</small></div>
+        <div class="voorbeeld" id="schermVoorbeeld"><iframe id="schermFrame" src="scherm.html?voorbeeld" title="Voorbeeld van het scherm" loading="lazy"></iframe></div>
+    </section>
+
     <section class="stap slot">
         <h2><span class="nr">🔑</span>Beheersleutel</h2>
         <p>Instellingen aanpassen en testen kan met je beheersleutel. Die krijg je automatisch na het koppelen (stap 1), of van Lars.</p>
@@ -296,6 +305,13 @@
         statsLinkBijwerken();
         melding('📏 Grootte in de link gezet: kopieer hem opnieuw naar OBS');
     });
+    $('schermLicht').addEventListener('click', e => {
+        const b = e.target.closest('[data-licht]'); if (!b) return; const q = b.dataset.licht === '0.85' ? '' : 'helderheid=' + b.dataset.licht;
+        document.querySelectorAll('#schermLicht [data-licht]').forEach(k => k.classList.toggle('gekozen', k === b));
+        $('schermLink').value = 'https://gwnlarss.nl/boris/scherm.html' + (q && '?' + q); $('schermFrame').src = 'scherm.html?voorbeeld' + (q && '&' + q);
+        melding('💡 Helderheid in de link gezet: kopieer hem opnieuw');
+    });
+    $('kopieerScherm').addEventListener('click', () => { navigator.clipboard?.writeText($('schermLink').value); melding('📋 Scherm-link gekopieerd'); });
     $('kopieerStats').addEventListener('click', () => { navigator.clipboard?.writeText($('statsLink').value); melding('📋 Stats-link gekopieerd'); });
     $('kopieer').addEventListener('click', () => { navigator.clipboard?.writeText($('obsLink').value); melding('📋 Link gekopieerd'); });
 
@@ -310,7 +326,7 @@
     });
 
     // voorbeeld: de overlay op schaal in het kader
-    const schaal = () => { for (const [doos, frame] of [['voorbeeld', 'frame'], ['statsVoorbeeld', 'statsFrame']]) $(frame).style.transform = `scale(${$(doos).clientWidth / 1920})`; };
+    const schaal = () => { for (const [doos, frame] of [['voorbeeld', 'frame'], ['statsVoorbeeld', 'statsFrame'], ['schermVoorbeeld', 'schermFrame']]) $(frame).style.transform = `scale(${$(doos).clientWidth / 1920})`; };
     addEventListener('resize', schaal); schaal();
     laad();
 </script>
