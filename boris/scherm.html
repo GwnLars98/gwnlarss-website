@@ -15,11 +15,15 @@
 <style>
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #2a1a48; color-scheme: only light; cursor: none; }
     #doek { position: absolute; left: 0; top: 0; background: #2a1a48; forced-color-adjust: none; }
+    #volKnop { position: absolute; z-index: 4; right: 3%; top: 4%; padding: 0.55em 1.2em; font: 800 28px "Baloo 2", Arial, sans-serif; color: #2a1a48; background: #fff8f2; border: 0; border-radius: 99px; cursor: pointer; box-shadow: 0 6px 0 rgba(42, 26, 72, 0.55); }
+    #volKnop:focus { outline: 6px solid #ffd27a; outline-offset: 3px; }
+    #volTip { position: absolute; z-index: 4; right: 3%; top: 13%; max-width: 46%; padding: 0.6em 1em; font: 700 22px Arial, sans-serif; color: #fff8f2; background: #2a1a48; border-radius: 16px; text-align: right; display: none; }
     .laad { position: absolute; left: 0; top: 0; opacity: 0.01; font-family: 'Baloo 2', sans-serif; color: #2a1a48; font-size: 10px; }
 </style>
 </head>
 <body>
 <div id="melding" style="position:absolute;left:3%;right:3%;bottom:4%;font:bold 22px Arial,sans-serif;color:#fff8f2;text-align:center">Scherm wordt geladen...</div>
+<button id="volKnop" type="button" style="display:none">&#9974; Volledig scherm</button><div id="volTip"></div>
 <canvas id="doek" width="1280" height="720"></canvas>
 <div class="laad"><span style="font-weight:600">a1</span><span style="font-weight:700">a1</span><span style="font-weight:800">a1</span></div>
 <script>
@@ -176,7 +180,7 @@ window.onerror = function (bericht, bestand, regel) { var m = document.getElemen
             if (!bezig && rij.length) begin(t);
             if (bezig) tekenAlert(t);
             if (licht < 1) { c.fillStyle = 'rgba(0,0,0,' + (1 - licht) + ')'; c.fillRect(0, 0, 1920, 1080); }
-            if (t < hintTot && !vol()) { c.fillStyle = NACHT; rond(560, 822, 800, 76, 38); c.fill(); tekst('Druk op OK voor volledig scherm', 960, 875, 44, 700, WIT, 'center'); }
+            knopTonen(t);
             if (!getekend) { getekend = true; document.getElementById('melding').style.display = 'none'; }
         } catch (fout) { if (!fouten++) window.onerror(String(fout && fout.message || fout), '', 'tekenen'); }
         // houdt de tv het niet bij (minder dan 14 beeldjes per seconde), dan een maat kleiner tekenen
@@ -188,12 +192,21 @@ window.onerror = function (bericht, bestand, regel) { var m = document.getElemen
     function vol() { return document.fullscreenElement || document.webkitFullscreenElement || document.webkitIsFullScreen; }
     function naarVol() {
         var e = document.documentElement, f = e.requestFullscreen || e.webkitRequestFullscreen || e.webkitRequestFullScreen || e.mozRequestFullScreen || e.msRequestFullscreen, r;
-        hintTot = 0; if (f && !vol()) { try { r = f.call(e); if (r && r['catch']) r['catch'](function () {}); } catch (x) { /* dan niet */ } }
+        if (f && !vol()) { try { r = f.call(e); if (r && r['catch']) r['catch'](function () {}); } catch (x) { /* dan niet */ } }
         if (navigator.wakeLock && navigator.wakeLock.request) { r = navigator.wakeLock.request('screen'); if (r && r['catch']) r['catch'](function () {}); }
     }
+    // knop Volledig scherm: te zien bij het openen en zodra de afstandsbediening of muis iets doet, daarna weer weg (staat niet in de stream)
+    var knop = document.getElementById('volKnop'), tip = document.getElementById('volTip'), kan = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled || document.documentElement.webkitRequestFullscreen);
+    function wakker() { hintTot = nu() + 12; }
+    function knopTonen(t) { var aan = t < hintTot && !vol(); if ((knop.style.display !== 'none') !== aan) { knop.style.display = aan ? 'block' : 'none'; if (aan) { try { knop.focus(); } catch (f) { /* geen focus */ } } else tip.style.display = 'none'; } }
+    knop.onclick = function (e) {
+        if (e && e.stopPropagation) e.stopPropagation(); naarVol();
+        setTimeout(function () { if (!vol()) { tip.innerHTML = kan ? 'Lukt het niet? Kies volledig scherm in het menu van je tv-browser.' : 'Deze tv-browser laat dat niet toe vanuit de pagina. Kies volledig scherm in het menu van je tv-browser (vaak onder de knoppen bovenin).'; tip.style.display = 'block'; hintTot = nu() + 15; } }, 900);
+    };
     if (!voorbeeld && !window.obsstudio) {
-        if (document.fullscreenEnabled || document.webkitFullscreenEnabled) hintTot = nu() + 20;
-        document.addEventListener('click', naarVol); document.addEventListener('keydown', function (e) { if (e.keyCode === 13) naarVol(); if (e.keyCode === 38 || e.keyCode === 40) { vulling = Math.min(1, Math.max(0.6, vulling + (e.keyCode === 38 ? 0.01 : -0.01))); try { localStorage.setItem('schermMaat', vulling); } catch (f) { /* dan alleen nu */ } e.preventDefault(); } });
+        hintTot = nu() + 30;
+        document.addEventListener('mousemove', wakker); document.addEventListener('click', function () { wakker(); if (!vol()) naarVol(); });
+        document.addEventListener('keydown', function (e) { wakker(); if (e.keyCode === 13 && e.target !== knop) naarVol(); if (e.keyCode === 38 || e.keyCode === 40) { vulling = Math.min(1, Math.max(0.6, vulling + (e.keyCode === 38 ? 0.01 : -0.01))); try { localStorage.setItem('schermMaat', vulling); } catch (f) { /* dan alleen nu */ } e.preventDefault(); } });
     }
 
     // ---------- gegevens ----------
