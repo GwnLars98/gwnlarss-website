@@ -80,6 +80,23 @@ export async function api(pad, body) {
     if (!/^[\w.-]{2,}$/.test(login)) fout('Niet gevonden. Controleer de naam of plak de link van het profiel.', 404);
     return { account: { platform: body.platform, id: login.toLowerCase(), login: login.toLowerCase(), naam: login, avatar: null, live: true, posts: ['youtube', 'tiktok'].includes(body.platform) } };
   }
+  if (actie === 'muziek') {
+    const m = (s.muziek ??= { kanaal: null, nu: null, pauze: false, rij: [] }), zenderNaam = s.zenders.find(z => z.id === body.zender)?.naam;
+    if (body.wat === 'zoek') return { gevonden: [['Zomeravond', 'DJ Pannenkoek', 212], ['Zomeravond (remix)', 'Mirthe B.', 187], ['Nachtbus naar huis', 'De Huisband', 244]].map(([titel, wie, duur], i) => ({ titel, wie, duur, url: `nep${i}`, plaatje: null })) };
+    if (body.wat === 'nummer' || body.wat === 'radio') {
+      if (!m.kanaal && !body.kanaal) fout('Kies eerst een voicekanaal.');
+      m.kanaal ??= s.voice.filter(k => k.id === body.kanaal).map(k => ({ id: k.id, naam: k.naam }))[0];
+      const [naam, wie, duur] = { nep0: ['Zomeravond', 'DJ Pannenkoek', 212], nep1: ['Zomeravond (remix)', 'Mirthe B.', 187], nep2: ['Nachtbus naar huis', 'De Huisband', 244] }[body.url] ?? [zenderNaam, null, null];
+      const x = { id: `m${Math.random()}`, naam, wie, duur, plaatje: null, radio: body.wat === 'radio', door: 'Sam', tijd: 0 };
+      if (x.radio) { m.nu = x; m.rij = []; } else if (!m.nu || m.nu.radio) m.nu = x; else m.rij.push(x);
+    }
+    if (body.wat === 'pauze') m.pauze = true;
+    if (body.wat === 'verder') m.pauze = false;
+    if (body.wat === 'skip') m.nu = m.rij.shift() ?? null;
+    if (body.wat === 'stop') Object.assign(m, { kanaal: null, nu: null, pauze: false, rij: [] });
+    if (body.wat === 'weg') m.rij.splice(body.plek - 1, 1);
+    return kopie(m);
+  }
   if (actie === 'giveaway') {
     const g = s.giveaways.find(x => x.id === body.id), winnaar = niet => ['Noor', 'sjoerdje04', 'pannenkoek_', 'Bibi', 'Driss'].filter(n => !niet.includes(n)).sort(() => Math.random() - 0.5)[0];
     if (body.wat === 'start') {

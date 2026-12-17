@@ -26,7 +26,7 @@
     clearTimeout(timer); timer = setTimeout(() => { meldingEl.hidden = true; }, fout ? 8000 : 3500);
   };
   async function api(pad, body) {
-    if (VOORBEELD) return (await import('/discord-voorbeeld.js?v=4')).api(pad, body);
+    if (VOORBEELD) return (await import('/discord-voorbeeld.js?v=5')).api(pad, body);
     let r;
     try {
       r = await fetch(`${API}/api/dashboard/${pad}`, { credentials: 'include', ...(body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) });
@@ -442,6 +442,54 @@
     return uit;
   }
 
+  // ---------- muziekspeler ----------
+  function muziekSpeler() {
+    const id = srv.id, duur = s => (s == null ? '' : `${s >= 3600 ? `${Math.floor(s / 3600)}:` : ''}${String(Math.floor(s / 60) % 60).padStart(s >= 3600 ? 2 : 1, '0')}:${String(Math.floor(s) % 60).padStart(2, '0')}`);
+    const hoes = x => (x.plaatje ? el('img', { class: 'hoes', src: x.plaatje, alt: '', loading: 'lazy' }) : el('span', { class: 'hoes', 'aria-hidden': 'true' }, x.radio ? 'FM' : '♪'));
+    const nu = el('div', { class: 'nu' }), rij = el('div', {}), gevonden = el('ol', { class: 'nummers' });
+    const kanaal = kanaalLijst('', null, 'Kies een voicekanaal', srv.voice), kanaalVeld = veld('In welk voicekanaal?', kanaal);
+    let bezig = false, gekozen = false;
+    kanaal.addEventListener('change', () => { gekozen = true; });
+
+    const vraag = body => api(`server/${id}/muziek`, body);
+    async function doe(body, klaar) {
+      if (bezig) return;
+      bezig = true; bak.classList.add('bezig');
+      try { teken(await vraag({ ...body, kanaal: kanaal.value || undefined })); if (klaar) meld(klaar); } catch (e) { if (bak.isConnected) fout(e); } finally { bezig = false; bak.classList.remove('bezig'); }
+    }
+    const knop = (t, body, klaar) => el('button', { type: 'button', class: 'knop stil klein', onclick: () => doe(body, klaar) }, t);
+    function teken(s) {
+      kanaalVeld.hidden = Boolean(s.kanaal);
+      if (!gekozen && s.jouwKanaal && srv.voice.some(k => k.id === s.jouwKanaal)) kanaal.value = s.jouwKanaal;
+      nu.replaceChildren(...(s.nu
+        ? [hoes(s.nu), el('div', { class: 'nu-tekst' }, el('strong', {}, s.nu.naam), el('span', { class: 'dim' }, [s.nu.wie, s.nu.radio ? 'radio' : `${duur(s.nu.tijd)} van ${duur(s.nu.duur)}`, s.kanaal && `in ${s.kanaal.naam}`].filter(Boolean).join(', '))),
+          el('div', { class: 'rij' }, s.pauze ? knop('Verder', { wat: 'verder' }) : knop('Pauze', { wat: 'pauze' }), s.rij.length > 0 && knop('Volgende', { wat: 'skip' }), knop('Stop', { wat: 'stop' }, 'Gestopt.'))]
+        : [el('p', { class: 'dim' }, 'Er speelt nu niets.')]));
+      rij.replaceChildren(...(s.rij.length ? [el('h3', {}, `Wachtrij (${s.rij.length})`), el('ol', { class: 'nummers' }, s.rij.map((x, i) => el('li', {}, hoes(x), el('div', { class: 'nu-tekst' }, el('strong', {}, x.naam), el('span', { class: 'dim' }, [x.wie, duur(x.duur), x.door && `van ${x.door}`].filter(Boolean).join(', '))),
+        el('button', { type: 'button', class: 'uit-rij', 'aria-label': `${x.naam} uit de wachtrij halen`, title: 'Uit de wachtrij', onclick: () => doe({ wat: 'weg', plek: i + 1, id: x.id }) }, '✕'))))] : []));
+    }
+    const term = el('input', { type: 'text', maxlength: '100', placeholder: 'Titel of artiest', 'aria-label': 'Zoek op SoundCloud' }), zoekKnop = el('button', { type: 'submit', class: 'knop stil klein' }, 'Zoeken');
+    const zoekForm = el('form', { class: 'zoekbalk', novalidate: true, onsubmit: async e => {
+      e.preventDefault();
+      if (!term.value.trim()) return term.focus();
+      zoekKnop.disabled = true;
+      try {
+        const r = await vraag({ wat: 'zoek', zoek: term.value });
+        gevonden.replaceChildren(...(r.gevonden.length ? r.gevonden.map(x => el('li', {}, hoes(x), el('div', { class: 'nu-tekst' }, el('strong', {}, x.titel), el('span', { class: 'dim' }, [x.wie, duur(x.duur)].filter(Boolean).join(', '))),
+          el('button', { type: 'button', class: 'knop stil klein', 'aria-label': `Speel ${x.titel}`, onclick: () => doe({ wat: 'nummer', url: x.url }, `${x.titel} staat klaar.`) }, 'Speel'))) : [el('li', { class: 'dim' }, 'Niets gevonden dat vrij te beluisteren is. Probeer een andere titel.')]));
+      } catch (x) { fout(x); } finally { zoekKnop.disabled = false; }
+    } }, term, zoekKnop);
+    const zender = el('select', { 'aria-label': 'Zender' }, el('option', { value: '' }, 'Kies een zender'), srv.zenders.map(z => el('option', { value: z.id }, z.naam)));
+    const zenderBalk = el('div', { class: 'zoekbalk' }, zender, el('button', { type: 'button', class: 'knop stil klein', onclick: () => (zender.value ? doe({ wat: 'radio', zender: zender.value }, 'De zender start.') : zender.focus()) }, 'Aanzetten'));
+
+    const bak = el('div', { class: 'speler' }, el('h2', {}, 'Speler'), nu, kanaalVeld, el('h3', {}, 'Nummer zoeken'), zoekForm, gevonden, el('h3', {}, 'Radiozender'), zenderBalk, rij);
+    // elke 5 seconden bijwerken zolang je deze pagina voor je hebt
+    const kijk = async () => { if (!bezig && !document.hidden) { try { const s = await vraag({ wat: 'stand' }); if (bak.isConnected && !bezig) teken(s); } catch (e) { if (e.status === 401 && bak.isConnected) fout(e); } } };
+    teken({ nu: null, rij: [], kanaal: null }); setTimeout(kijk, 0);
+    const klok = setInterval(() => { if (!bak.isConnected) return clearInterval(klok); kijk(); }, 5000);
+    return bak;
+  }
+
   async function giveawayActie(body, klaar) {
     if (vuil) return meld('Sla eerst je wijzigingen op.', true);
     const id = srv.id;
@@ -544,6 +592,7 @@
       return [...kop, form, el('div', { class: 'acties' }, el('h2', {}, 'Laatst aangepakt'), el('p', { class: 'uitleg' }, 'De laatste 15 keer dat de bot ingreep. De tekst van het bericht bewaren we niet.'),
         el('ul', {}, srv.acties.map(a => el('li', {}, el('time', {}, wanneer(a.op)), el('strong', {}, a.wie), el('span', {}, a.reden), el('span', { class: 'dim' }, a.actie)))))];
     }
+    if (module === 'radio') return [...kop, el('div', { class: 'met-voorbeeld' }, form, i.aan && muziekSpeler())];
     if (module === 'giveaways') return [...kop, el('div', { class: 'met-voorbeeld' }, el('div', {}, form, i.aan && giveawayForm(i)), i.aan && giveawayLijst())];
     if (module === 'socials') return [...kop, el('div', { class: 'met-voorbeeld' }, form, el('div', { class: 'voorbeeld' }, vb, deelForm(i)))];
     const extra = module === 'levels' && srv.levels.aantal > 0 && el('div', {}, el('h2', {}, 'Ranglijst'), el('p', { class: 'uitleg' }, `${srv.levels.aantal} ${srv.levels.aantal === 1 ? 'lid heeft' : 'leden hebben'} punten. Dit is de top 5.`),
