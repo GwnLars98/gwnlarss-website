@@ -473,17 +473,31 @@
       rij.replaceChildren(...(s.rij.length ? [el('h3', {}, `Wachtrij (${s.rij.length})`), el('ol', { class: 'nummers' }, s.rij.map((x, i) => el('li', {}, hoes(x), el('div', { class: 'nu-tekst' }, el('strong', {}, x.naam), el('span', { class: 'dim' }, [x.wie, duur(x.duur), x.door && `van ${x.door}`].filter(Boolean).join(', '))),
         el('button', { type: 'button', class: 'uit-rij', 'aria-label': `${x.naam} uit de wachtrij halen`, title: 'Uit de wachtrij', onclick: () => doe({ wat: 'weg', plek: i + 1, id: x.id }) }, '✕'))))] : []));
     }
-    const term = el('input', { type: 'text', maxlength: '300', placeholder: 'Titel, of een link van YouTube of Spotify', 'aria-label': 'Zoek op SoundCloud' }), zoekKnop = el('button', { type: 'submit', class: 'knop stil klein' }, 'Zoeken');
-    const zoekForm = el('form', { class: 'zoekbalk', novalidate: true, onsubmit: async e => {
-      e.preventDefault();
-      if (!term.value.trim()) return term.focus();
-      zoekKnop.disabled = true;
+    const term = el('input', { type: 'text', maxlength: '300', placeholder: 'Typ een titel of plak een link', 'aria-label': 'Zoek op SoundCloud', oninput: () => {
+      wis.hidden = !term.value; clearTimeout(zoekKlok);
+      const wat = term.value.trim();
+      if (!wat) return leegZoek();
+      // even wachten tot je klaar bent met typen; een half getypte link nog niet opzoeken
+      if (/^https?:/i.test(wat) ? /^https?:\/\/[^/]+\/\S{6,}/i.test(wat) : wat.length >= 3) zoekKlok = setTimeout(zoek, 350);
+    }, onkeydown: e => { if (e.key === 'Escape' && term.value) { e.preventDefault(); wis.click(); } } }), zoekKnop = el('button', { type: 'submit', class: 'knop stil klein' }, 'Zoeken');
+    // veld leeg = resultaten weg; een zoekopdracht die dan nog onderweg is, telt niet meer
+    let zoekBeurt = 0, zoekKlok = null;
+    const leegZoek = () => { zoekBeurt++; clearTimeout(zoekKlok); gevonden.classList.remove('zoekt'); gevonden.replaceChildren(); };
+    const wis = el('button', { type: 'button', class: 'wis', hidden: true, 'aria-label': 'Zoekveld leegmaken', title: 'Leegmaken', onclick: () => { term.value = ''; wis.hidden = true; leegZoek(); term.focus(); } }, '✕');
+    async function zoek(zelf) {   // zelf = op de knop geklikt; tijdens het typen geen foutmeldingen tonen
+      clearTimeout(zoekKlok);
+      const wat = term.value.trim();
+      if (!wat) { leegZoek(); if (zelf) term.focus(); return; }
+      const beurt = ++zoekBeurt;
+      gevonden.classList.add('zoekt');
       try {
-        const r = await vraag({ wat: 'zoek', zoek: term.value });
+        const r = await vraag({ wat: 'zoek', zoek: wat });
+        if (beurt !== zoekBeurt) return;   // intussen verder getypt of leeggemaakt
         gevonden.replaceChildren(...(r.gevonden.length ? r.gevonden.map(x => el('li', {}, hoes(x), el('div', { class: 'nu-tekst' }, el('strong', {}, x.titel), el('span', { class: 'dim' }, [x.wie, duur(x.duur)].filter(Boolean).join(', '))),
           el('button', { type: 'button', class: 'knop stil klein', 'aria-label': `Speel ${x.titel}`, onclick: () => doe({ wat: 'nummer', url: x.url }, `${x.titel} staat klaar.`) }, 'Speel'))) : [el('li', { class: 'dim' }, 'Niets gevonden dat vrij te beluisteren is. Probeer een andere titel.')]));
-      } catch (x) { fout(x); } finally { zoekKnop.disabled = false; }
-    } }, term, zoekKnop);
+      } catch (x) { if (beurt === zoekBeurt && (zelf || x.status === 401)) fout(x); } finally { if (beurt === zoekBeurt) gevonden.classList.remove('zoekt'); }
+    }
+    const zoekForm = el('form', { class: 'zoekbalk', novalidate: true, onsubmit: e => { e.preventDefault(); zoek(true); } }, el('div', { class: 'zoekveld' }, term, wis), zoekKnop);
     const zender = el('select', { 'aria-label': 'Zender' }, el('option', { value: '' }, 'Kies een zender'), srv.zenders.map(z => el('option', { value: z.id }, z.naam)));
     const zenderBalk = el('div', { class: 'zoekbalk' }, zender, el('button', { type: 'button', class: 'knop stil klein', onclick: () => (zender.value ? doe({ wat: 'radio', zender: zender.value }, 'De zender start.') : zender.focus()) }, 'Aanzetten'));
 

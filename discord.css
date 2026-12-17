@@ -420,3 +420,9 @@ form.zoekbalk { max-width: none; } .speler .zoekbalk select { flex: 1 1 12rem; w
 .volume input::-webkit-slider-thumb { appearance: none; width: 22px; height: 28px; margin-top: -11px; border: 3px solid var(--inkt); border-radius: 6px; background: var(--roze); }
 .volume input::-moz-range-thumb { width: 16px; height: 22px; border: 3px solid var(--inkt); border-radius: 6px; background: var(--roze); }
 .volume output { min-width: 3.2rem; text-align: right; font-variant-numeric: tabular-nums; }
+.zoekveld { position: relative; flex: 1 1 12rem; min-width: 0; }
+.zoekveld input { width: 100%; padding-right: 46px; }
+.wis { position: absolute; right: 4px; top: 4px; width: 40px; height: calc(100% - 8px); border: 0; border-radius: 6px; background: none; color: var(--dim); cursor: pointer; }
+.wis:hover { background: var(--vlak2); color: #fff; }
+.nummers:empty { display: none; }
+.nummers.zoekt { opacity: .55; }
