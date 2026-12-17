@@ -20,7 +20,7 @@ const leeg = () => ({
   tickets: { aan: false, kanaal: null, titel: 'Hulp nodig?', tekst: 'Klik op een knop om een ticket te openen. Alleen jij en het team kunnen het lezen.', categorie: null, staffRol: null, zelfSluiten: true, verslagKanaal: null, soorten: [{ id: 'hulp', naam: 'Ik heb een vraag', begroeting: '' }] },
   giveaways: { aan: false, kanaal: null },
   verjaardagen: { aan: false, kanaal: null, tekst: '{lid} is vandaag jarig{leeftijd}!' },
-  radio: { aan: false, djRol: null, vast: false, kanaal: null, zender: null },
+  radio: { aan: false, djRol: null, kaart: true, kaartKanaal: null, vast: false, kanaal: null, zender: null },
   eigenkanaal: { aan: false, kanaal: null, naam: "🔊 {naam}'s kanaal" },
 });
 const maak = (id, naam, leden, kanalen, voice, rollen) => ({
@@ -73,7 +73,7 @@ export async function api(pad, body) {
     if (module === 'tickets' && v.aan && !v.soorten.length) fout('Voeg minstens één soort ticket toe.');
     if (module === 'rolmenu' && v.aan && !v.rollen.length) fout('Voeg minstens één rol toe.');
     for (const k of ['timeoutMinuten', 'floodAantal', 'floodSeconden', 'mentionsMax', 'naAantal', 'nieuwDagen']) if (k in v) v[k] = Math.max(1, Math.round(v[k]) || oud[k]);
-    s.instellingen[module] = Object.fromEntries(Object.keys(oud).map(k => [k, v[k] ?? (['kanaal', 'rol', 'rolBots', 'staffRol', 'categorie', 'verslagKanaal', 'djRol', 'zender'].includes(k) ? null : oud[k])]));
+    s.instellingen[module] = Object.fromEntries(Object.keys(oud).map(k => [k, v[k] ?? (['kanaal', 'rol', 'rolBots', 'staffRol', 'categorie', 'verslagKanaal', 'djRol', 'zender', 'kaartKanaal'].includes(k) ? null : oud[k])]));
   }
   if (actie === 'zoek') {
     const login = String(body.invoer).trim().replace(/^https?:\/\//, '').replace(/[/?#]+$/, '').split('/').pop().replace(/^@/, '').slice(0, 30);

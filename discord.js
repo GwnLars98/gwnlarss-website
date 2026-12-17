@@ -26,7 +26,7 @@
     clearTimeout(timer); timer = setTimeout(() => { meldingEl.hidden = true; }, fout ? 8000 : 3500);
   };
   async function api(pad, body) {
-    if (VOORBEELD) return (await import('/discord-voorbeeld.js?v=5')).api(pad, body);
+    if (VOORBEELD) return (await import('/discord-voorbeeld.js?v=6')).api(pad, body);
     let r;
     try {
       r = await fetch(`${API}/api/dashboard/${pad}`, { credentials: 'include', ...(body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) });
@@ -359,7 +359,11 @@
       const vast = schakel('vast', i.vast, 'Radio, de hele dag door', 'De bot blijft in het kanaal en speelt altijd. Na opslaan begint hij binnen een minuut.'), vak = vast.querySelector('input');
       const bij = () => { keus.hidden = !vak.checked; };
       vak.addEventListener('input', bij); bij();
-      return [veld('Wie mag de muziek bedienen?', (() => { const x = el('select', { name: 'djRol' }, el('option', { value: '' }, 'Iedereen die meeluistert'), srv.rollen.map(r => el('option', { value: r.id }, r.naam))); x.value = i.djRol ?? ''; return x; })(), 'Wie de server beheert, mag altijd.'), vast, keus,
+      const kaart = schakel('kaart', i.kaart, 'Draaiende plaat in de chat', 'Een bericht met de platenhoes dat meeverandert met elk nummer, ook bij veel radiozenders.'), kaartVak = kaart.querySelector('input');
+      const kaartKeus = el('div', { class: 'regel-extra' }, veld('In welk kanaal?', kanaalLijst('kaartKanaal', i.kaartKanaal, 'Waar /play of /radio is getypt')));
+      const bijKaart = () => { kaartKeus.hidden = !kaartVak.checked; };
+      kaartVak.addEventListener('input', bijKaart); bijKaart();
+      return [veld('Wie mag de muziek bedienen?', (() => { const x = el('select', { name: 'djRol' }, el('option', { value: '' }, 'Iedereen die meeluistert'), srv.rollen.map(r => el('option', { value: r.id }, r.naam))); x.value = i.djRol ?? ''; return x; })(), 'Wie de server beheert, mag altijd.'), kaart, kaartKeus, vast, keus,
         el('p', { class: 'dim' }, 'In Discord: /play voor een nummer, /radio voor een zender, en /skip, /pause, /resume, /queue en /stop. Luistert er 5 minuten niemand, dan gaat de bot weg. Sommige bekende nummers zijn op SoundCloud niet vrij, dan laat de bot een andere versie zien.')];
     },
     tickets: i => [veld('Kanaal voor de knoppen', kanaalLijst('kanaal', i.kanaal, 'Kies een kanaal')), veld('Titel', tekstvak('titel', i.titel, 200, {}, true)), veld('Tekst erbij', tekstvak('tekst', i.tekst, 1500, {})),
@@ -432,7 +436,7 @@
     const uit = {};
     for (const [k, v] of new FormData(form)) uit[k] = v;
     for (const c of form.querySelectorAll('input[type=checkbox]')) uit[c.name] = c.checked;
-    for (const k of ['kanaal', 'rol', 'rolBots', 'staffRol', 'categorie', 'verslagKanaal', 'djRol', 'zender']) if (uit[k] === '') uit[k] = null;
+    for (const k of ['kanaal', 'rol', 'rolBots', 'staffRol', 'categorie', 'verslagKanaal', 'djRol', 'zender', 'kaartKanaal']) if (uit[k] === '') uit[k] = null;
     for (const l of form.querySelectorAll('[data-lijst]')) uit[l.dataset.lijst] = l._lees();
     if (module === 'logboek') {
       uit.kanalen = {}; uit.soorten = {};
@@ -468,7 +472,7 @@
       rij.replaceChildren(...(s.rij.length ? [el('h3', {}, `Wachtrij (${s.rij.length})`), el('ol', { class: 'nummers' }, s.rij.map((x, i) => el('li', {}, hoes(x), el('div', { class: 'nu-tekst' }, el('strong', {}, x.naam), el('span', { class: 'dim' }, [x.wie, duur(x.duur), x.door && `van ${x.door}`].filter(Boolean).join(', '))),
         el('button', { type: 'button', class: 'uit-rij', 'aria-label': `${x.naam} uit de wachtrij halen`, title: 'Uit de wachtrij', onclick: () => doe({ wat: 'weg', plek: i + 1, id: x.id }) }, '✕'))))] : []));
     }
-    const term = el('input', { type: 'text', maxlength: '100', placeholder: 'Titel of artiest', 'aria-label': 'Zoek op SoundCloud' }), zoekKnop = el('button', { type: 'submit', class: 'knop stil klein' }, 'Zoeken');
+    const term = el('input', { type: 'text', maxlength: '300', placeholder: 'Titel, of een link van YouTube of Spotify', 'aria-label': 'Zoek op SoundCloud' }), zoekKnop = el('button', { type: 'submit', class: 'knop stil klein' }, 'Zoeken');
     const zoekForm = el('form', { class: 'zoekbalk', novalidate: true, onsubmit: async e => {
       e.preventDefault();
       if (!term.value.trim()) return term.focus();
