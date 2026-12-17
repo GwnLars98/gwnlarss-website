@@ -11,7 +11,7 @@
   const NUMMERS = [['Nachtbus naar huis', 'De Huisband'], ['Zomeravond', 'DJ Pannenkoek'], ['Regen op het dakraam', 'Mirthe B.'], ['Zomeravond (remix)', 'Mirthe B.'], ['Frietje met', 'De Huisband']];
   const INVITE = /(discord\.gg\/|discord(?:app)?\.com\/invite\/)\S+/i;
   const IP = /\b(?:(?:25[0-5]|2[0-4]\d|[01]?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d?\d)\b/;
-  const COMMANDS = [['/rank', 'Bekijk je level en xp'], ['/leaderboard', 'Top 10 van de berenladder'], ['/play', 'Zet een nummer op'], ['/poll', 'Laat iedereen stemmen'], ['/verjaardag', 'Sla je verjaardag op'], ['/coinflip', 'Gooi een muntje op']];
+  const COMMANDS = [['/rank', 'Bekijk je level en xp'], ['/leaderboard', 'Top 10 van deze server'], ['/play', 'Zet een nummer op'], ['/poll', 'Laat iedereen stemmen'], ['/verjaardag', 'Sla je verjaardag op'], ['/coinflip', 'Gooi een muntje op']];
   const xpVoor = l => 50 * l * l + 50 * l;
   const levelVan = xp => { let l = 0; while (xpVoor(l + 1) <= xp) l++; return l; };
 
@@ -113,7 +113,7 @@
       tijden = [...tijden.filter(x => nu - x < 5000), nu]; recent = [...recent, b].slice(-5);
       if (tijden.length >= 5) { tijden = []; const weg = recent; recent = []; return straf(naam, weg, 'Flood (5 berichten in 5s)'); }
       const oud = levelVan(xp); xp += 20;
-      if (levelVan(xp) > oud) straks(500, () => plaats('levels', 'bot', inzet('#fee75c', '🐻 ', el('span', { class: 'at' }, `@${naam}`), ' klimt naar ', dik(`level ${levelVan(xp)}`), '! 🍯')));
+      if (levelVan(xp) > oud) straks(500, () => plaats('levels', 'bot', inzet('#fee75c', el('span', { class: 'at' }, `@${naam}`), ' is nu ', dik(`level ${levelVan(xp)}`), '!')));
       if (!begroet) { begroet = true; straks(1800, () => zegt('mirthe', naam === 'gast' ? 'yo' : `yo ${naam}`)); }
     }
     function commando(c) {
@@ -121,10 +121,10 @@
       const antwoord = (...inhoud) => straks(350, () => { laatste.kletshol = null; plaats('kletshol', 'bot', inhoud).prepend(gebruikt); lijst.kletshol.scrollTop = lijst.kletshol.scrollHeight; laatste.kletshol = null; });
       if (c === '/rank') {
         const l = levelVan(xp);
-        antwoord(inzet('#fee75c', el('div', { class: 'titel' }, `🐻 ${naam}'s berenhol`), el('div', { class: 'velden' }, [['Level', l], ['XP', `${xp - xpVoor(l)} / ${xpVoor(l + 1) - xpVoor(l)} 🍯`], ['Totaal XP', xp]].map(([n, w]) => el('div', {}, dik(n), el('span', {}, String(w)))))));
+        antwoord(inzet('#fee75c', el('div', { class: 'titel' }, `🏆 Level van ${naam}`), el('div', { class: 'velden' }, [['Level', l], ['XP', `${xp - xpVoor(l)} / ${xpVoor(l + 1) - xpVoor(l)}`], ['Totaal XP', xp]].map(([n, w]) => el('div', {}, dik(n), el('span', {}, String(w)))))));
       } else if (c === '/leaderboard') {
         const top = [...stand, [naam, xp]].sort((a, b) => b[1] - a[1]);
-        antwoord(inzet('#fee75c', el('div', { class: 'titel' }, '🐻 Berenladder: wie klimt het hoogst? 🍯'), top.map(([n, x], i) => el('div', {}, `${['🥇', '🥈', '🥉'][i] ?? `${i + 1}.`} `, dik(n), `: level ${levelVan(x)} (${x} xp)`))));
+        antwoord(inzet('#fee75c', el('div', { class: 'titel' }, '🏆 Ranglijst'), top.map(([n, x], i) => el('div', {}, `${['🥇', '🥈', '🥉'][i] ?? `${i + 1}.`} `, dik(n), `: level ${levelVan(x)} (${x} xp)`))));
       } else if (c === '/play') {
         const x = NUMMERS[nummerTeller++ % NUMMERS.length], eerste = !muziek.length;
         muziek.push(x); tekenMuziek(); knop.muziek.classList.add('nieuw');
@@ -157,11 +157,11 @@
       let n = 5, mee = false;
       const onder = el('p', {}), teken = () => { onder.textContent = `Klik op de knop hieronder om mee te doen! (${n} deelnemers)`; };
       teken();
-      plaats('giveaways', 'bot', inzet('#57f287', el('div', { class: 'titel' }, '🐻 Giveaway beëindigd!'), el('div', {}, dik('Prijs:'), ' Discord Nitro, 1 maand'), el('p', {}, 'Gefeliciteerd ', at('@bibi_k'), '! 🍯🎉')), { stil: true, tijd: klok(400) });
+      plaats('giveaways', 'bot', inzet('#57f287', el('div', { class: 'titel' }, '🎁 Giveaway afgelopen!'), el('div', {}, dik('Prijs:'), ' Discord Nitro, 1 maand'), el('p', {}, 'Gefeliciteerd ', at('@bibi_k'), '! 🎉')), { stil: true, tijd: klok(400) });
       plaats('giveaways', 'bot', tekst(['🎉 ', at('@bibi_k'), ', je hebt gewonnen: ', dik('Discord Nitro, 1 maand'), '!']), { stil: true, tijd: klok(400) });
       laatste.giveaways = null;
-      plaats('giveaways', 'bot', [inzet('#fee75c', el('div', { class: 'titel' }, '🐻 Giveaway! 🍯'), el('div', {}, dik('Prijs:'), ' Minecraft Java'), el('div', {}, dik('Winnaars:'), ' 1'), el('div', {}, dik('Eindigt:'), ' over 2 dagen'), onder),
-        knoppen(dknop('🎉 Doe mee!', 'groen', () => { if (mee) return alleenJij('giveaways', '🐻 Je doet al mee!'); mee = true; n++; teken(); alleenJij('giveaways', '🍯 Je doet mee met de giveaway, succes!'); }))], { stil: true, tijd: klok(95) });
+      plaats('giveaways', 'bot', [inzet('#fee75c', el('div', { class: 'titel' }, '🎁 Giveaway!'), el('div', {}, dik('Prijs:'), ' Minecraft Java'), el('div', {}, dik('Winnaars:'), ' 1'), el('div', {}, dik('Eindigt:'), ' over 2 dagen'), onder),
+        knoppen(dknop('🎉 Doe mee!', 'groen', () => { if (mee) return alleenJij('giveaways', 'Je doet al mee!'); mee = true; n++; teken(); alleenJij('giveaways', '🎉 Je doet mee met de giveaway, succes!'); }))], { stil: true, tijd: klok(95) });
     }
     let nummerTeller = 2, pauze = false;
     const muziek = [NUMMERS[0], NUMMERS[1]], kaart = el('div', { class: 'speelt' });
@@ -275,7 +275,7 @@
     plaats('muziek', 'bot', tekst(['🎶 Daar gaan we: ', dik(NUMMERS[0][0])]), oud(6)).prepend(el('div', { class: 'gebruikt' }, img('leeg1.png', ''), el('b', {}, 'sjoerdje04'), ' gebruikte ', at('/play')));
     plaats('muziek', 'bot', kaart, oud(6)); tekenMuziek();
     giveaway();
-    for (const [w, l, min] of [['noorr', 3, 260], ['sjoerdje04', 8, 210], ['bibi_k', 4, 64], ['pannenkoek_', 2, 22]]) plaats('levels', 'bot', inzet('#fee75c', '🐻 ', at(`@${w}`), ' klimt naar ', dik(`level ${l}`), '! 🍯'), oud(min));
+    for (const [w, l, min] of [['noorr', 3, 260], ['sjoerdje04', 8, 210], ['bibi_k', 4, 64], ['pannenkoek_', 2, 22]]) plaats('levels', 'bot', inzet('#fee75c', at(`@${w}`), ' is nu ', dik(`level ${l}`), '!'), oud(min));
     const oudLog = (min, kleur, kop, ...regel) => plaats('logboek', 'bot', inzet(kleur, el('div', { class: 'titel' }, kop), el('div', {}, regel)), oud(min));
     oudLog(140, '#57f287', '📥 Lid gejoind', 'pannenkoek_');
     oudLog(140, '#5865f2', '📨 Invite gebruikt', 'pannenkoek_ is binnengekomen via een invite van ', dik('mirthe'));
@@ -285,7 +285,7 @@
     reactie(plaats('kletshol', 'bot', [tekst([at('@mirthe')]), inzet('#fee75c', el('div', { class: 'titel' }, '🎉 Gefeliciteerd!'), el('div', {}, at('@mirthe'), ' is vandaag jarig en wordt ', dik('24'), '!'))], oud(61)), '🎂', 6);
     t('bibi_k', 'gefeliciteerd!! 🥳', 58);
     t('mirthe', 'dankje, ik voel me stokoud', 57);
-    plaats('kletshol', 'bot', inzet('#fee75c', el('div', { class: 'titel' }, "🐻 sjoerdje04's berenhol"), el('div', { class: 'velden' }, [['Level', 8], ['XP', `${3940 - xpVoor(8)} / ${xpVoor(9) - xpVoor(8)} 🍯`], ['Totaal XP', 3940]].map(([n, w]) => el('div', {}, dik(n), el('span', {}, String(w)))))), oud(31))
+    plaats('kletshol', 'bot', inzet('#fee75c', el('div', { class: 'titel' }, '🏆 Level van sjoerdje04'), el('div', { class: 'velden' }, [['Level', 8], ['XP', `${3940 - xpVoor(8)} / ${xpVoor(9) - xpVoor(8)}`], ['Totaal XP', 3940]].map(([n, w]) => el('div', {}, dik(n), el('span', {}, String(w)))))), oud(31))
       .prepend(el('div', { class: 'gebruikt' }, img('leeg1.png', ''), el('b', {}, 'sjoerdje04'), ' gebruikte ', at('/rank')));
     t('sjoerdje04', 'level 8 jongens', 30);
     t('pannenkoek_', 'dat is gewoon een lijst van wie er geen leven heeft', 29);
