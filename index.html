@@ -57,7 +57,7 @@
   .kopieer { font: inherit; font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--lijn); background: transparent; color: var(--dim); cursor: pointer; }
   .kopieer:hover { color: var(--tekst); }
 
-  .tools-rij { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+  .tools-rij { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
   .tool { display: grid; gap: 6px; padding: 20px; border-radius: 22px; background: var(--glas); text-decoration: none; transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1); }
   .tool:hover { transform: translateY(-4px); }
   .tool b { font-family: var(--display); font-size: 1.3rem; }
@@ -81,6 +81,7 @@
     .speler { transform: none; padding: 8px; }
     .speler-info .knop { display: none; }
     .tools-rij { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tools-rij .tool:first-child { grid-column: 1 / -1; }
     .studio-rij { grid-template-columns: 1fr; }
   }
 </style>
@@ -98,6 +99,7 @@
     <a class="verberg-mobiel" href="#studios">Studio's</a>
     <a class="verberg-mobiel" href="#spawnpunt">Spawnpunt</a>
     <a href="tools.html">Tools</a>
+    <a class="verberg-mobiel" href="/discord">Discord-bot</a>
     <a class="knop knop--klein" id="nav-twitch" href="https://twitch.tv/gwnlarss" target="_blank" rel="noopener">Twitch</a>
   </div>
 </nav>
@@ -174,6 +176,7 @@
     <h2>Pak zelf een tool</h2>
     <p class="intro">Een deel van mijn overlays en chatcommando's kun je gratis voor je eigen stream gebruiken.</p>
     <div class="tools-rij">
+      <a class="tool rand" id="discord-bot" href="/discord"><span class="tag">nieuw</span><b>Discord-bot</b><span>Welkom, moderatie, tickets en muziek in je eigen server.</span></a>
       <a class="tool rand" href="first-chat-setup.html"><span class="tag">overlay</span><b>Eerste chat</b><span>Een pop-up zodra iemand voor het eerst chat.</span></a>
       <a class="tool rand" href="cam-border-setup.html"><span class="tag">overlay</span><b>Cam-border</b><span>Neonrand met je eigen naam en kleuren.</span></a>
       <a class="tool rand" href="clip-setup.html"><span class="tag">chat</span><b>!clip</b><span>Kijkers maken met één woord een clip.</span></a>
