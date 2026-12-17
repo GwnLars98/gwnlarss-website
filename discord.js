@@ -26,7 +26,7 @@
     clearTimeout(timer); timer = setTimeout(() => { meldingEl.hidden = true; }, fout ? 8000 : 3500);
   };
   async function api(pad, body) {
-    if (VOORBEELD) return (await import('/discord-voorbeeld.js?v=3')).api(pad, body);
+    if (VOORBEELD) return (await import('/discord-voorbeeld.js?v=4')).api(pad, body);
     let r;
     try {
       r = await fetch(`${API}/api/dashboard/${pad}`, { credentials: 'include', ...(body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) });
@@ -44,11 +44,19 @@
     autorol: ['Automatische rollen', 'Nieuwe leden krijgen meteen een rol. Bots kunnen een eigen rol krijgen.'],
     rolmenu: ['Rollen kiezen', 'Leden kiezen zelf hun rollen met knoppen onder een bericht.'],
     socials: ['Socials', 'Een melding als iemand live gaat of iets nieuws plaatst op Twitch, YouTube, TikTok of Kick.'],
+    giveaways: ['Giveaways', 'Verloot iets onder je leden. De bot telt af, loot eerlijk en maakt de winnaar bekend.'],
+    verjaardagen: ['Verjaardagen', 'Leden zetten hun verjaardag erin met /verjaardag. De bot feliciteert ze op de dag zelf.'],
+    radio: ['Radio', 'Meer dan 100 zenders in je voicekanaal met /radio, of de hele dag door.'],
+    tickets: ['Tickets', 'Leden openen met een knop een eigen kanaal met je team.'],
     logboek: ['Logboek', 'Houdt bij wat er gebeurt: wie er komt en gaat, verwijderde berichten, wijzigingen aan kanalen en rollen.'],
     moderatie: ['Moderatie', 'Haalt spam, scheldwoorden en ongewenste links weg. Jij bepaalt de grenzen en de straf.'],
     levels: ['Levels', 'Leden verdienen punten door te chatten. Een level kan een rol opleveren.'],
     eigenkanaal: ['Eigen voicekanaal', 'Wie een bepaald voicekanaal in gaat, krijgt een eigen kanaal. Is het leeg, dan verdwijnt het weer.'],
   };
+  // volgorde en groepjes in het menu en op het stickervel
+  const GROEPEN = { Binnenkomst: ['welkom', 'afscheid', 'autorol', 'rolmenu'], Gezelligheid: ['levels', 'giveaways', 'verjaardagen', 'radio', 'eigenkanaal', 'socials'], Team: ['moderatie', 'logboek', 'tickets'] };
+  const VOLGORDE = Object.values(GROEPEN).flat();
+
   // soorten in het logboek, in groepjes: [naam, wat erin komt]
   const LOGGROEPEN = {
     Leden: { joinleave: ['Komen en gaan', 'Wie er binnenkomt, vertrekt, gekickt of verbannen wordt'], invite: ['Uitnodigingen', 'Welke invites er zijn, en via wie iemand binnenkwam'], member: ['Straffen via de bot', 'Wie /ban, /kick of /timeout gebruikte, en waarom'] },
@@ -111,11 +119,11 @@
       kamer,
       el('p', { class: 'doe' }, 'Dit is een nepserver, dus ga je gang: ', doe('plak een invite-link', 'invite'), ', ', doe('scheld iemand uit', 'scheld'), ' of ', doe('typ een /', 'slash'), '. Daarna in #logboek kijken.'),
       el('div', { class: 'tussenkop' }, el('h2', {}, 'Dit zit erin'), el('p', {}, 'Klik op een sticker om te zien wat je kunt instellen.')),
-      el('ul', { class: 'vel' }, Object.entries(MODULES).map(([m, [n, t]]) => el('li', {}, el('a', { href: `?voorbeeld#1001/${m}` }, glSticker(m), el('b', {}, n), el('span', { class: 'vel-tekst' }, t)))),
+      el('ul', { class: 'vel' }, VOLGORDE.map(m => [m, MODULES[m]]).map(([m, [n, t]]) => el('li', {}, el('a', { href: `?voorbeeld#1001/${m}` }, glSticker(m), el('b', {}, n), el('span', { class: 'vel-tekst' }, t)))),
         el('li', { class: 'vel-merk', 'aria-hidden': 'true' }, el('img', { src: '/gwnlarss-studios-emote.png', alt: '' }))),
       el('div', { class: 'slot' },
         el('div', {}, el('h2', {}, 'Ook in jouw server?'), el('p', {}, 'Het kost niks. Je logt in, kiest je server en voegt de bot toe. Daarna staat alles uit tot jij iets aanzet. Je hebt wel het recht "Server beheren" nodig.'), inloggen()),
-        el('div', { class: 'slot-klein' }, el('h3', {}, 'Wat bewaart de bot?'), el('p', {}, 'Je Discord-naam, je profielfoto en je serverlijst (7 dagen, of tot je uitlogt), de instellingen van je server, de punten voor levels en 30 dagen lang wie door de moderatie is aangepakt. Berichten niet: het logboek staat in je eigen server.'),
+        el('div', { class: 'slot-klein' }, el('h3', {}, 'Wat bewaart de bot?'), el('p', {}, 'Je Discord-naam, je profielfoto en je serverlijst (7 dagen, of tot je uitlogt), de instellingen van je server, de punten voor levels, verjaardagen en deelnemers aan giveaways, en 30 dagen lang wie door de moderatie is aangepakt. Berichten niet: het logboek staat in je eigen server.'),
           el('h3', {}, 'Kom je er niet uit?'), el('p', {}, 'Vraag het in ', el('a', { href: 'https://discord.gg/NDBSrTyhSw', target: '_blank', rel: 'noopener' }, 'mijn Discord'), '.')))));
   }
 
@@ -150,7 +158,7 @@
     const zij = el('aside', { class: 'zij' },
       el('div', { class: 'server' }, icoon(srv), el('div', {}, el('b', {}, srv.naam), el('a', { href: '#' }, 'Andere server'))),
       el('nav', { class: 'menu', 'aria-label': 'Onderdelen' }, el('a', { href: `#${srv.id}`, 'aria-current': !module && 'page' }, 'Overzicht'),
-        Object.entries(MODULES).map(([m, [n]]) => el('div', { class: `menu-rij${m === module ? ' open' : ''}` }, el('a', { href: `#${srv.id}/${m}`, 'aria-current': m === module && 'page' }, n, srv.problemen[m] && el('span', { class: 'stand let' }, 'Let op')), snelSchakel(m)))));
+        Object.entries(GROEPEN).map(([groepNaam, ms]) => [el('p', { class: 'menu-groep' }, groepNaam), ms.map(m => el('div', { class: `menu-rij${m === module ? ' open' : ''}` }, el('a', { href: `#${srv.id}/${m}`, 'aria-current': m === module && 'page' }, MODULES[m][0], srv.problemen[m] && el('span', { class: 'stand let' }, 'Let op')), snelSchakel(m)))])));
     toon(el('div', { class: 'werk' }, zij, el('section', { class: 'inhoud' }, module ? moduleScherm(module) : overzicht())));
     const menu = app.querySelector('.menu'), nu = menu.querySelector('[aria-current]');
     if (nu) menu.scrollLeft = (nu.closest('.menu-rij') ?? nu).offsetLeft - menu.offsetLeft - 16;
@@ -187,7 +195,8 @@
   function overzicht() {
     const totaal = Object.keys(MODULES).length, aan = Object.keys(MODULES).filter(m => srv.instellingen[m].aan).length;
     return [el('h1', {}, srv.naam), el('p', { class: 'uitleg' }, `${leden(srv.leden)}. ${aan ? `${aan} van de ${totaal} onderdelen ${aan === 1 ? 'staat' : 'staan'} aan.` : 'Alles staat nog uit. Kies hieronder waar je mee wilt beginnen.'}`),
-      el('ul', { class: 'vel' }, Object.entries(MODULES).map(([m, [n, t]]) => {
+      el('ul', { class: 'vel' }, VOLGORDE.map(m => {
+        const [n, t] = MODULES[m];
         const aan = srv.instellingen[m].aan, let_op = srv.problemen[m]?.[0];
         return el('li', {}, el('a', { href: `#${srv.id}/${m}` }, plakje(m, aan), el('b', {}, n), let_op && el('span', { class: 'vel-stand let' }, 'Let op'), el('span', { class: 'vel-tekst' }, let_op ?? t)), snelSchakel(m));
       }), el('li', { class: 'vel-merk', 'aria-hidden': 'true' }, el('img', { src: '/gwnlarss-studios-emote.png', alt: '' }))),
@@ -342,6 +351,27 @@
       veld('Tekst bij live', tekstvak('tekstLive', i.tekstLive, 500, { '{naam}': 'Naam van het account', '{platform}': 'Twitch, YouTube, TikTok of Kick', '{titel}': 'Titel van de stream' }, true)),
       veld('Tekst bij een nieuwe video', tekstvak('tekstPost', i.tekstPost, 500, { '{naam}': 'Naam van het account', '{platform}': 'YouTube of TikTok', '{titel}': 'Titel van de video', '{soort}': 'video of Short' }, true)),
       schakel('opruimen', i.opruimen, 'Live-melding weghalen na de stream', 'Zo staat er nooit een oude stream als live in je kanaal.')],
+    giveaways: i => [veld('Vast kanaal', kanaalLijst('kanaal', i.kanaal, 'Elke keer kiezen'), 'Staat alvast klaar als je een giveaway start. Met /giveaway kan het ook vanuit Discord.')],
+    verjaardagen: i => [veld('Kanaal voor de felicitaties', kanaalLijst('kanaal', i.kanaal, 'Kies een kanaal')), veld('Tekst', tekstvak('tekst', i.tekst, 1000, { ...kies('{lid}', '{naam}'), '{leeftijd}': 'Leeftijd, alleen als iemand het jaar invulde' })),
+      el('p', { class: 'dim' }, `${srv.jarigen ?? 0} ${srv.jarigen === 1 ? 'lid heeft' : 'leden hebben'} een verjaardag ingevuld. Weghalen kan altijd met /verjaardag-weg.`)],
+    radio: i => {
+      const keus = el('div', { class: 'regel-extra radio-keus' }, veld('Voicekanaal', kanaalLijst('kanaal', i.kanaal, 'Kies een voicekanaal', srv.voice)), veld('Zender', (() => { const x = el('select', { name: 'zender' }, el('option', { value: '' }, 'Kies een zender'), srv.zenders.map(z => el('option', { value: z.id }, z.naam))); x.value = i.zender ?? ''; return x; })()));
+      const vast = schakel('vast', i.vast, 'De hele dag door', 'De bot blijft in het kanaal en speelt altijd. Na opslaan begint hij binnen een minuut.'), vak = vast.querySelector('input');
+      const bij = () => { keus.hidden = !vak.checked; };
+      vak.addEventListener('input', bij); bij();
+      return [veld('Wie mag de radio bedienen?', (() => { const x = el('select', { name: 'djRol' }, el('option', { value: '' }, 'Iedereen die meeluistert'), srv.rollen.map(r => el('option', { value: r.id }, r.naam))); x.value = i.djRol ?? ''; return x; })(), 'Wie de server beheert, mag altijd.'), vast, keus,
+        el('p', { class: 'dim' }, 'In Discord: /radio om te starten, /stop om te stoppen, /pause en /resume. Luistert er 5 minuten niemand, dan gaat de bot weg.')];
+    },
+    tickets: i => [veld('Kanaal voor de knoppen', kanaalLijst('kanaal', i.kanaal, 'Kies een kanaal')), veld('Titel', tekstvak('titel', i.titel, 200, {}, true)), veld('Tekst erbij', tekstvak('tekst', i.tekst, 1500, {})),
+      el('fieldset', {}, el('legend', {}, 'Soorten tickets'), el('p', { class: 'dim' }, 'Elke soort wordt een knop. De begroeting staat bovenaan in het nieuwe ticket.'), zelfLijst('soorten', i.soorten, { max: 5, leeg: 'Nog geen soorten.', knop: 'Soort toevoegen', maak: x => {
+        const naam = el('input', { type: 'text', maxlength: '60', placeholder: 'Tekst op de knop', 'aria-label': 'Tekst op de knop' }), begroeting = el('textarea', { maxlength: '1000', placeholder: 'Begroeting, bijvoorbeeld: Hoi {lid}! Wat is er aan de hand?', 'aria-label': 'Begroeting' });
+        naam.value = x.naam ?? ''; begroeting.value = x.begroeting ?? '';
+        return { inhoud: [naam, begroeting], waarde: () => naam.value.trim() && { id: x.id, naam: naam.value, begroeting: begroeting.value } };
+      } })),
+      veld('Welke rol helpt?', (() => { const x = el('select', { name: 'staffRol' }, el('option', { value: '' }, 'Alleen beheerders'), srv.rollen.map(r => el('option', { value: r.id }, r.naam))); x.value = i.staffRol ?? ''; return x; })(), 'Deze rol ziet alle tickets en krijgt een ping bij een nieuw ticket.'),
+      veld('Categorie', (() => { const x = el('select', { name: 'categorie' }, el('option', { value: '' }, 'Geen categorie'), srv.categorieen.map(c => el('option', { value: c.id }, c.naam))); x.value = i.categorie ?? ''; return x; })(), 'Hier komen de ticketkanalen te staan.'),
+      veld('Verslag bewaren in', kanaalLijst('verslagKanaal', i.verslagKanaal, 'Geen verslag'), 'Bij het sluiten zet de bot het hele gesprek als tekstbestand in dit kanaal.'),
+      schakel('zelfSluiten', i.zelfSluiten, 'Leden mogen hun eigen ticket sluiten')],
     logboek: i => {
       const rijen = [], stand = el('p', { class: 'dim', role: 'status' });
       const groepen = Object.entries(LOGGROEPEN).map(([groep, soorten]) => el('fieldset', { class: 'loggroep' }, el('legend', {}, groep), Object.entries(soorten).map(([s, [n, uitleg]]) => {
@@ -402,7 +432,7 @@
     const uit = {};
     for (const [k, v] of new FormData(form)) uit[k] = v;
     for (const c of form.querySelectorAll('input[type=checkbox]')) uit[c.name] = c.checked;
-    for (const k of ['kanaal', 'rol', 'rolBots']) if (uit[k] === '') uit[k] = null;
+    for (const k of ['kanaal', 'rol', 'rolBots', 'staffRol', 'categorie', 'verslagKanaal', 'djRol', 'zender']) if (uit[k] === '') uit[k] = null;
     for (const l of form.querySelectorAll('[data-lijst]')) uit[l.dataset.lijst] = l._lees();
     if (module === 'logboek') {
       uit.kanalen = {}; uit.soorten = {};
@@ -410,6 +440,31 @@
     }
     if (module === 'moderatie') for (const k of ['woorden', 'linksMag']) uit[k] = uit[k].split(/[\n,]/).map(w => w.trim()).filter(Boolean);
     return uit;
+  }
+
+  async function giveawayActie(body, klaar) {
+    if (vuil) return meld('Sla eerst je wijzigingen op.', true);
+    const id = srv.id;
+    try { const nieuw = await api(`server/${id}/giveaway`, body); if (srv?.id !== id) return; srv = nieuw; tekenServer('giveaways'); meld(klaar); } catch (e) { fout(e); }
+  }
+  function giveawayForm(i) {
+    const rolKeus = leeg => el('select', {}, el('option', { value: '' }, leeg), srv.rollen.map(r => el('option', { value: r.id }, r.naam)));
+    const prijs = el('input', { type: 'text', maxlength: '200', placeholder: 'Bijvoorbeeld: een maand Discord Nitro' }), aantal = getal('', 1, 1, 365, 'Hoe lang'), eenheid = el('select', { 'aria-label': 'Eenheid' }, [['60', 'uur'], ['1440', 'dagen'], ['1', 'minuten']].map(([v, t]) => el('option', { value: v }, t)));
+    eenheid.value = '1440';
+    const winnaars = getal('', 1, 1, 20), kanaal = kanaalLijst('', i.kanaal, 'Kies een kanaal'), alleen = rolKeus('Iedereen'), ping = rolKeus('Niemand'), knop = el('button', { class: 'knop', type: 'submit' }, 'Start giveaway');
+    return el('form', { class: 'deel', novalidate: true, onsubmit: async e => {
+      e.preventDefault(); knop.disabled = true;
+      await giveawayActie({ wat: 'start', prijs: prijs.value, duur: Number(aantal.value) * Number(eenheid.value), winnaars: Number(winnaars.value), kanaal: kanaal.value || null, alleenRol: alleen.value || null, ping: ping.value || null }, 'De giveaway loopt.');
+      knop.disabled = false;
+    } }, el('h3', {}, 'Nieuwe giveaway'), el('br'), veld('Wat is er te winnen?', prijs), veld('Hoe lang?', el('div', { class: 'duur' }, aantal, eenheid)), veld('Aantal winnaars', winnaars), veld('Kanaal', kanaal), veld('Wie mag meedoen?', alleen), veld('Wie krijgt een ping?', ping), knop);
+  }
+  function giveawayLijst() {
+    const tijd = t => new Date(t).toLocaleString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return el('div', { class: 'loterij' }, el('h2', {}, 'Lopend en geweest'), srv.giveaways.length
+      ? el('ul', {}, srv.giveaways.map(g => el('li', {}, el('div', {}, el('strong', {}, g.prijs), el('span', { class: 'dim' }, `${g.actief ? 'Eindigt' : 'Was klaar op'} ${tijd(g.eindTijd)}${g.kanaal ? ` in #${g.kanaal}` : ''}, ${g.deelnemers} ${g.deelnemers === 1 ? 'deelnemer' : 'deelnemers'}`), !g.actief && el('span', {}, g.gewonnen.length ? `Gewonnen door ${g.gewonnen.join(', ')}` : 'Geen winnaar')),
+        g.actief ? el('button', { type: 'button', class: 'knop stil klein', onclick: () => confirm(`"${g.prijs}" nu meteen laten eindigen en loten?`) && giveawayActie({ wat: 'stop', id: g.id }, 'Geloot.') }, 'Nu loten')
+          : g.deelnemers > g.gewonnen.length && el('button', { type: 'button', class: 'knop stil klein', onclick: () => confirm('Een extra winnaar loten? De bot maakt dit bekend in het kanaal.') && giveawayActie({ wat: 'loten', id: g.id }, 'Er is een nieuwe winnaar.') }, 'Opnieuw loten'))))
+      : el('p', { class: 'dim' }, 'Nog geen giveaways.'));
   }
 
   // zelf een link plaatsen, bijvoorbeeld van Instagram: dat laat zich niet automatisch volgen
@@ -432,13 +487,21 @@
     if (srv.opSlot[module]) return [...kop, el('p', {}, `Dit onderdeel staat ${i.aan ? 'aan' : 'uit'}. Om het te wijzigen heb je zelf in Discord het recht "${srv.opSlot[module]}" nodig.`)];
 
     const form = el('form', { novalidate: true, class: ['logboek', 'moderatie'].includes(module) ? 'breed' : null }, schakel('aan', i.aan, `${naam} aanzetten`, null, true), FORM[module](i));
-    const metVoorbeeld = ['welkom', 'afscheid', 'levels', 'rolmenu', 'socials'].includes(module), vb = el('div', { class: 'voorbeeld' });
+    const metVoorbeeld = ['welkom', 'afscheid', 'levels', 'rolmenu', 'socials', 'tickets', 'verjaardagen'].includes(module), vb = el('div', { class: 'voorbeeld' });
     const tekenVoorbeeld = () => {
       if (!metVoorbeeld) return;
       const v = lees(module, form), w = gegevens();
       let b;
       if (module === 'welkom') b = welkomVoorbeeld(v, w);
-      else if (module === 'rolmenu') {
+      else if (module === 'tickets') {
+        const e = el('div', { class: 'embed' }, el('div', {}, el('div', { class: 'titel tekst' }, v.titel || 'Hulp nodig?'), el('div', { class: 'tekst' }, rijk(v.tekst, w))));
+        e.style.borderLeftColor = '#5865f2';
+        b = bericht(e, el('div', { class: 'dc-knoppen' }, v.soorten.map((x, n) => el('span', { class: n ? '' : 'eerst' }, x.naam))));
+      } else if (module === 'verjaardagen') {
+        const e = el('div', { class: 'embed' }, el('div', {}, el('div', { class: 'titel tekst' }, '🎉 Gefeliciteerd!'), el('div', { class: 'tekst' }, rijk(v.tekst.replaceAll('{leeftijd}', ' en wordt **24**'), w))));
+        e.style.borderLeftColor = '#fee75c';
+        b = bericht(el('div', { class: 'tekst' }, rijk('{lid}', w)), e);
+      } else if (module === 'rolmenu') {
         const e = el('div', { class: 'embed' }, el('div', {}, el('div', { class: 'titel tekst' }, v.titel || 'Kies je rollen'), v.tekst && el('div', { class: 'tekst' }, rijk(v.tekst, w)), el('div', { class: 'tekst' }, v.rollen.map(x => el('div', {}, el('span', { class: 'at' }, `@${srv.rollen.find(q => q.id === x.rol)?.naam ?? 'rol'}`), ` ${x.uitleg}`)))),
           el('div', { class: 'voet' }, v.meerdere ? 'Klik om een rol te krijgen, klik nog eens om hem weg te halen.' : 'Je kunt er één kiezen. Klik nog eens om hem weg te halen.'));
         e.style.borderLeftColor = '#5865f2';
@@ -481,6 +544,7 @@
       return [...kop, form, el('div', { class: 'acties' }, el('h2', {}, 'Laatst aangepakt'), el('p', { class: 'uitleg' }, 'De laatste 15 keer dat de bot ingreep. De tekst van het bericht bewaren we niet.'),
         el('ul', {}, srv.acties.map(a => el('li', {}, el('time', {}, wanneer(a.op)), el('strong', {}, a.wie), el('span', {}, a.reden), el('span', { class: 'dim' }, a.actie)))))];
     }
+    if (module === 'giveaways') return [...kop, el('div', { class: 'met-voorbeeld' }, el('div', {}, form, i.aan && giveawayForm(i)), i.aan && giveawayLijst())];
     if (module === 'socials') return [...kop, el('div', { class: 'met-voorbeeld' }, form, el('div', { class: 'voorbeeld' }, vb, deelForm(i)))];
     const extra = module === 'levels' && srv.levels.aantal > 0 && el('div', {}, el('h2', {}, 'Ranglijst'), el('p', { class: 'uitleg' }, `${srv.levels.aantal} ${srv.levels.aantal === 1 ? 'lid heeft' : 'leden hebben'} punten. Dit is de top 5.`),
       el('table', { class: 'ranglijst' }, el('tbody', {}, srv.levels.top.map(t => el('tr', {}, el('td', {}, t.naam), el('td', {}, `level ${t.level}, ${t.xp} punten`))))));

@@ -35,6 +35,26 @@
       vorm: '<path d="M20 48 44 44 94 18V92L44 72 20 68Z"/><path d="M34 70H52L58 100H42Z"/><path d="M94 42q14 2 14 13t-14 13Z"/>',
       tek: `<path d="M34 68H52L58 100H42Z" fill="#b32268"/><path d="M94 44q12 1 12 11t-12 11Z" fill="#c9c3d8"/><path d="M42 44 94 18V92L42 72Z" fill="#ff4fa3"/><path d="M18 46H42V72H18Q12 59 18 46Z" fill="#fff"/><path d="M82 24V86" stroke-width="4"/><path d="M54 52 70 45M54 63 70 68" stroke-width="3.5"/>`,
     },
+    // cadeau
+    giveaways: {
+      vorm: '<rect x="20" y="52" width="80" height="50" rx="5"/><rect x="14" y="36" width="92" height="22" rx="5"/><path d="M60 36Q30 34 34 18Q42 6 60 34Q78 6 86 18Q90 34 60 36Z"/>',
+      tek: `<rect x="20" y="54" width="80" height="48" rx="4" fill="#7a4be0"/><path d="M52 54h16v48H52Z" fill="#ffc94a" stroke-width="3.5"/><path d="M60 36Q30 34 34 18Q42 6 60 34Q78 6 86 18Q90 34 60 36Z" fill="#ffc94a"/><path d="M44 22q8 2 12 10M76 22q-8 2-12 10" fill="none" stroke-width="3.5"/><rect x="14" y="36" width="92" height="20" rx="4" fill="#9a72ee"/><path d="M50 36h20v20H50Z" fill="#ffc94a" stroke-width="3.5"/>`,
+    },
+    // stuk taart met kaarsje
+    verjaardagen: {
+      vorm: '<path d="M14 62 84 40Q106 46 106 66V98H14Z"/><path d="M58 18h12v34H58Z"/><circle cx="64" cy="13" r="8"/>',
+      tek: `<path d="M59 22h10v30H59Z" fill="#4a9bf0" stroke-width="4"/><path d="M60 34l8-5M60 44l8-5" stroke-width="3"/><path d="M64 4q9 9 0 15q-9-6 0-15Z" fill="#ffc94a" stroke-width="3.5"/><path d="M14 62 84 40Q106 46 106 64Z" fill="#fff"/><path d="M14 64H106V98H14Z" fill="#f0b56a"/><path d="M14 64H106V74q-6 8-12 0-6 9-13 0-6 9-13 0-6 8-12 0-7 9-13 0-6 8-12 0-7 8-13 0-5 6-4 0Z" fill="#ff4fa3" stroke-width="3.5"/><path d="M15 87H105" stroke-width="4" stroke="#dc2a80"/>`,
+    },
+    // cassettebandje
+    radio: {
+      vorm: '<rect x="10" y="28" width="100" height="66" rx="8"/>',
+      tek: `<rect x="10" y="28" width="100" height="66" rx="8" fill="#ffc94a"/><rect x="19" y="36" width="82" height="36" rx="4" fill="#fff" stroke-width="3.5"/><path d="M20 48H100" stroke="#ff4fa3" stroke-width="5"/><rect x="32" y="52" width="56" height="17" rx="8" fill="#7a4be0" stroke-width="3.5"/><circle cx="42" cy="60.500" r="5.500" fill="#fff" stroke-width="3"/><circle cx="78" cy="60.500" r="5.500" fill="#fff" stroke-width="3"/><path d="M30 94 36 79H84L90 94Z" fill="#e0a92c" stroke-width="4"/><path d="M46 87v.1M74 87v.1" stroke-width="6"/>`,
+    },
+    // reddingsboei
+    tickets: {
+      vorm: '<circle cx="60" cy="60" r="46"/>',
+      tek: `<path fill-rule="evenodd" d="M60 14a46 46 0 1 0 .1 0ZM60 41a19 19 0 1 1-.1 0Z" fill="#fff"/><path d="M44 17Q60 11 76 17L68 43Q60 40 52 43ZM44 103Q60 109 76 103L68 77Q60 80 52 77ZM17 44Q11 60 17 76L43 68Q40 60 43 52ZM103 44Q109 60 103 76L77 68Q80 60 77 52Z" fill="#ff4fa3" stroke-width="4"/>`,
+    },
     // schrift met potlood
     logboek: {
       vorm: '<rect x="22" y="16" width="66" height="88" rx="8"/><path d="M98 34 110 42 78 96 64 102 66 88Z"/>',

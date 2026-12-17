@@ -17,13 +17,18 @@ const leeg = () => ({
     straf: 'timeout', timeoutMinuten: 10, herhaling: 'niets', naAantal: 2, nieuwAccount: 'niets', nieuwDagen: 7, nietKanalen: [], nietRollen: [],
   },
   levels: { aan: false, kanaal: null, tekst: '{lid} is nu **level {level}**!', beloningen: [] },
+  tickets: { aan: false, kanaal: null, titel: 'Hulp nodig?', tekst: 'Klik op een knop om een ticket te openen. Alleen jij en het team kunnen het lezen.', categorie: null, staffRol: null, zelfSluiten: true, verslagKanaal: null, soorten: [{ id: 'hulp', naam: 'Ik heb een vraag', begroeting: '' }] },
+  giveaways: { aan: false, kanaal: null },
+  verjaardagen: { aan: false, kanaal: null, tekst: '{lid} is vandaag jarig{leeftijd}!' },
+  radio: { aan: false, djRol: null, vast: false, kanaal: null, zender: null },
   eigenkanaal: { aan: false, kanaal: null, naam: "🔊 {naam}'s kanaal" },
 });
 const maak = (id, naam, leden, kanalen, voice, rollen) => ({
   id, naam, icoon: null, leden,
   kanalen: kanalen.map(([k, groep, kan = true], i) => ({ id: `${id}1${i}`, naam: k, groep, kan })),
   voice: voice.map((k, i) => ({ id: `${id}2${i}`, naam: k, groep: 'Voice' })),
-  rollen: rollen.map(([r, bezwaar = null], i) => ({ id: `${id}3${i}`, naam: r, kleur: null, bezwaar, ping: true })), magEveryone: true, socialStatus: {}, acties: [],
+  rollen: rollen.map(([r, bezwaar = null], i) => ({ id: `${id}3${i}`, naam: r, kleur: null, bezwaar, ping: true })), magEveryone: true, socialStatus: {}, acties: [], giveaways: [], jarigen: 0,
+  zenders: ['NPO Radio 2', 'NPO 3FM', 'Qmusic', 'Radio 538', 'SLAM!', 'Sky Radio', 'Joe'].map(naam => ({ id: naam, naam })), categorieen: [...new Set(kanalen.map(k => k[1]).filter(Boolean))].map((naam, i) => ({ id: `${id}4${i}`, naam })),
   instellingen: leeg(), opSlot: {}, problemen: {}, levels: { aantal: 0, top: [] }, jij: { naam: 'Sam', avatar: null }, kanWissen: true,
 });
 const ROLLEN = [['Eigenaar', 'geeft beheerrechten'], ['Moderator', 'geeft beheerrechten'], ["GwnLarss Studio's", 'hoort bij een bot of koppeling'], ['Vaste kijker'], ['Meldingen'], ['Minecraft'], ['Lid']];
@@ -43,6 +48,12 @@ Object.assign(huiskamer.instellingen.socials, { aan: true, kanaal: kanaal('algem
 huiskamer.socialStatus = { 'twitch:a': { live: true, fout: null } };
 huiskamer.acties = [['free_nitro_4820', 'Discord-invite link gepost', 'Timeout (10 min), 1e overtreding', 12], ['xKevinx', 'Flood (5 berichten in 5s)', 'Timeout (10 min), 1e overtreding', 340], ['bram.exe', 'Verboden taalgebruik gebruikt', 'Timeout (10 min), 2e overtreding', 1600]].map(([wie, reden, actie, min]) => ({ wie, reden, actie, op: Date.now() - min * 60000 }));
 
+Object.assign(huiskamer.instellingen.giveaways, { aan: true, kanaal: kanaal('algemeen') });
+Object.assign(huiskamer.instellingen.verjaardagen, { aan: true, kanaal: kanaal('algemeen') });
+Object.assign(huiskamer.instellingen.tickets, { soorten: [{ id: 'a', naam: 'Ik heb een vraag', begroeting: 'Hoi {lid}! Wat wil je weten?' }, { id: 'b', naam: 'Iets melden', begroeting: 'Hoi {lid}, vertel wat er gebeurde. Een screenshot helpt.' }] });
+huiskamer.jarigen = 19;
+huiskamer.giveaways = [{ id: 'g1', prijs: 'Minecraft Java', eindTijd: Date.now() + 2 * 864e5, actief: true, deelnemers: 34, winnaars: 1, gewonnen: [], kanaal: 'algemeen' }, { id: 'g2', prijs: 'Discord Nitro, 1 maand', eindTijd: Date.now() - 6 * 864e5, actief: false, deelnemers: 51, winnaars: 1, gewonnen: ['mirthe'], kanaal: 'algemeen' }];
+
 const servers = [huiskamer, maak('1002', 'Minecraft-avond', 23, [['algemeen', null], ['bouwplannen', null], ['staf', null]], ['Maak je eigen kanaal', 'Mijnschacht'], ROLLEN)];
 const zonderBot = [maak('1003', 'Voetbal op zondag', 16, [['algemeen', null], ['opstelling', null]], ['Maak je eigen kanaal'], ROLLEN)];
 const kaart = ({ id, naam, icoon, leden }) => ({ id, naam, icoon, leden });
@@ -55,20 +66,31 @@ export async function api(pad, body) {
   const s = servers.find(x => x.id === id) ?? fout('Deze server bestaat niet in het voorbeeld.', 403);
   if (actie === 'bewaar') {
     const { module, waarden: v } = kopie(body), oud = s.instellingen[module];
-    if (module === 'autorol') { if (v.aan && !v.rol && !v.rolBots) fout('Kies eerst een rol.'); } else if (v.aan && !v.kanaal && !['moderatie', 'levels'].includes(module)) {
-      fout(module === 'logboek' ? 'Het logkanaal is nog niet gekozen.' : module === 'eigenkanaal' ? 'Het voicekanaal is nog niet gekozen.' : 'Het kanaal is nog niet gekozen.');
+    if (module === 'autorol') { if (v.aan && !v.rol && !v.rolBots) fout('Kies eerst een rol.'); } else if (v.aan && !v.kanaal && !['moderatie', 'levels', 'giveaways'].includes(module) && !(module === 'radio' && !v.vast)) {
+      fout(module === 'logboek' ? 'Het logkanaal is nog niet gekozen.' : ['eigenkanaal', 'radio'].includes(module) ? 'Het voicekanaal is nog niet gekozen.' : 'Het kanaal is nog niet gekozen.');
     }
+    if (module === 'radio' && v.aan && v.vast && !v.zender) fout('Kies een zender.');
+    if (module === 'tickets' && v.aan && !v.soorten.length) fout('Voeg minstens één soort ticket toe.');
     if (module === 'rolmenu' && v.aan && !v.rollen.length) fout('Voeg minstens één rol toe.');
     for (const k of ['timeoutMinuten', 'floodAantal', 'floodSeconden', 'mentionsMax', 'naAantal', 'nieuwDagen']) if (k in v) v[k] = Math.max(1, Math.round(v[k]) || oud[k]);
-    s.instellingen[module] = Object.fromEntries(Object.keys(oud).map(k => [k, v[k] ?? (['kanaal', 'rol', 'rolBots'].includes(k) ? null : oud[k])]));
+    s.instellingen[module] = Object.fromEntries(Object.keys(oud).map(k => [k, v[k] ?? (['kanaal', 'rol', 'rolBots', 'staffRol', 'categorie', 'verslagKanaal', 'djRol', 'zender'].includes(k) ? null : oud[k])]));
   }
   if (actie === 'zoek') {
     const login = String(body.invoer).trim().replace(/^https?:\/\//, '').replace(/[/?#]+$/, '').split('/').pop().replace(/^@/, '').slice(0, 30);
     if (!/^[\w.-]{2,}$/.test(login)) fout('Niet gevonden. Controleer de naam of plak de link van het profiel.', 404);
     return { account: { platform: body.platform, id: login.toLowerCase(), login: login.toLowerCase(), naam: login, avatar: null, live: true, posts: ['youtube', 'tiktok'].includes(body.platform) } };
   }
+  if (actie === 'giveaway') {
+    const g = s.giveaways.find(x => x.id === body.id), winnaar = niet => ['Noor', 'sjoerdje04', 'pannenkoek_', 'Bibi', 'Driss'].filter(n => !niet.includes(n)).sort(() => Math.random() - 0.5)[0];
+    if (body.wat === 'start') {
+      if (!String(body.prijs).trim()) fout('Vul in wat er te winnen is.');
+      if (!body.kanaal) fout('Het kanaal is nog niet gekozen.');
+      s.giveaways.unshift({ id: `g${Date.now()}`, prijs: body.prijs, eindTijd: Date.now() + body.duur * 60000, actief: true, deelnemers: 0, winnaars: body.winnaars, gewonnen: [], kanaal: s.kanalen.find(k => k.id === body.kanaal)?.naam });
+    } else if (body.wat === 'stop') Object.assign(g, { actief: false, eindTijd: Date.now(), gewonnen: g.deelnemers ? [winnaar([])] : [] });
+    else if (winnaar(g.gewonnen)) g.gewonnen.push(winnaar(g.gewonnen)); else fout('Er is niemand meer over om te loten.');
+  }
   if (actie === 'deel') { if (!/^https:\/\//.test(String(body.link).trim())) fout('Plak de hele link, beginnend met https://'); return { tekst: 'In een echte server staat deze post nu in je kanaal.' }; }
-  if (actie === 'wis') { s.instellingen = leeg(); s.levels = { aantal: 0, top: [] }; s.acties = []; s.socialStatus = {}; }
+  if (actie === 'wis') { s.instellingen = leeg(); s.levels = { aantal: 0, top: [] }; s.acties = []; s.socialStatus = {}; s.giveaways = []; s.jarigen = 0; }
   if (actie === 'test') return { tekst: `In een echte server staat dit bericht nu in #${s.kanalen.find(k => k.id === s.instellingen[body.module].kanaal)?.naam}.` };
   return kopie(s);
 }

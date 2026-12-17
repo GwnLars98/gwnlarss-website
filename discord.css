@@ -385,3 +385,19 @@ label.blok > * { margin-top: 6px; font-weight: 400; }
   .zoekbalk select { width: 100%; }
 }
 .vel .snel input:checked { background: var(--label); }
+
+/* ---------- groepjes in het menu, tickets, giveaways, radio ---------- */
+.menu-groep { font: 800 1rem/1 var(--display); color: var(--tekst); padding: 18px 12px 6px; }
+.zij { max-height: calc(100vh - 24px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--lijn) transparent; }
+.menu .menu-rij a { min-height: 40px; padding-block: 6px; }
+.rij-item > textarea { flex: 1 1 100%; min-height: 76px; background: var(--vlak2); }
+.rij-item > input[type=text] + textarea { margin-top: 0; }
+.dc-knoppen .eerst { background: #5865f2; }
+.radio-keus { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 20px; padding-top: 12px; }
+.duur { display: flex; gap: 8px; } .duur select { width: 10rem; }
+.deel .knop:not(.klein) { margin: 6px 3px; }
+.loterij h2 { margin-top: 0; }
+.loterij ul { list-style: none; margin: 14px 0 0; padding: 0; }
+.loterij li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 14px 2px; border-top: 1px solid var(--lijn); }
+.loterij li > div { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; } .loterij span { display: block; font-size: .95rem; }
+@media (max-width: 820px) { .menu-groep { display: none; } .zij { max-height: none; overflow: visible; } }
