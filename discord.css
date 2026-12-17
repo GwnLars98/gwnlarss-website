@@ -413,3 +413,10 @@ label.blok > * { margin-top: 6px; font-weight: 400; }
 .nummers .nu-tekst { flex-basis: 0; }
 .uit-rij { width: 42px; height: 42px; flex: none; border: 0; border-radius: 6px; background: none; color: var(--dim); cursor: pointer; } .uit-rij:hover { background: var(--vlak2); color: #fff; }
 form.zoekbalk { max-width: none; } .speler .zoekbalk select { flex: 1 1 12rem; width: auto; min-width: 0; }
+.volume { display: flex; align-items: center; gap: 14px; margin: 0 0 20px; font-weight: 600; }
+.volume input { appearance: none; flex: 1; min-width: 0; height: 32px; margin: 0; background: none; cursor: pointer; }
+.volume input::-webkit-slider-runnable-track { height: 10px; border: 2px solid var(--inkt); border-radius: 5px; background: var(--vlak2); }
+.volume input::-moz-range-track { height: 8px; border: 2px solid var(--inkt); border-radius: 5px; background: var(--vlak2); }
+.volume input::-webkit-slider-thumb { appearance: none; width: 22px; height: 28px; margin-top: -11px; border: 3px solid var(--inkt); border-radius: 6px; background: var(--roze); }
+.volume input::-moz-range-thumb { width: 16px; height: 22px; border: 3px solid var(--inkt); border-radius: 6px; background: var(--roze); }
+.volume output { min-width: 3.2rem; text-align: right; font-variant-numeric: tabular-nums; }

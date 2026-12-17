@@ -26,7 +26,7 @@
     clearTimeout(timer); timer = setTimeout(() => { meldingEl.hidden = true; }, fout ? 8000 : 3500);
   };
   async function api(pad, body) {
-    if (VOORBEELD) return (await import('/discord-voorbeeld.js?v=6')).api(pad, body);
+    if (VOORBEELD) return (await import('/discord-voorbeeld.js?v=7')).api(pad, body);
     let r;
     try {
       r = await fetch(`${API}/api/dashboard/${pad}`, { credentials: 'include', ...(body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) });
@@ -364,7 +364,7 @@
       const bijKaart = () => { kaartKeus.hidden = !kaartVak.checked; };
       kaartVak.addEventListener('input', bijKaart); bijKaart();
       return [veld('Wie mag de muziek bedienen?', (() => { const x = el('select', { name: 'djRol' }, el('option', { value: '' }, 'Iedereen die meeluistert'), srv.rollen.map(r => el('option', { value: r.id }, r.naam))); x.value = i.djRol ?? ''; return x; })(), 'Wie de server beheert, mag altijd.'), kaart, kaartKeus, vast, keus,
-        el('p', { class: 'dim' }, 'In Discord: /play voor een nummer, /radio voor een zender, en /skip, /pause, /resume, /queue en /stop. Luistert er 5 minuten niemand, dan gaat de bot weg. Sommige bekende nummers zijn op SoundCloud niet vrij, dan laat de bot een andere versie zien.')];
+        el('p', { class: 'dim' }, 'In Discord: /play voor een nummer, /radio voor een zender, en /skip, /pause, /volume, /queue en /stop. Luistert er 5 minuten niemand, dan gaat de bot weg. Sommige bekende nummers zijn op SoundCloud niet vrij, dan laat de bot een andere versie zien.')];
     },
     tickets: i => [veld('Kanaal voor de knoppen', kanaalLijst('kanaal', i.kanaal, 'Kies een kanaal')), veld('Titel', tekstvak('titel', i.titel, 200, {}, true)), veld('Tekst erbij', tekstvak('tekst', i.tekst, 1500, {})),
       el('fieldset', {}, el('legend', {}, 'Soorten tickets'), el('p', { class: 'dim' }, 'Elke soort wordt een knop. De begroeting staat bovenaan in het nieuwe ticket.'), zelfLijst('soorten', i.soorten, { max: 5, leeg: 'Nog geen soorten.', knop: 'Soort toevoegen', maak: x => {
@@ -452,7 +452,7 @@
     const hoes = x => (x.plaatje ? el('img', { class: 'hoes', src: x.plaatje, alt: '', loading: 'lazy' }) : el('span', { class: 'hoes', 'aria-hidden': 'true' }, x.radio ? 'FM' : '♪'));
     const nu = el('div', { class: 'nu' }), rij = el('div', {}), gevonden = el('ol', { class: 'nummers' });
     const kanaal = kanaalLijst('', null, 'Kies een voicekanaal', srv.voice), kanaalVeld = veld('In welk voicekanaal?', kanaal);
-    let bezig = false, gekozen = false;
+    let bezig = false, gekozen = false, sleept = false;
     kanaal.addEventListener('change', () => { gekozen = true; });
 
     const vraag = body => api(`server/${id}/muziek`, body);
@@ -464,6 +464,7 @@
     const knop = (t, body, klaar) => el('button', { type: 'button', class: 'knop stil klein', onclick: () => doe(body, klaar) }, t);
     function teken(s) {
       kanaalVeld.hidden = Boolean(s.kanaal);
+      if (s.volume && !sleept && document.activeElement !== schuif) { schuif.value = s.volume; stand.textContent = `${s.volume}%`; }
       if (!gekozen && s.jouwKanaal && srv.voice.some(k => k.id === s.jouwKanaal)) kanaal.value = s.jouwKanaal;
       nu.replaceChildren(...(s.nu
         ? [hoes(s.nu), el('div', { class: 'nu-tekst' }, el('strong', {}, s.nu.naam), el('span', { class: 'dim' }, [s.nu.wie, s.nu.radio ? 'radio' : `${duur(s.nu.tijd)} van ${duur(s.nu.duur)}`, s.kanaal && `in ${s.kanaal.naam}`].filter(Boolean).join(', '))),
@@ -486,7 +487,11 @@
     const zender = el('select', { 'aria-label': 'Zender' }, el('option', { value: '' }, 'Kies een zender'), srv.zenders.map(z => el('option', { value: z.id }, z.naam)));
     const zenderBalk = el('div', { class: 'zoekbalk' }, zender, el('button', { type: 'button', class: 'knop stil klein', onclick: () => (zender.value ? doe({ wat: 'radio', zender: zender.value }, 'De zender start.') : zender.focus()) }, 'Aanzetten'));
 
-    const bak = el('div', { class: 'speler' }, el('h2', {}, 'Speler'), nu, kanaalVeld, el('h3', {}, 'Nummer zoeken'), zoekForm, gevonden, el('h3', {}, 'Radiozender'), zenderBalk, rij);
+    const stand = el('output', {}), schuif = el('input', { type: 'range', min: '1', max: '100', value: String(srv.instellingen.radio.volume ?? 100), 'aria-label': 'Volume', oninput: () => { stand.textContent = `${schuif.value}%`; sleept = true; }, onchange: async () => { try { await vraag({ wat: 'volume', volume: Number(schuif.value) }); srv.instellingen.radio.volume = Number(schuif.value); } catch (e) { fout(e); } finally { sleept = false; } } });
+    stand.textContent = `${schuif.value}%`;
+    const volume = el('label', { class: 'volume' }, el('span', {}, 'Volume'), schuif, stand);
+
+    const bak = el('div', { class: 'speler' }, el('h2', {}, 'Speler'), nu, volume, kanaalVeld, el('h3', {}, 'Nummer zoeken'), zoekForm, gevonden, el('h3', {}, 'Radiozender'), zenderBalk, rij);
     // elke 5 seconden bijwerken zolang je deze pagina voor je hebt
     const kijk = async () => { if (!bezig && !document.hidden) { try { const s = await vraag({ wat: 'stand' }); if (bak.isConnected && !bezig) teken(s); } catch (e) { if (e.status === 401 && bak.isConnected) fout(e); } } };
     teken({ nu: null, rij: [], kanaal: null }); setTimeout(kijk, 0);

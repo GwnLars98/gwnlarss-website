@@ -20,7 +20,7 @@ const leeg = () => ({
   tickets: { aan: false, kanaal: null, titel: 'Hulp nodig?', tekst: 'Klik op een knop om een ticket te openen. Alleen jij en het team kunnen het lezen.', categorie: null, staffRol: null, zelfSluiten: true, verslagKanaal: null, soorten: [{ id: 'hulp', naam: 'Ik heb een vraag', begroeting: '' }] },
   giveaways: { aan: false, kanaal: null },
   verjaardagen: { aan: false, kanaal: null, tekst: '{lid} is vandaag jarig{leeftijd}!' },
-  radio: { aan: false, djRol: null, kaart: true, kaartKanaal: null, vast: false, kanaal: null, zender: null },
+  radio: { aan: false, djRol: null, volume: 100, kaart: true, kaartKanaal: null, vast: false, kanaal: null, zender: null },
   eigenkanaal: { aan: false, kanaal: null, naam: "🔊 {naam}'s kanaal" },
 });
 const maak = (id, naam, leden, kanalen, voice, rollen) => ({
@@ -90,6 +90,8 @@ export async function api(pad, body) {
       const x = { id: `m${Math.random()}`, naam, wie, duur, plaatje: null, radio: body.wat === 'radio', door: 'Sam', tijd: 0 };
       if (x.radio) { m.nu = x; m.rij = []; } else if (!m.nu || m.nu.radio) m.nu = x; else m.rij.push(x);
     }
+    if (body.wat === 'volume') s.instellingen.radio.volume = body.volume;
+    m.volume = s.instellingen.radio.volume;
     if (body.wat === 'pauze') m.pauze = true;
     if (body.wat === 'verder') m.pauze = false;
     if (body.wat === 'skip') m.nu = m.rij.shift() ?? null;
