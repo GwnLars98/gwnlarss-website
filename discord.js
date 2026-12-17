@@ -629,14 +629,15 @@
   // terug van het toevoegen in Discord: de lijst meteen bijwerken
   document.addEventListener('visibilitychange', async () => {
     if (document.hidden || !ik || srv || location.hash.length > 1) return;
-    try { ik = await api('ik'); if (!srv && location.hash.length <= 1) kiezen(); } catch { /* volgende keer beter */ }
+    try { const d = await api('ik'); if (d.uitgelogd) return; ik = d; if (!srv && location.hash.length <= 1) kiezen(); } catch { /* volgende keer beter */ }
   });
 
   const FOUTEN = { verlopen: 'Die inlogpoging is verlopen. Probeer het opnieuw.', geannuleerd: 'Je hebt het inloggen geannuleerd.', mislukt: 'Inloggen bij Discord lukte niet. Probeer het over een minuutje opnieuw.' };
   (async () => {
     const f = new URLSearchParams(location.search).get('fout');
     if (f) history.replaceState(null, '', location.pathname + location.hash);
-    try { ik = await api('ik'); } catch (e) {
+    try { ik = await api('ik'); if (ik.uitgelogd) throw Object.assign(new Error(''), { status: 401 }); } catch (e) {
+      ik = null;
       return start(f ? FOUTEN[f] ?? FOUTEN.mislukt : e.status === 401 ? null : e.message);
     }
     document.body.className = ''; accountBalk(); await ga();

@@ -2,7 +2,7 @@
    harde paarse onderkant, een donkere lijn en een roze labelblok. Alleen vlakke kleuren. */
 :root {
   --grond: #1c1430; --vlak: #281e41; --vlak2: #352953; --lijn: #4b3d6e; --inkt: #140b24;
-  --tekst: #f3f1fa; --dim: #b1abc8; --paars: #7a4be0; --paars-licht: #c4a6ff; --roze: #ff4fa3; --label: #dc2a80; --goud: #ffc94a; --groen: #4cc38a;
+  --tekst: #f3f1fa; --dim: #b1abc8; --paars: #7a4be0; --paars-licht: #c4a6ff; --roze: #ff4fa3; --label: #cf1f74; --goud: #ffc94a; --groen: #4cc38a;
   --display: 'Baloo 2', 'Trebuchet MS', sans-serif; --body: 'Inter', system-ui, 'Segoe UI', sans-serif;
   color-scheme: dark;
 }
@@ -25,7 +25,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .laden { padding: 22vh 16px; text-align: center; color: var(--dim); }
 
 .knop { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 22px; border: 3px solid var(--inkt); border-radius: 8px; background: var(--label); color: #fff; box-shadow: 0 0 0 3px #fff; font: 800 1.15rem/1.2 var(--display); text-decoration: none; cursor: pointer; white-space: nowrap; }
-.knop:hover { background: #c01f6c; }
+.knop:hover { background: #b01962; }
 .knop.stil { border-color: transparent; box-shadow: none; background: var(--vlak2); color: var(--tekst); font-weight: 600; }
 .knop.stil:hover { background: var(--lijn); }
 .knop.klein { min-height: 42px; padding: 4px 16px; font-size: 1rem; }
