@@ -18,7 +18,7 @@
   window.glHuiskamer = ({ el, welkomVoorbeeld }) => {
     const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const leden = Object.keys(LEDEN).length + 2;   // plus jij en de bot
-    let naam = 'jij', xp = 60, kanaal = null, bezig = false, inVoice = false, begroet = false, tijden = [], recent = [];
+    let naam = 'gast', xp = 60, kanaal = null, bezig = false, inVoice = false, begroet = false, tijden = [], recent = [];
     const stand = [['sjoerdje04', 3940], ['mirthe', 2310], ['bibi_k', 1260], ['noorr', 720], ['pannenkoek_', 340]];
     const KANALEN = {   // [teken, onderwerp, tekst in het invoerveld (leeg = alleen lezen), hoeveel tekens]
       welkom: ['👋', 'zeg even hallo', 'Vul een naam in om binnen te komen', 24],
@@ -114,7 +114,7 @@
       if (tijden.length >= 5) { tijden = []; const weg = recent; recent = []; return straf(naam, weg, 'Flood (5 berichten in 5s)'); }
       const oud = levelVan(xp); xp += 20;
       if (levelVan(xp) > oud) straks(500, () => plaats('levels', 'bot', inzet('#fee75c', '🐻 ', el('span', { class: 'at' }, `@${naam}`), ' klimt naar ', dik(`level ${levelVan(xp)}`), '! 🍯')));
-      if (!begroet) { begroet = true; straks(1800, () => zegt('mirthe', naam === 'jij' ? 'yo' : `yo ${naam}`)); }
+      if (!begroet) { begroet = true; straks(1800, () => zegt('mirthe', naam === 'gast' ? 'yo' : `yo ${naam}`)); }
     }
     function commando(c) {
       const gebruikt = el('div', { class: 'gebruikt' }, img('leeg0.png', ''), el('b', {}, naam), ' gebruikte ', el('span', { class: 'at' }, c));
@@ -152,7 +152,7 @@
           tekenRollen();
         })))], { stil: true, tijd: klok(2900) });
     }
-    function tekenRollen() { ikRollen.textContent = [...mijnRollen].join(', '); }
+    function tekenRollen() { ikRollen.textContent = ['dat ben jij', ...mijnRollen].join(', '); }
     function giveaway() {
       let n = 5, mee = false;
       const onder = el('p', {}), teken = () => { onder.textContent = `Klik op de knop hieronder om mee te doen! (${n} deelnemers)`; };
@@ -236,7 +236,7 @@
     Object.keys(KANALEN).forEach(maakKanaal);
     const ticketGroep = el('div', { class: 'ticketgroep', hidden: true }, el('p', { class: 'groep' }, 'tickets'));
     const hoek = el('div', { class: 'eigen' }, el('span', {}, '🔊 Muziekhoek'), el('small', {}, img('bot.png', ''), "GwnLarss Studio's"), el('small', {}, img('leeg1.png', ''), 'sjoerdje04'));
-    const ikRollen = el('small', {}), statusVan = {};
+    const ikRollen = el('small', {}, 'dat ben jij'), statusVan = {};
     const ikNaam = el('b', {}, naam), ikInLijst = el('span', {}, naam), aantal = el('span', {}, `${leden} leden`), titel = el('b', {}), onderwerp = el('span', { class: 'onderwerp' });
     function open(k) {
       kanaal = k;
