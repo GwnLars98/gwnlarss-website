@@ -153,7 +153,7 @@
         el('div', { class: 'ik' }, img('leeg0.png', ''), ikNaam, ophangen)),
       el('div', { class: 'chat' }, el('div', { class: 'chatkop' }, el('span', { class: 'hek' }, '#'), titel, onderwerp), Object.values(lijst), formulier),
       el('div', { class: 'ledenlijst' }, el('p', {}, 'Eigenaar, 1'), el('ul', {}, lid('daan_plays', 'zit te eten')), el('p', {}, 'Leden, 4'), el('ul', {}, lid('mirthe'), lid('pannenkoek_', 'speelt Minecraft'), lid('sjoerdje04'), el('li', {}, img('leeg0.png', ''), el('div', {}, ikInLijst))),
-        el('p', {}, "Bot's, 1"), el('ul', {}, el('li', {}, img('bot.png', ''), el('div', {}, el('span', {}, "GwnLarss Studio's"), el('small', {}, 'leest mee'))))));
+        el('p', {}, 'Bots, 1'), el('ul', {}, el('li', {}, img('bot.png', ''), el('div', {}, el('span', {}, "GwnLarss Studio's"), el('small', {}, 'leest mee'))))));
 
     // ---------- wat er al stond ----------
     const oud = { stil: true };

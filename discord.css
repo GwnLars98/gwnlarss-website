@@ -7,6 +7,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+html { scroll-padding-bottom: 96px; }   /* de opslaanbalk mag een veld niet bedekken */
 [hidden] { display: none !important; }
 body { margin: 0; min-height: 100vh; background: var(--grond); color: var(--tekst); font: 400 16px/1.55 var(--body); }
 a { color: var(--paars-licht); }
@@ -14,6 +15,11 @@ h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.08; m
 p { margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--goud); outline-offset: 2px; }
+h1:focus, main:focus { outline: none; }   /* alleen het beginpunt na het wisselen, geen knop */
+a, button, input, select, label { touch-action: manipulation; }
+::placeholder { color: #9d95b8; opacity: 1; }
+.naar-inhoud { position: absolute; left: 12px; top: -80px; background: #fff; color: var(--inkt); padding: 12px 18px; border-radius: 8px; font-weight: 600; z-index: 20; }
+.naar-inhoud:focus { top: 12px; }
 .dim { color: var(--dim); }
 
 .kop { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px clamp(16px, 3vw, 36px); }
@@ -166,7 +172,7 @@ body.voor .merk span { color: var(--inkt); }
 .stand.let { color: var(--goud); }
 
 .inhoud { min-width: 0; }
-.inhoud h1 { font-size: clamp(2.1rem, 4.4vw, 3.3rem); letter-spacing: -.01em; }
+.inhoud h1 { font-size: 2.1rem; letter-spacing: -.01em; }
 .inhoud h2 { font-size: 1.6rem; margin-top: 48px; }
 .uitleg { color: var(--dim); max-width: 44rem; margin: 10px 0 26px; }
 .let-op { background: #35290d; color: #ffe2a1; border-radius: 12px; padding: 12px 16px; margin: 0 0 22px; max-width: 52rem; }
@@ -178,7 +184,7 @@ body.voor .merk span { color: var(--inkt); }
 .overzicht .dim { grid-column: 1; }
 .overzicht .stand { font-size: 1rem; grid-row: 1 / 3; grid-column: 2; align-self: center; }
 
-.met-voorbeeld { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 48px); align-items: start; }
+.met-voorbeeld { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 40rem); gap: clamp(24px, 3vw, 48px); align-items: start; }
 form { max-width: 40rem; min-width: 0; }
 .veld { margin: 0 0 22px; }
 .veld > label, fieldset legend { display: block; font-weight: 600; margin-bottom: 6px; padding: 0; }
@@ -240,12 +246,14 @@ form.breed { max-width: 58rem; }
 #melding { position: fixed; left: 50%; bottom: 112px; transform: translateX(-50%); width: max-content; max-width: min(92vw, 34rem); background: #f3f1fa; color: #191429; border-radius: 12px; padding: 12px 18px; font-weight: 500; z-index: 10; }
 #melding.fout { background: #ffd6d6; color: #541010; }
 
+.spring { display: none; }
 @media (max-width: 1080px) { .met-voorbeeld { grid-template-columns: minmax(0, 1fr); } .voorbeeld { position: static; max-width: 40rem; } }
 @media (max-width: 820px) {
   .werk { grid-template-columns: minmax(0, 1fr); }
   .zij { position: static; min-width: 0; }
-  .menu { display: flex; overflow-x: auto; gap: 4px; margin-inline: -16px; padding: 4px 16px 8px; }
-  .menu a { white-space: nowrap; flex: none; }
+  .menu { display: none; }
+  .zij .server { margin-bottom: 12px; }
+  .spring { display: block; }
   .soort { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-bottom: 14px; }
   #account span { display: none; }
 }
@@ -275,10 +283,10 @@ form.breed { max-width: 58rem; }
 .vel .vel-merk { display: grid; place-items: center; }
 .vel-merk img { width: 112px; height: auto; rotate: -6deg; }
 
-.module-kop { display: flex; align-items: center; gap: 22px; margin-bottom: 24px; }
-.module-kop .sticker { width: 112px; flex: none; rotate: -5deg; }
+.module-kop { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+.module-kop .sticker { width: 80px; flex: none; rotate: -5deg; }
 .module-kop .leeg .snij { fill: var(--vlak2); stroke: var(--vlak2); }
-.module-kop .uitleg { margin: 8px 0 0; }
+.module-kop .uitleg { margin: 4px 0 0; }
 .plak { animation: plak .28s cubic-bezier(.3, 0, .2, 1); }
 @keyframes plak { from { scale: 1.7; rotate: 14deg; opacity: 0; } 70% { scale: .94; opacity: 1; } }
 
@@ -294,7 +302,7 @@ form.breed { max-width: 58rem; }
   .vel .sticker { width: 92px; }
   .vel-stand { justify-self: start; }
   .module-kop { gap: 14px; align-items: flex-start; }
-  .module-kop .sticker { width: 76px; }
+  .module-kop .sticker { width: 64px; }
 }
 @media (prefers-reduced-motion: reduce) { .plak { animation: none; } }
 
@@ -330,14 +338,13 @@ form.breed { max-width: 58rem; }
 .vel .snel input:checked::after { transform: translateX(48px); }
 .vel .snel input:focus-visible { outline-color: var(--inkt); }
 .vel .snel input:disabled { opacity: .55; cursor: default; }
-@media (max-width: 820px) { .vel .snel { padding: 0 10px 14px; } .vel .snel input { height: 40px; } .vel .snel input::before { line-height: 35px; } .vel .snel input::after { width: 30px; height: 30px; } .vel .snel input:checked::after { transform: translateX(44px); } }
 
 .menu .snel { padding: 8px 10px 8px 4px; }
 .menu .snel input { width: 42px; height: 25px; }
 .menu .snel input::after { width: 15px; height: 15px; }
 .menu .snel input:checked::after { transform: translateX(17px); }
 .menu .snel input:disabled { opacity: .5; cursor: default; }
-@media (max-width: 820px) { .menu-rij { flex: none; background: var(--vlak); } .soort select.weg { display: none; } .loggroep { padding-inline: 14px; } }
+@media (max-width: 820px) { .soort select.weg { display: none; } .loggroep { padding-inline: 14px; } }
 
 /* ---------- moderatie, rollen en socials ---------- */
 .mod-regel { border-top: 1px solid var(--lijn); padding: 8px 0; }
@@ -400,7 +407,7 @@ label.blok > * { margin-top: 6px; font-weight: 400; }
 .loterij ul { list-style: none; margin: 14px 0 0; padding: 0; }
 .loterij li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 14px 2px; border-top: 1px solid var(--lijn); }
 .loterij li > div { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; } .loterij span { display: block; font-size: .95rem; }
-@media (max-width: 820px) { .menu-groep { display: none; } .zij { max-height: none; overflow: visible; } }
+@media (max-width: 820px) { .zij { max-height: none; overflow: visible; } }
 
 /* ---------- muziekspeler ---------- */
 .speler h2 { margin: 0 0 12px; } .speler h3 { font-size: 1.2rem; margin: 26px 0 8px; }
@@ -426,3 +433,34 @@ form.zoekbalk { max-width: none; } .speler .zoekbalk select { flex: 1 1 12rem; w
 .wis:hover { background: var(--vlak2); color: #fff; }
 .nummers:empty { display: none; }
 .nummers.zoekt { opacity: .55; }
+
+/* ---------- overzicht van een server: drie groepjes met hoe het nu staat ---------- */
+.stand-vel { max-width: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 28px; padding: 24px 24px 20px; align-items: start; }
+.stand-vel h2 { font-size: 1.3rem; margin: 0 0 8px; padding-left: 8px; }
+.stand-vel ul { list-style: none; margin: 0; padding: 0; }
+.vel.stand-vel li { flex-direction: row; align-items: center; gap: 4px; }
+.vel.stand-vel a { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 8px; }
+.vel.stand-vel .sticker { width: 60px; flex: none; margin: 0; }
+.wat { min-width: 0; }
+.wat b, .wat .vel-tekst { display: block; overflow-wrap: anywhere; }
+.wat b { font-size: 1.1rem; }
+.vel-tekst.let { background: var(--goud); color: #2a1d00; border-radius: 5px; padding: 3px 8px; margin-top: 4px; }
+.vel.stand-vel .snel { align-self: center; flex: none; padding: 8px 4px; }
+@media (min-width: 1101px) and (max-width: 1700px) {   /* Team onder Binnenkomst: zo zijn beide kolommen even lang */
+  .stand-vel { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; column-gap: 48px; row-gap: 22px; }
+  .stand-vel section:nth-child(2) { grid-column: 2; grid-row: 1 / 3; }
+}
+@media (max-width: 1100px) { .stand-vel { grid-template-columns: minmax(0, 1fr); row-gap: 26px; } }
+@media (max-width: 820px) {
+  .stand-vel { padding: 18px 8px 10px; }
+  .vel.stand-vel a { gap: 10px; padding: 8px 6px; }
+  .vel.stand-vel .sticker { width: 48px; }
+  .vel.stand-vel .snel { padding: 10px 4px; }
+}
+.start .vel-merk { align-self: center; }
+@media (min-width: 1000px) { .start .vel-merk { grid-column: span 2; } .start .vel-merk img { width: 168px; } }
+
+/* een fout onder het veld waar hij bij hoort */
+.veldfout { color: #ffb3b3; font-weight: 600; margin-top: 8px; }
+[aria-invalid=true] { border-color: #ff7a7a !important; }
+.knop.wissen { color: #ffb3b3; } .knop.wissen:hover { background: #6b1d2c; color: #fff; }
