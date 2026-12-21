@@ -6,36 +6,63 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Deelnemers · Creator Cove</title>
 <meta name="description" content="Wie er meedoet aan Creator Cove, per team, met hun Twitch- en YouTube-kanaal.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#b98d47">
+<meta property="og:site_name" content="Creator Cove">
+<meta property="og:title" content="De bemanningen van Creator Cove">
+<meta property="og:description" content="Wie er meedoet aan Creator Cove, per team, met hun Twitch- en YouTube-kanaal.">
+<meta property="og:image" content="https://gwnlarss.nl/minecraft/creatorcove-banner.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="minecraft/creatorcove-icoon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cc.css?v=7">
+<link rel="stylesheet" href="cc.css?v=8">
 <style>
-    /* Deelnemers: twee bemanningen naast elkaar, elk onder zijn eigen schild. Live bovenaan. */
-    .teller { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-block: 6px 2px; color: var(--dim); }
-    .teller b { color: var(--perkament2); font-size: 20px; }
-    .teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; padding-block: 18px; }
-    .team-kolom { min-width: 0; display: grid; gap: 10px; align-content: start; }
-    .team-kop { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--lijn2); }
-    .team-kop img { height: 62px; width: auto; }
-    .team-kop h2 { margin: 0; font: 400 34px/1 var(--kop); }
-    .team-kop span { margin-left: auto; color: var(--dim); font-weight: 700; }
-    .storm .team-kop { border-color: var(--storm); } .storm .team-kop h2 { color: var(--storm); }
-    .zon .team-kop { border-color: var(--zon); } .zon .team-kop h2 { color: var(--zon); }
-    .speler { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; background: var(--diep); border: 1px solid var(--lijn); border-radius: 12px; padding: 10px 12px; }
-    .speler.islive { border-color: rgba(229, 84, 75, 0.6); }
-    .speler .kopje { width: 64px; height: 64px; object-fit: contain; }
-    .speler .info { min-width: 0; display: grid; gap: 3px; }
-    .speler strong { font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .regel { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 14px; color: var(--dim); }
-    .pil { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 4px; padding: 1px 6px; }
-    .pil.online { color: #2a1a00; background: var(--goud2); }
-    .cijfers { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums; }
-    .cijfers b { color: var(--tekst); font-weight: 700; }
-    .geenteam h2 { font: 400 28px/1 var(--kop); color: var(--perkament2); margin: 18px 0 10px; }
-    .geenteam .lijst { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
-    @media (max-width: 760px) { .teams { grid-template-columns: 1fr; } }
+    /* Deelnemers: de twee bemanningen staan met hun hele skin op hun eigen kade, Stormhaven in de storm en Sunspire in de
+       avondzon. Wie live is heeft een bordje boven het hoofd. Klik op iemand voor zijn perkament: kanaal, cijfers en wat hij
+       of zij volgens het logboek gedaan heeft. creatorcove-deelnemers#Naam opent dat perkament meteen. */
+    .kade { --rij: 262px; position: relative; margin-top: 26px; border: 6px solid #2b2018; outline: 2px solid var(--goud); outline-offset: -4px; background: url(minecraft/zee.webp) 0 -150px / auto 760px no-repeat, url(minecraft/zee-water.webp) 0 610px / auto 400px repeat-y #33425a; }
+    .kade.sunspire { background-color: #6f6468; background-position: 100% -150px, 100% 610px; }
+    .bord { display: flex; align-items: center; gap: 16px; width: fit-content; margin: 22px 0 0 24px; padding: 8px 22px 8px 14px; background: var(--perkament); color: var(--inkt); border: 1px solid #b3965c; }
+    .bord img { height: 74px; width: auto; margin-block: -14px; }
+    .bord h2 { margin: 0; font: 400 38px/1 var(--kop); }
+    .bord span { font-weight: 700; color: #6b4a26; }
+    /* elke rij staat op zijn eigen steiger: een rand licht hout met donkere planken eronder */
+    .mensen { list-style: none; margin: 14px 0 0; padding: 0 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); grid-auto-rows: var(--rij);
+        background: linear-gradient(transparent 202px, #8a6a43 202px 209px, #5a4229 209px 211px, #453220 211px 229px, #2f2217 229px 231px, #453220 231px 249px, #2b2018 249px) 0 0 / 100% var(--rij); }
+    .mens { position: relative; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; display: block; color: var(--inkt); }
+    .mens .lijf { position: absolute; left: 50%; bottom: 53px; height: 166px; width: auto; transform: translateX(-50%); transition: transform 0.18s ease-out; }
+    .mens:hover .lijf, .mens:focus-visible .lijf { transform: translate(-50%, -12px); }
+    .mens .naam { position: absolute; left: 50%; bottom: 19px; transform: translateX(-50%); max-width: 112px; padding: 2px 9px; background: var(--perkament); border: 1px solid #a98a52; font-weight: 800; font-size: 15px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mens.weg .lijf { filter: brightness(0.72) saturate(0.75); }
+    .mens .boven { position: absolute; left: 50%; bottom: 224px; transform: translateX(-50%); white-space: nowrap; font-size: 13px; font-weight: 800; padding: 1px 8px; background: #2b2018; color: var(--perkament2); border: 1px solid var(--goud); }
+    .mens .boven.live { background: #b5392c; border-color: #b5392c; color: #fff; }
+    .kade .stil { margin: 0; padding: 26px 24px; font-size: 18px; color: #fff; }
+    .geenteam { margin-top: 26px; color: var(--dim); }
+
+    dialog.perkament { width: min(720px, calc(100vw - 28px)); max-height: calc(100dvh - 40px); overflow: auto; padding: 30px 34px; border: 1px solid #b3965c; background: var(--perkament); color: var(--inkt); }
+    dialog.perkament::backdrop { background: rgba(12, 8, 5, 0.72); }
+    .blad { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 30px; align-items: start; }
+    .blad > img { width: 150px; height: auto; grid-row: span 2; }
+    .blad h2 { margin: 0; font: 400 clamp(32px, 6vw, 46px)/1 var(--kop); overflow-wrap: anywhere; }
+    .blad .onder { margin: 6px 0 0; font-weight: 700; color: #6b4a26; }
+    .blad .kijk { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .blad .kijk a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; background: var(--inkt); color: var(--perkament2); font-weight: 800; padding: 8px 14px; border-radius: 5px; }
+    .blad .kijk svg { width: 18px; height: 18px; fill: currentColor; } .blad .kijk a.live { background: #b5392c; color: #fff; }
+    .blad dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px 18px; margin: 10px 0 0; padding-top: 14px; border-top: 1px solid #b3965c; }
+    .blad dt { font-size: 15px; color: #6b4a26; } .blad dd { margin: 0; font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums; }
+    .blad h3 { margin: 22px 0 4px; font: 400 28px/1 var(--kop); }
+    .daden { list-style: none; margin: 0; padding: 0; } .daden li { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid #cdb886; } .daden li:last-child { border: 0; }
+    .daden img { height: 38px; width: auto; } .daden small { margin-left: auto; color: #6b4a26; font-size: 15px; white-space: nowrap; }
+    .blad .geen { margin: 14px 0 0; }
+    .sluit { position: absolute; top: 10px; right: 12px; border: 0; background: none; color: #6b4a26; font-size: 30px; line-height: 1; cursor: pointer; padding: 4px 10px; }
+    @media (max-width: 620px) {
+        .kade { --rij: 232px; } .mensen { padding: 0 4px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); background-image: linear-gradient(transparent 172px, #8a6a43 172px 179px, #5a4229 179px 181px, #453220 181px 199px, #2f2217 199px 201px, #453220 201px 219px, #2b2018 219px); }
+        .mens .lijf { height: 138px; } .mens .boven { bottom: 195px; } .mens .naam { max-width: 98px; font-size: 14px; padding-inline: 6px; }
+        .bord { margin-left: 12px; } .bord h2 { font-size: 32px; }
+        dialog.perkament { padding: 24px 20px; } .blad { grid-template-columns: 84px minmax(0, 1fr); gap: 8px 18px; } .blad > img { width: 84px; grid-row: auto; } .blad .verder { grid-column: 1 / -1; }
+    }
+    @media (prefers-reduced-motion: reduce) { .mens:hover .lijf, .mens:focus-visible .lijf { transform: translateX(-50%); } }
 </style>
 </head>
 <body>
@@ -43,117 +70,99 @@
 <main class="wrap">
     <section class="titel">
         <h1>Deelnemers</h1>
-        <p>Wie er meedoet aan Creator Cove, per team, en waar je ze kunt kijken.</p>
+        <p id="uitleg">Klik op iemand om te zien waar je kunt kijken en wat diegene al heeft gedaan.</p>
     </section>
-    <div class="teller" id="teller"></div>
     <div class="balk">
-        <div class="groep"><span>Sorteren</span>
-            <select id="sorteer" aria-label="Sorteren">
-                <option value="live">Standaard</option>
-                <option value="naam">Naam</option>
-                <option value="gezien">Laatst gezien</option>
-                <option value="speeltijd">Speeltijd</option>
+        <input type="search" id="zoek" placeholder="Zoek een deelnemer" aria-label="Zoek een deelnemer" style="flex:1 1 200px;max-width:280px">
+        <div class="groep"><label for="sorteer">Vooraan staat</label>
+            <select id="sorteer">
+                <option value="live">wie live of online is</option>
+                <option value="speeltijd">wie het meest speelde</option>
+                <option value="daden">wie het vaakst in het logboek staat</option>
+                <option value="naam">op alfabet</option>
             </select>
         </div>
-        <input type="search" class="zoek" id="zoek" placeholder="Zoek een deelnemer" aria-label="Zoek een deelnemer" style="flex:1 1 200px;max-width:280px">
     </div>
     <div id="inhoud"></div>
 </main>
-<footer class="wrap voet">Creator Cove. Deelnemers uit de teams op de server, live-status van Twitch en YouTube.</footer>
+<footer class="wrap voet">Creator Cove. De teams komen van de server, of iemand live is van Twitch en YouTube.</footer>
+<dialog class="perkament" id="blad" aria-labelledby="bladnaam"></dialog>
 
-<script src="cc.js?v=7"></script>
+<script src="cc.js?v=8"></script>
 <script>
     CC.kop('deelnemers');
-    const staat = { sorteer: 'live', zoek: '' };
-    let data = null;
+    const staat = { sorteer: 'live', zoek: '' }, blad = document.getElementById('blad'), inhoud = document.getElementById('inhoud');
+    const TEAMS = [['stormhaven', 'right'], ['sunspire', 'left']];
+    let data = null, boek = [];
 
     const isLive = s => s.kanalen.some(k => k.live);
-    function laatste(uuid) {
-        const ds = Object.keys(data.dagen).map(Number).sort((a, b) => b - a);
-        for (const d of ds) if (data.dagen[d]?.[uuid]) return data.dagen[d][uuid];
+    const lijf = (s, kant) => `https://mc-heads.net/body/${encodeURIComponent(s.uuid)}/${kant}`;
+    const daden = s => boek.filter(g => g.spelers.some(p => p.naam.toLowerCase() === s.naam.toLowerCase()));
+    function cijfers(uuid) {
+        for (const d of Object.keys(data.dagen).map(Number).sort((a, b) => b - a)) if (data.dagen[d]?.[uuid]) return data.dagen[d][uuid];
         return null;
     }
-    function geleden(t) {
-        if (!t) return null;
-        const m = Math.round((Date.now() - t) / 60000);
-        if (m < 2) return 'zojuist';
-        if (m < 60) return `${m} min geleden`;
-        const u = Math.round(m / 60);
-        if (u < 24) return `${u} uur geleden`;
-        const d = Math.round(u / 24);
-        return d === 1 ? 'gisteren' : `${d} dagen geleden`;
-    }
-    const stat = key => data.stats.find(s => s.key === key);
+    const gezien = s => s.online ? 'Nu op de eilanden' : s.laatstGezien ? 'Laatst gezien: ' + CC.geleden(s.laatstGezien) : 'Nog niet aan boord geweest';
 
-    function kaart(s) {
-        const st = laatste(s.uuid);
-        const gezien = s.online ? null : geleden(s.laatstGezien);
-        const cijfers = st ? `<div class="cijfers"><span>Speeltijd <b>${CC.waarde(stat('speeltijd'), st.speeltijd)}</b></span><span>Afstand <b>${CC.waarde(stat('afstand'), st.afstand)}</b></span><span>Mobs <b>${CC.waarde(stat('mobKills'), st.mobKills)}</b></span></div>` : '';
-        return `<article class="speler ${isLive(s) ? 'islive' : ''}">
-            <img class="kopje" src="https://mc-heads.net/head/${encodeURIComponent(s.uuid)}/64" alt="" loading="lazy" width="64" height="64">
-            <div class="info">
-              <strong>${CC.esc(s.naam)}</strong>
-              <div class="regel">
-                ${s.online ? '<span class="pil online">Nu op de eilanden</span>' : gezien ? `<span>Laatst gezien ${gezien}</span>` : st ? '' : '<span>Nog niet gespeeld</span>'}
-              </div>
-              <div class="regel">${CC.kanalen(s.kanalen) || 'Nog geen kanaal'}</div>
-              ${cijfers}
-            </div>
-          </article>`;
-    }
-
-    function gefilterd() {
-        const z = staat.zoek.toLowerCase();
-        const lijst = data.spelers.filter(s => s.team !== 'crew'
-            && (!z || s.naam.toLowerCase().includes(z)));
-        const speeltijd = s => laatste(s.uuid)?.speeltijd ?? -1;
-        const sort = {
-            live: (a, b) => (isLive(b) - isLive(a)) || (b.online - a.online) || a.naam.localeCompare(b.naam),
-            naam: (a, b) => a.naam.localeCompare(b.naam),
-            gezien: (a, b) => (b.online - a.online) || ((b.laatstGezien ?? 0) - (a.laatstGezien ?? 0)),
-            speeltijd: (a, b) => speeltijd(b) - speeltijd(a),
-        }[staat.sorteer];
-        return lijst.sort(sort);
+    function mens(s, kant) {
+        const boven = isLive(s) ? '<span class="boven live">Live</span>' : s.online ? '<span class="boven">Online</span>' : '';
+        return `<li><button type="button" class="mens${s.online || isLive(s) ? '' : ' weg'}" data-naam="${CC.esc(s.naam)}" aria-haspopup="dialog">${boven}<img class="lijf" src="${lijf(s, kant)}" alt="" width="69" height="166" loading="lazy"><span class="naam">${CC.esc(s.naam)}</span></button></li>`;
     }
 
     function teken() {
-        document.querySelectorAll('[data-zet]').forEach(b => b.setAttribute('aria-pressed', String(staat[b.dataset.zet] === b.dataset.waarde)));
-        const inhoud = document.getElementById('inhoud');
         if (!data) { inhoud.innerHTML = '<div class="leeg"><b>Even laden...</b></div>'; return; }
-        const alle = data.spelers.filter(s => s.team !== 'crew');
-        document.getElementById('teller').innerHTML = alle.length ? `
-            <span><b>${alle.length}</b> deelnemers</span>
-            <span><b>${alle.filter(s => s.team === 'stormhaven').length}</b> Stormhaven</span>
-            <span><b>${alle.filter(s => s.team === 'sunspire').length}</b> Sunspire</span>
-            <span><b>${alle.filter(s => s.online).length}</b> nu op de eilanden</span>` : '';
-        if (!alle.length) { inhoud.innerHTML = '<div class="leeg"><b>Nog geen deelnemers</b>Zodra de Crew spelers in een team zet, staan ze hier.</div>'; return; }
-        const lijst = gefilterd();
-        const kolom = (team, naam, schild, klasse) => {
-            const leden = lijst.filter(s => s.team === team);
-            return `<section class="team-kolom ${klasse}" aria-label="${naam}">
-                <div class="team-kop"><img src="minecraft/schild-${team}.webp" alt="" width="50" height="62"><h2>${naam}</h2><span>${leden.length}</span></div>
-                ${leden.length ? leden.map(kaart).join('') : '<div class="melding">Niemand met deze filters.</div>'}
-              </section>`;
-        };
+        const alle = data.spelers.filter(s => s.team !== 'crew'), z = staat.zoek.trim().toLowerCase();
+        if (!alle.length) { inhoud.innerHTML = '<div class="leeg"><b>De kades zijn nog leeg</b>Zodra de teams bekend zijn, staan de bemanningen hier.</div>'; return; }
+        const naam = (a, b) => a.naam.localeCompare(b.naam);
+        const volgorde = {
+            live: (a, b) => (isLive(b) - isLive(a)) || (b.online - a.online) || naam(a, b),
+            speeltijd: (a, b) => (cijfers(b.uuid)?.speeltijd ?? -1) - (cijfers(a.uuid)?.speeltijd ?? -1) || naam(a, b),
+            daden: (a, b) => daden(b).length - daden(a).length || naam(a, b),
+            naam,
+        }[staat.sorteer];
+        const lijst = alle.filter(s => !z || s.naam.toLowerCase().includes(z)).sort(volgorde);
         const zonder = lijst.filter(s => s.team !== 'stormhaven' && s.team !== 'sunspire');
-        inhoud.innerHTML = `<div class="teams">${kolom('stormhaven', 'Stormhaven', '', 'storm')}${kolom('sunspire', 'Sunspire', '', 'zon')}</div>
-            ${zonder.length ? `<section class="geenteam"><h2>Nog zonder team</h2><div class="lijst">${zonder.map(kaart).join('')}</div></section>` : ''}`;
+        inhoud.innerHTML = TEAMS.map(([team, kant]) => {
+            const totaal = alle.filter(s => s.team === team), leden = lijst.filter(s => s.team === team), online = totaal.filter(s => s.online).length;
+            return `<section class="kade ${team}" aria-label="${CC.teamNaam(team)}">
+                <div class="bord"><img src="minecraft/schild-${team}.webp" alt=""><div><h2>${CC.teamNaam(team)}</h2><span>${totaal.length} aan boord${online ? `, ${online} online` : ''}</span></div></div>
+                ${leden.length ? `<ul class="mensen">${leden.map(s => mens(s, kant)).join('')}</ul>` : `<p class="stil">${z ? 'Hier staat niemand met die naam.' : 'Deze bemanning is nog niet bekend.'}</p>`}
+              </section>`;
+        }).join('') + (zonder.length ? `<p class="geenteam">Nog zonder team: ${CC.esc(CC.som(zonder.map(s => s.naam)))}.</p>` : '');
     }
 
-    document.querySelectorAll('[data-zet]').forEach(b => b.addEventListener('click', () => { staat[b.dataset.zet] = b.dataset.waarde; teken(); }));
+    function open(naam) {
+        const s = data?.spelers.find(x => x.naam.toLowerCase() === naam.toLowerCase());
+        if (!s || s.team === 'crew') return;
+        const c = cijfers(s.uuid), d = daden(s), cijfer = (k, label) => c?.[k] === undefined ? '' : `<div><dt>${label}</dt><dd>${CC.waarde(data.stats.find(x => x.key === k), c[k])}</dd></div>`;
+        blad.innerHTML = `<button type="button" class="sluit" aria-label="Sluiten">&times;</button><div class="blad"><img src="${lijf(s, 'right')}" alt="" width="150" height="360">
+            <div><h2 id="bladnaam">${CC.esc(s.naam)}</h2><p class="onder">${CC.teamNaam(s.team) ? `Bemanning van ${CC.teamNaam(s.team)}. ` : ''}${gezien(s)}.</p>
+            <div class="kijk">${s.kanalen.map(k => `<a class="${k.live ? 'live' : ''}" href="${CC.esc(k.url)}" target="_blank" rel="noopener">${CC.ICOON[k.platform] || ''}${k.live ? 'Nu live, kijk mee' : `${CC.esc(k.naam)} op ${k.platform === 'twitch' ? 'Twitch' : 'YouTube'}`}</a>`).join('')}</div></div>
+            <div class="verder">${c ? `<dl>${cijfer('speeltijd', 'Gespeeld')}${cijfer('afstand', 'Gereisd')}${cijfer('mobKills', 'Monsters verslagen')}${cijfer('vissen', 'Vissen gevangen')}</dl>` : ''}
+            ${d.length ? `<h3>In het logboek</h3><ul class="daden">${d.slice(0, 5).map(g => `<li><img src="${CC.zegelBeeld(g)}" alt=""><span>${CC.esc(g.titel)}</span><small>${g.dag ? 'Dag ' + g.dag : CC.geleden(g.tijd)}</small></li>`).join('')}</ul>` : '<p class="geen">Het logboek heeft nog niets over deze reiziger geschreven.</p>'}</div></div>`;
+        blad.querySelector('.sluit').addEventListener('click', () => blad.close());
+        if (!blad.open) blad.showModal();
+        history.replaceState(null, '', '#' + encodeURIComponent(s.naam));
+    }
+    blad.addEventListener('click', e => { if (e.target === blad) blad.close(); });
+    blad.addEventListener('close', () => history.replaceState(null, '', location.pathname));
+    inhoud.addEventListener('click', e => { const b = e.target.closest('[data-naam]'); if (b) open(b.dataset.naam); });
     document.getElementById('sorteer').addEventListener('change', e => { staat.sorteer = e.target.value; teken(); });
     document.getElementById('zoek').addEventListener('input', e => { staat.zoek = e.target.value; teken(); });
 
+    let eerste = true;
     async function laad() {
-        try {
-            data = await CC.haal('stats');
-        }
-        catch { if (!data) document.getElementById('inhoud').innerHTML = '<div class="leeg"><b>Even geen verbinding</b>De deelnemers konden niet geladen worden. Probeer het zo nog eens.</div>'; return; }
+        try { const [d, b] = await Promise.all([CC.haal('stats'), CC.haal('logboek').catch(() => null)]); data = d; if (b) boek = b.regels; }
+        catch { if (!data) inhoud.innerHTML = '<div class="leeg"><b>Even geen verbinding</b>De deelnemers konden niet geladen worden. Probeer het zo nog eens.</div>'; return; }
+        const actief = document.activeElement?.dataset?.naam;
         teken();
+        if (actief) inhoud.querySelector(`[data-naam="${CSS.escape(actief)}"]`)?.focus({ preventScroll: true });
+        if (eerste && location.hash.length > 1) open(decodeURIComponent(location.hash.slice(1)));
+        eerste = false;
     }
     teken();
     laad();
-    setInterval(() => { if (!document.activeElement?.closest('form')) laad(); }, 120000);
+    setInterval(laad, 120000);
     document.addEventListener('cc:nieuw', laad);
 </script>
 </body>

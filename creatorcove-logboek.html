@@ -6,11 +6,17 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Logboek · Creator Cove</title>
 <meta name="description" content="Het logboek van Creator Cove: elke bewaker die valt en elk zegel dat thuiskomt, met de clips erbij.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#b98d47">
+<meta property="og:site_name" content="Creator Cove">
+<meta property="og:title" content="Het logboek van Creator Cove">
+<meta property="og:description" content="Het logboek van Creator Cove: elke bewaker die valt en elk zegel dat thuiskomt, met de clips erbij.">
+<meta property="og:image" content="https://gwnlarss.nl/minecraft/creatorcove-banner.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="minecraft/creatorcove-icoon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cc.css?v=7">
+<link rel="stylesheet" href="cc.css?v=8">
 <style>
     /* Het logboek: een opengeslagen scheepslogboek op perkament. Per dag een kop, per gebeurtenis een regel met het zegel, de
        spelers die erbij waren en de clip van het moment. Clips laden pas bij een klik. */
@@ -60,7 +66,7 @@
 </main>
 <footer class="wrap voet">Creator Cove. Het logboek komt rechtstreeks van de server, de Crew zet er clips bij.</footer>
 
-<script src="cc.js?v=7"></script>
+<script src="cc.js?v=8"></script>
 <script>
     CC.kop('logboek');
     const p = new URLSearchParams(location.search);
@@ -104,7 +110,7 @@
             vorige = g.dag;
             return kop + `<article class="regel"><img src="${CC.zegelBeeld(g)}" alt="" loading="lazy">
               <div><time datetime="${new Date(g.tijd).toISOString()}">${tijd(g.tijd)}</time><h3>${CC.esc(g.titel)}</h3><p>${CC.esc(g.tekst)}</p>
-              ${g.spelers.length ? `<div class="wie">${g.spelers.map(s => `<span>${s.uuid ? `<img class="hoofd" src="${CC.hoofd(s.uuid, 26)}" alt="" width="26" height="26" loading="lazy">` : ''}${CC.esc(s.naam)} ${CC.kanalen(s.kanalen)}</span>`).join('')}</div>` : ''}
+              ${g.spelers.length ? `<div class="wie">${g.spelers.map(s => `<span>${s.uuid ? `<img class="hoofd" src="${CC.hoofd(s.uuid, 26)}" alt="" width="26" height="26" loading="lazy">` : ''}${s.uuid ? CC.persoon(s.naam) : CC.esc(s.naam)} ${CC.kanalen(s.kanalen)}</span>`).join('')}</div>` : ''}
               ${g.clips.length ? `<div class="clips">${g.clips.map(c => clipHtml(g, c)).join('')}</div>` : ''}</div></article>`;
         }).join('')}</div>`;
         koppel(inhoud);

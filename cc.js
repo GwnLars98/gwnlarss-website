@@ -38,6 +38,7 @@ const CC = (() => {
         if (!lijst?.length) return '';
         return `<span class="kanalen">${lijst.map(k => `<a class="kanaal ${esc(k.platform)}${k.live ? ' live' : ''}" href="${esc(k.url)}" target="_blank" rel="noopener" title="${esc(k.naam)} op ${k.platform === 'twitch' ? 'Twitch' : 'YouTube'}">${ICOON[k.platform] || ''}${k.live ? '<span class="livepil">LIVE</span>' : esc(k.naam)}</a>`).join('')}</span>`;
     }
+    const persoon = naam => `<a class="persoon" href="creatorcove-deelnemers#${encodeURIComponent(naam)}">${esc(naam)}</a>`;
     function duur(minuten) {
         const m = Math.round(minuten || 0);
         if (m < 60) return `${m} min`;
@@ -186,5 +187,5 @@ const CC = (() => {
         document.addEventListener(soort, e => { if (geblokkeerd && !e.target.closest?.('#geluidknop')) { geblokkeerd = false; tekenGeluidknop(); } }, { passive: true });
     }
 
-    return { API, esc, nl, haal, post, sessie, opCrew, login, uitloggen, kop, hoofd, teamNaam, kanalen, waarde, duur, zegelBeeld, som, geleden };
+    return { API, esc, nl, haal, post, sessie, opCrew, login, uitloggen, kop, hoofd, teamNaam, kanalen, waarde, duur, zegelBeeld, som, geleden, ICOON, persoon };
 })();

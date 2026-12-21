@@ -83,6 +83,8 @@ textarea { resize: vertical; line-height: 1.45; }
 .hoofd { width: 36px; height: 36px; border-radius: 6px; image-rendering: pixelated; background: var(--diep2); flex: none; }
 .team { font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .team.stormhaven { color: var(--storm); } .team.sunspire { color: var(--zon); }
+.persoon { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
+.persoon:hover { text-decoration-color: currentColor; }
 .kanalen { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .kanaal { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; font-size: 13px; font-weight: 700; color: var(--dim); border: 1px solid var(--lijn); border-radius: 999px; padding: 2px 9px 2px 6px; }
 .kanaal svg { width: 13px; height: 13px; }
@@ -106,5 +108,7 @@ dialog.login code { color: var(--goud2); }
 .rij input { flex: 1 1 140px; }
 .crewpaneel { border: 1px solid rgba(185, 141, 71, 0.35); background: rgba(185, 141, 71, 0.06); border-radius: 6px; padding: 14px 16px; margin-block: 18px; display: grid; gap: 10px; }
 .crewpaneel h3 { margin: 0; font: 400 24px/1.1 var(--kop); color: var(--goud2); }
+
+@media (max-width: 560px) { .kop { padding-top: 16px; gap: 10px; } .nav { gap: 0; margin-inline: -8px; } .nav a { padding: 7px 9px; } .geluidknop span { font-size: 15px; } }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
