@@ -102,6 +102,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .knop.licht { background: transparent; color: var(--goud2); }
 .knop.klein { padding: 3px 8px; font-size: 13px; }
 .melding { font-size: 14px; color: var(--dim); min-height: 1.4em; }
+.melding:empty { display: none; }
 .melding.fout { color: var(--rood); } .melding.goed { color: var(--groen); }
 .voet { padding-block: 26px 30px; color: #a9bcc0; font-size: 15px; margin-top: 40px; }
 
@@ -113,7 +114,7 @@ dialog.login p { margin: 0 0 14px; color: var(--dim); font-size: 15px; }
 dialog.login code { color: var(--goud2); }
 .rij { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .rij input { flex: 1 1 140px; }
-.crewpaneel { border: 1px solid rgba(185, 141, 71, 0.35); background: rgba(185, 141, 71, 0.06); border-radius: 6px; padding: 14px 16px; margin-block: 18px; display: grid; gap: 10px; }
+.crewpaneel { border: 1px solid rgba(185, 141, 71, 0.35); background: #2b2119; border-radius: 6px; padding: 14px 16px; margin-block: 18px; display: grid; gap: 10px; }
 .crewpaneel h3 { margin: 0; font: 400 24px/1.1 var(--kop); color: var(--goud2); }
 
 @media (max-width: 700px) { .kop { gap: 0 12px; justify-content: flex-end; } .merk img { height: 38px; } .nav { order: 3; width: 100%; justify-content: space-between; margin-inline: -8px; } .nav a { padding: 8px 9px; font-size: 16px; } .titel { padding-block: 30px 46px; } }
