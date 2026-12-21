@@ -132,7 +132,7 @@
 
           <section class="blok">
             <h2>Kanalen</h2>
-            <p>Koppel aan elke speler zijn Twitch- of YouTube-kanaal. Dan checkt de server bij "Ben je live?" echt of iemand live is, en staat het kanaal op de deelnemerspagina. Een Minecraft-naam die nog niet in de lijst staat kan ook.</p>
+            <p>Koppel aan elke speler zijn Twitch- of YouTube-kanaal. Dan staat het kanaal op de deelnemerspagina, met een label als iemand live is. Het hoeft niet: ook wie niet streamt doet gewoon mee. Een Minecraft-naam die nog niet in de lijst staat kan ook.</p>
             <div class="crewpaneel">
               <form class="rij" id="koppel">
                 <input type="text" id="kspeler" list="spelernamen" placeholder="Minecraft-naam" aria-label="Minecraft-naam" required>
@@ -175,7 +175,7 @@
             <div class="uitleg">
               <ul>
                 <li><code>/webcode</code> nieuwe inlogcode voor deze pagina (Crew).</li>
-                <li><code>/livevraag aan</code> of <code>uit</code> zet de vraag "Ben je live?" aan of uit (Crew+).</li>
+                <li><code>/whitelist add &lt;naam&gt;</code> laat iemand toe op de server, <code>/whitelist remove &lt;naam&gt;</code> haalt iemand eraf (Crew+, in de lobby).</li>
                 <li><code>/zegels logboek start</code> vlak voor de echte start: maakt de site leeg, vandaag wordt dag 1 en het logboek gaat aan, ook in Discord. Kanalen blijven (alleen Developer).</li>
                 <li><code>/zegels logboek aan</code> of <code>uit</code> zet het logboek aan of uit zonder iets te wissen (alleen Developer).</li>
               </ul>
