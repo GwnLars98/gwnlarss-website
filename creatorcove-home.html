@@ -16,110 +16,118 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cc.css?v=8">
+<link rel="stylesheet" href="cc.css?v=9">
 <style>
-    /* Homepage van Creator Cove 2.0. Bovenaan de baai uit het hoofdmenu van de game: links de storm, rechts de zon.
-       Daaronder de stand van de zegels (pas zodra het logboek op de server aan staat), de laatste regels uit het
-       logboek, aankondigingen en de partner. */
+    /* Homepage van Creator Cove 2.0: één duik naar beneden. Bovenaan de levende zee uit het hoofdmenu van de game, dan
+       onder de waterlijn door steeds dieper, tot op de bodem waar de kist staat. Rechts een dieptelijn die meeloopt.
+       Onderweg hangen de dingen uit de game: de schilden, de zegelkast, het logboek en het prikbord. */
     .kop .merk { visibility: hidden; }
-    .baai { position: relative; height: clamp(380px, 47vw, 680px); overflow: hidden; border-block: 6px solid #2b2018; box-shadow: inset 0 0 0 2px var(--goud); }
-    .baai picture, .baai picture img { display: block; width: 100%; height: 100%; }
-    .baai picture img { object-fit: cover; object-position: 50% 70%; }
-    .baai h1 { position: absolute; left: 0; right: 0; top: 7%; margin: 0; display: grid; justify-items: center; }
-    .baai h1 img { width: min(760px, 88vw); height: auto; }
-    .intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 40px; padding-block: 26px 8px; }
-    .intro p { margin: 0; font-size: 21px; line-height: 1.45; max-width: 58ch; text-wrap: pretty; }
-    .intro .s { color: var(--storm); } .intro .z { color: var(--zon); }
-    .intro .datum { display: block; font: 400 30px/1.1 var(--kop); color: var(--goud2); margin-bottom: 6px; }
-    .knoppen { display: flex; flex-wrap: wrap; gap: 8px; }
-    .knoppen .knop { text-decoration: none; padding: 10px 18px; font-size: 18px; display: inline-flex; align-items: center; gap: 8px; }
-    .knoppen svg { width: 20px; height: 20px; fill: currentColor; }
+    .zee { position: relative; height: min(86vh, 58vw); min-height: 460px; overflow: hidden; background: #40474f; }
+    .zee video, .zee img.stil-beeld { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 60%; }
+    .zee h1 { position: absolute; left: 0; right: 0; top: 9%; margin: 0; display: grid; justify-items: center; }
+    .zee h1 img { width: min(820px, 90vw); height: auto; }
+    main { position: relative; }
 
-    .deel { margin-top: 44px; }
-    .deelkop { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 14px; }
-    .deelkop h2 { margin: 0; font: 400 38px/1 var(--kop); color: var(--perkament2); }
-    .deelkop a { margin-left: auto; font-weight: 700; }
+    .intro { display: grid; justify-items: center; gap: 22px; text-align: center; padding-block: 54px 10px; }
+    .intro .datum { font: 400 clamp(38px, 5vw, 58px)/1 var(--kop); color: var(--perkament2); }
+    .intro p { margin: 0; font-size: clamp(20px, 2.1vw, 25px); line-height: 1.45; max-width: 34em; text-wrap: balance; }
+    .intro .s { color: #a5c6ee; } .intro .z { color: #f1bd78; }
+    .knoppen { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .knoppen .knop { text-decoration: none; padding: 12px 24px; font-size: 20px; display: inline-flex; align-items: center; gap: 10px; border-radius: 0; border: 3px solid var(--goud); background: url(minecraft/hout.png) 0 0 / 384px 192px; image-rendering: pixelated; color: var(--perkament2); }
+    .knoppen .knop:hover { border-color: var(--goud2); color: #fff; }
+    .knoppen svg { width: 22px; height: 22px; fill: currentColor; }
 
-    .teams { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--lijn2); background: var(--diep); }
-    .team-helft { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 22px; align-items: center; padding: 24px 28px; }
-    .team-helft + .team-helft { border-left: 1px solid var(--lijn2); }
-    .team-helft > img { height: 130px; width: auto; grid-row: span 2; }
-    .team-helft h3 { margin: 0; font: 400 40px/1 var(--kop); align-self: end; }
-    .team-helft.s h3 { color: var(--storm); } .team-helft.z h3 { color: var(--zon); }
-    .team-helft p { margin: 0; color: var(--dim); align-self: start; }
-    .zegels { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
-    .zegels li { display: grid; justify-items: center; gap: 6px; text-align: center; font-size: 14px; line-height: 1.2; color: var(--dim); }
-    .zegels .vak { display: grid; place-items: center; width: 100%; height: 108px; background: #100c09; border: 1px solid var(--lijn2); }
-    .zegels img { height: 84px; width: auto; }
-    .zegels .leeg-vak img { filter: grayscale(1) brightness(0.32); }
-    .zegels .thuis { color: var(--perkament2); font-weight: 700; }
-    .kluisregel { margin: 12px 0 0; font-size: 18px; }
+    .deel { margin-top: clamp(76px, 9vw, 128px); }
+    .deel > h2 { margin: 0 0 26px; text-align: center; font: 400 clamp(40px, 5vw, 58px)/1 var(--kop); color: var(--perkament2); }
 
-    .regels { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--lijn2); }
-    .regels li { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--lijn); }
-    .regels img { height: 62px; width: auto; justify-self: center; }
-    .regels strong { font: 400 27px/1.1 var(--kop); color: var(--perkament2); display: block; }
-    .regels .wie { color: var(--dim); }
-    .regels time { color: var(--dim); font-size: 15px; text-align: right; }
+    /* de schilden hangen aan kettingen; eronder de zegelkast met vier vakken */
+    .teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px clamp(30px, 7vw, 100px); }
+    .team { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; text-align: center; color: inherit; font: inherit; font-size: 18px; letter-spacing: 0; text-transform: none; }
+    .team .schild { position: relative; padding-top: 74px; }
+    .team .schild::before, .team .schild::after { content: ''; position: absolute; top: 0; height: 88px; width: 6px; background: repeating-linear-gradient(#5a5f62 0 9px, #2b2f31 9px 12px); }
+    .team .schild::before { left: 27%; } .team .schild::after { right: 27%; }
+    .team .schild img { position: relative; z-index: 1; display: block; height: clamp(150px, 20vw, 236px); width: auto; }
+    .team h3 { margin: 16px 0 2px; font: 400 clamp(36px, 4.4vw, 52px)/1 var(--kop); } .team.s h3 { color: #a5c6ee; } .team.z h3 { color: #f1bd78; }
+    .team p { margin: 0; color: #cfdcdc; }
+    .kast { width: 100%; max-width: 480px; margin: 22px 0 0; padding: 12px; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; background: url(minecraft/hout.png) 0 0 / 512px 256px; image-rendering: pixelated; border: 3px solid var(--goud); }
+    .kast li { display: grid; gap: 6px; justify-items: center; align-content: start; font-size: 14px; line-height: 1.2; color: var(--perkament); }
+    .kast .vak { position: relative; width: 100%; aspect-ratio: 1; background: #120d09; box-shadow: inset 0 5px 0 #0a0705; }
+    .kast img { position: absolute; inset: 14% 0 10%; margin: auto; height: 76%; width: auto; image-rendering: auto; }
+    .kast .leeg-vak img { filter: grayscale(1) brightness(0.36); }
+    .kast .thuis { color: #fff; font-weight: 800; }
+    .kluisregel { margin: 34px auto 0; text-align: center; font-size: 21px; max-width: 34em; }
 
-    .stil { margin: 0; color: var(--dim); max-width: 60ch; }
-    .nieuws { display: grid; gap: 14px; justify-items: start; }
-    .bericht { width: 100%; background: var(--perkament); color: var(--inkt); border: 1px solid #b3965c; padding: 20px 24px; display: grid; gap: 8px; justify-items: start; }
-    .bericht time { font-weight: 700; color: #7a5426; }
-    .bericht h3 { margin: 0; font: 400 34px/1.05 var(--kop); }
-    .bericht p { margin: 0; white-space: pre-line; font-size: 18px; max-width: 70ch; }
-    .bericht .knop { text-decoration: none; background: var(--inkt); border-color: var(--inkt); color: var(--perkament2); }
-    .partner { display: inline-block; }
-    .partner img { display: block; height: 74px; width: auto; }
+    /* het logboek ligt open: links de laatste gebeurtenis groot, rechts wat eraan voorafging */
+    .boek { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--perkament); color: var(--inkt); border: 14px solid #3a2417; outline: 3px solid var(--goud); outline-offset: -9px; min-height: 380px; }
+    .boek::after { content: ''; position: absolute; top: 0; bottom: 0; left: calc(50% - 12px); width: 24px; background: linear-gradient(90deg, transparent, #c3ae7b 40%, #8f7a4d 50%, #c3ae7b 60%, transparent); }
+    .blz { padding: clamp(22px, 3.4vw, 44px); min-width: 0; }
+    .blz.groot { display: grid; align-content: center; justify-items: center; text-align: center; gap: 6px; }
+    .blz.groot img { height: 150px; width: auto; margin-bottom: 8px; }
+    .blz.groot strong { font: 400 clamp(34px, 3.8vw, 48px)/1.02 var(--kop); text-wrap: balance; }
+    .blz.groot span { font-size: 19px; } .blz time { color: #6e4b20; font-weight: 700; font-size: 15px; }
+    .blz ol { list-style: none; margin: 0; padding: 0; } .blz li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 0 16px; align-items: center; padding: 13px 0; border-bottom: 1px solid #c9b47f; }
+    .blz li:last-child { border: 0; } .blz li img { height: 50px; width: auto; grid-row: span 2; justify-self: center; } .blz li strong { font: 400 25px/1.1 var(--kop); }
+    .blz .verder { display: inline-block; margin-top: 16px; color: #5b3a1c; font-weight: 800; font-size: 18px; }
+    .blz .wachten { font-size: 20px; text-wrap: pretty; } .blz .regelpapier { height: 100%; min-height: 220px; background: repeating-linear-gradient(transparent 0 39px, #cdb886 39px 41px); }
 
-    @media (max-width: 820px) {
+    /* het prikbord uit de havens */
+    .prikbord { padding: clamp(24px, 4vw, 48px); background: url(minecraft/hout.png) 0 0 / 768px 384px; image-rendering: pixelated; border: 14px solid #2b2018; outline: 3px solid var(--goud); outline-offset: -9px; display: flex; flex-wrap: wrap; justify-content: center; gap: 34px 38px; }
+    .briefje { position: relative; flex: 0 1 420px; background: var(--perkament); color: var(--inkt); padding: 34px 28px 26px; display: grid; gap: 8px; align-content: start; justify-items: start; image-rendering: auto; box-shadow: 6px 7px 0 rgba(14, 9, 5, 0.45); }
+    .briefje:nth-child(odd) { rotate: -1.4deg; } .briefje:nth-child(even) { rotate: 1.1deg; }
+    .briefje::before { content: ''; position: absolute; top: 9px; left: 50%; width: 16px; height: 16px; margin-left: -8px; background: #b5392c; box-shadow: inset 4px 4px 0 #d9695c, 3px 4px 0 rgba(58, 40, 20, 0.35); }
+    .briefje:nth-child(3n+2)::before { background: #3f6da3; box-shadow: inset 4px 4px 0 #7ea5d2, 3px 4px 0 rgba(58, 40, 20, 0.35); }
+    .briefje time { color: #6e4b20; font-weight: 700; } .briefje h3 { margin: 0; font: 400 34px/1.05 var(--kop); text-wrap: balance; } .briefje p { margin: 0; white-space: pre-line; font-size: 18px; }
+    .briefje .knop { text-decoration: none; border-radius: 0; background: var(--inkt); border-color: var(--inkt); color: var(--perkament2); margin-top: 6px; }
+    .prikbord > .knop { align-self: center; border-radius: 0; }
+
+    .bodem { position: relative; margin-top: 40px; height: max(520px, 41.6vw); background: url(minecraft/bodem.webp) 50% 100% / max(1250px, 100vw) auto no-repeat; }
+    .bodem p { position: absolute; left: 0; right: 0; top: 8%; margin: 0 auto; padding-inline: 16px; text-align: center; font: 400 clamp(32px, 4vw, 50px)/1.1 var(--kop); color: var(--perkament2); }
+    .slot { background: #0b1319; padding-block: 26px 30px; }
+    .slot .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 30px; color: #a9bcc0; }
+    .slot p { margin: 0; } .slot img { display: block; height: 58px; width: auto; }
+    .stil { text-align: center; margin: 0 auto; color: #cfdcdc; font-size: 19px; }
+
+    /* dieptelijn: een touw met knopen, het gewicht hangt waar je nu bent */
+    .diepte { position: absolute; top: 40px; bottom: 60px; right: max(18px, calc(50vw - 690px)); width: 4px; background: repeating-linear-gradient(#a58c5c 0 10px, #7b6640 10px 20px); pointer-events: none; }
+    .diepte b { position: absolute; right: 14px; transform: translateY(-50%); font: 700 14px/1 var(--ui); color: #93abb0; white-space: nowrap; }
+    .diepte b::after { content: ''; position: absolute; right: -17px; top: 50%; width: 12px; height: 10px; margin-top: -5px; background: #a58c5c; }
+    .diepte i { position: absolute; left: -9px; top: 0; width: 22px; height: 34px; background: #7d8488; border: 3px solid #2b2f31; }
+    @media (max-width: 1290px) { .diepte { display: none; } }
+
+    @media (max-width: 760px) {
         .kop .merk { display: none; }
-        .intro { grid-template-columns: 1fr; }
-        .teams { grid-template-columns: 1fr; }
-        .team-helft { padding: 18px 16px; }
-        .team-helft + .team-helft { border-left: 0; border-top: 1px solid var(--lijn2); }
-        .team-helft > img { height: 92px; }
-        .zegels .vak { height: 88px; } .zegels img { height: 66px; }
-        .regels li { grid-template-columns: 50px minmax(0, 1fr); gap: 2px 14px; }
-        .regels img { height: 50px; grid-row: span 2; } .regels time { text-align: left; grid-column: 2; }
+        .zee { height: 66vh; } .intro { padding-top: 34px; }
+        .teams { gap: 44px 14px; } .team h3 { font-size: 33px; } .team p { font-size: 15px; } .kast { grid-template-columns: 1fr 1fr; padding: 8px; }
+        .boek { grid-template-columns: 1fr; } .boek::after { display: none; } .blz.links-vrij { display: none; } .blz + .blz { border-top: 1px solid #b3965c; }
+        .bodem { height: 420px; }
     }
 </style>
 </head>
 <body>
 <header class="wrap kop" id="kop"></header>
-<div class="baai">
-    <picture><source media="(max-width: 700px)" srcset="minecraft/zee-smal.webp"><img src="minecraft/zee.webp" alt="Een schip in de baai, met links een haven in de storm en rechts de ondergaande zon" width="1920" height="864" fetchpriority="high"></picture>
+<div class="zee">
+    <video id="film" poster="minecraft/zee-begin.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
     <h1><img src="minecraft/creatorcove-logo.webp" alt="Creator Cove" width="1200" height="280"></h1>
+    <div class="golf"></div>
 </div>
-<main class="wrap">
-    <section class="intro">
-        <p><span class="datum" id="datum">Binnenkort</span>Twee eilanden, twee teams, één reis. <b class="s">Stormhaven</b> in het noorden, <b class="z">Sunspire</b> in het zuiden, en daartussen een zee vol verhalen.</p>
+<main>
+    <div class="diepte" id="diepte" aria-hidden="true"><i></i></div>
+    <section class="wrap intro">
+        <span class="datum" id="datum">Binnenkort</span>
+        <p>Twee eilanden, twee teams, één reis. <b class="s">Stormhaven</b> in het noorden, <b class="z">Sunspire</b> in het zuiden, en daartussen een zee vol verhalen.</p>
         <div class="knoppen" id="knoppen">
             <a class="knop" href="creatorcove-logboek">Lees het logboek</a>
-            <a class="knop licht" href="creatorcove-deelnemers">Bekijk de deelnemers</a>
+            <a class="knop" href="creatorcove-deelnemers">Bekijk de deelnemers</a>
         </div>
     </section>
-
-    <section class="deel" aria-labelledby="standkop">
-        <div class="deelkop"><h2 id="standkop">De teams</h2></div>
-        <div id="stand"><p class="stil">Even laden...</p></div>
-    </section>
-    <section class="deel">
-        <div class="deelkop"><h2>Laatst in het logboek</h2><a href="creatorcove-logboek">Het hele logboek</a></div>
-        <div id="logboek"><p class="stil">Even laden...</p></div>
-    </section>
-    <section class="deel">
-        <div class="deelkop"><h2>Aankondigingen</h2></div>
-        <div id="nieuws"><p class="stil">Even laden...</p></div>
-    </section>
-    <section class="deel">
-        <div class="deelkop"><h2>Partner</h2></div>
-        <a class="partner" href="https://gwnlarss.nl" target="_blank" rel="noopener"><img src="gwnlarss-studio.png?v=2" alt="GwnLarss Studio's" width="212" height="74"></a>
-    </section>
+    <section class="wrap deel"><h2 id="standkop">De teams</h2><div id="stand"><p class="stil">Even laden...</p></div></section>
+    <section class="wrap deel"><h2>Uit het logboek</h2><div id="logboek"><p class="stil">Even laden...</p></div></section>
+    <section class="wrap deel"><h2>Op het prikbord</h2><div id="nieuws"><p class="stil">Even laden...</p></div></section>
+    <section class="bodem"><p>Dieper dan dit is er nog niemand geweest.</p></section>
 </main>
-<footer class="wrap voet">Creator Cove. Het logboek en de stand komen rechtstreeks van de server.</footer>
+<footer class="slot"><div class="wrap"><p>Creator Cove. Het logboek en de stand komen rechtstreeks van de server.</p><a href="https://gwnlarss.nl" target="_blank" rel="noopener" aria-label="Partner: GwnLarss Studio's"><img src="gwnlarss-studio.png?v=2" alt="Partner: GwnLarss Studio's" width="166" height="58"></a></div></footer>
 
-<script src="cc.js?v=8"></script>
+<script src="cc.js?v=9"></script>
 <script>
     CC.kop('home');
     const $ = id => document.getElementById(id);
@@ -132,26 +140,26 @@
         const stand = boek?.stand, leden = t => stats ? stats.spelers.filter(s => s.team === t).length : 0;
         $('standkop').textContent = stand ? 'De stand' : 'De teams';
         $('stand').innerHTML = `<div class="teams">${TEAMS.map(([t, k, uitleg]) => {
-            const lijst = ['stormhaven' === t ? 'storm' : 'zon', 'heks', 'zee', 'kasteel'], thuis = stand ? lijst.filter(z => stand.zegels[z] === t).length : 0;
-            return `<div class="team-helft ${k}"><img src="minecraft/schild-${t}.webp" alt="" width="105" height="130"><h3>${CC.teamNaam(t)}</h3>
-              <p>${uitleg}${leden(t) ? `, ${leden(t)} ${leden(t) === 1 ? 'deelnemer' : 'deelnemers'}` : ''}${stand ? `. ${thuis} van de 4 zegels thuis` : ''}.</p>
-              ${stand ? `<ul class="zegels">${lijst.map(z => { const hier = stand.zegels[z] === t, daar = stand.zegels[z] && !hier; return `<li class="${hier ? 'thuis' : 'leeg-vak'}"><span class="vak"><img src="minecraft/zegel-${z}.webp" alt=""></span><span>${ZEGELS[z]}<br>${hier ? 'thuis' : daar ? 'bij de ander' : 'nog zoek'}</span></li>`; }).join('')}</ul>` : ''}</div>`;
+            const lijst = ['stormhaven' === t ? 'storm' : 'zon', 'heks', 'zee', 'kasteel'], n = leden(t);
+            return `<div class="team ${k}"><div class="schild"><img src="minecraft/schild-${t}.webp" alt="" width="190" height="236"></div><h3>${CC.teamNaam(t)}</h3>
+              <p>${uitleg}${n ? `, ${n} aan boord` : ''}</p>
+              ${stand ? `<ul class="kast">${lijst.map(z => { const hier = stand.zegels[z] === t, daar = stand.zegels[z] && !hier; return `<li class="${hier ? 'thuis' : 'leeg-vak'}"><span class="vak"><img src="minecraft/zegel-${z}.webp" alt=""></span><span>${ZEGELS[z]}<br>${hier ? 'thuis' : daar ? 'bij de ander' : 'nog zoek'}</span></li>`; }).join('')}</ul>` : ''}</div>`;
         }).join('')}</div>${stand?.winnaar ? `<p class="kluisregel"><b>${CC.teamNaam(stand.winnaar)} wint de Cove.</b> De kist van de Kapitein is open.</p>` : stand?.kluis ? `<p class="kluisregel"><b>De Kluis is open.</b> ${CC.teamNaam(stand.kluis)} brak de vier zegels. Wie het eerst bij de kist is, wint.</p>` : ''}`;
     }
     function tekenLogboek() {
         if (!boek) { $('logboek').innerHTML = '<p class="stil">Het logboek is nu niet te laden. Probeer het zo nog eens.</p>'; return; }
-        $('logboek').innerHTML = boek.regels.length ? `<ol class="regels">${boek.regels.slice(0, 4).map(g => `
-            <li><img src="${CC.zegelBeeld(g)}" alt=""><div><strong>${CC.esc(g.titel)}</strong><span class="wie">${CC.esc(g.tekst)}${g.spelers.length ? ' Door ' + CC.esc(CC.som(g.spelers.map(p => p.naam))) + '.' : ''}</span></div>
-            <time datetime="${new Date(g.tijd).toISOString()}">${g.dag ? 'Dag ' + g.dag + ', ' : ''}${CC.geleden(g.tijd)}</time></li>`).join('')}</ol>`
-            : '<p class="stil">De eerste bladzijde is nog leeg. Zodra er op de eilanden iets groots gebeurt, lees je het hier.</p>';
+        const [eerste, ...rest] = boek.regels, wanneer = g => `<time datetime="${new Date(g.tijd).toISOString()}">${g.dag ? 'Dag ' + g.dag + ', ' : ''}${CC.geleden(g.tijd)}</time>`;
+        $('logboek').innerHTML = eerste ? `<div class="boek"><div class="blz groot"><img src="${CC.zegelBeeld(eerste)}" alt="">${wanneer(eerste)}<strong>${CC.esc(eerste.titel)}</strong><span>${CC.esc(eerste.tekst)}${eerste.spelers.length ? ' Door ' + CC.som(eerste.spelers.map(p => p.uuid ? CC.persoon(p.naam) : CC.esc(p.naam))) + '.' : ''}</span></div>
+            <div class="blz">${rest.length ? `<ol>${rest.slice(0, 4).map(g => `<li><img src="${CC.zegelBeeld(g)}" alt=""><strong>${CC.esc(g.titel)}</strong>${wanneer(g)}</li>`).join('')}</ol>` : ''}<a class="verder" href="creatorcove-logboek">Lees het hele logboek</a></div></div>`
+            : '<div class="boek"><div class="blz groot"><strong>De eerste bladzijde is nog leeg</strong><span class="wachten">Zodra er op de eilanden iets groots gebeurt, lees je het hier.</span></div><div class="blz links-vrij"><div class="regelpapier"></div></div></div>';
     }
     let alleNieuws = false;
     function tekenNieuws() {
         if (!home) { $('nieuws').innerHTML = '<p class="stil">De aankondigingen zijn nu niet te laden. Probeer het zo nog eens.</p>'; return; }
         const a = home.aankondigingen;
-        if (!a.length) { $('nieuws').innerHTML = '<p class="stil">Nog geen aankondigingen. Het eerste nieuws staat hier.</p>'; return; }
-        $('nieuws').innerHTML = `<div class="nieuws">${(alleNieuws ? a : a.slice(0, 3)).map(x => `
-            <article class="bericht">
+        if (!a.length) { $('nieuws').innerHTML = '<div class="prikbord"><article class="briefje"><h3>Nog even geduld</h3><p>Het eerste nieuws hangt straks hier.</p></article></div>'; return; }
+        $('nieuws').innerHTML = `<div class="prikbord">${(alleNieuws ? a : a.slice(0, 3)).map(x => `
+            <article class="briefje">
               <time datetime="${new Date(x.op).toISOString()}">${new Date(x.op).toLocaleDateString('nl-NL', { timeZone: 'Europe/Amsterdam', day: 'numeric', month: 'long', year: 'numeric' })}</time>
               <h3>${CC.esc(x.titel)}</h3>
               <p>${CC.esc(x.tekst)}</p>
@@ -163,8 +171,16 @@
         if (!home) return;
         $('datum').textContent = home.datum || 'Binnenkort';
         $('knoppen').querySelector('.discord')?.remove();
-        if (home.discord) $('knoppen').insertAdjacentHTML('beforeend', `<a class="knop licht discord" href="${CC.esc(home.discord)}" target="_blank" rel="noopener">${DISCORD}Praat mee op Discord</a>`);
+        if (home.discord) $('knoppen').insertAdjacentHTML('beforeend', `<a class="knop discord" href="${CC.esc(home.discord)}" target="_blank" rel="noopener">${DISCORD}Praat mee op Discord</a>`);
     }
+    // de film alleen als beweging mag en er genoeg bandbreedte is; anders blijft het stilstaande beeld staan
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) { const f = $('film'); f.src = 'minecraft/zee.mp4'; f.play().catch(() => null); new IntersectionObserver(([e]) => e.isIntersecting ? f.play().catch(() => null) : f.pause()).observe(f); }
+    // dieptelijn: elke tien meter een knoop, het gewicht volgt het scrollen
+    const lijn = $('diepte'), gewicht = lijn.querySelector('i');
+    for (let m = 0; m <= 60; m += 10) lijn.insertAdjacentHTML('beforeend', `<b style="top:${m / 60 * 100}%">${m} m</b>`);
+    const zak = () => { const r = lijn.getBoundingClientRect(); if (r.height) gewicht.style.transform = `translateY(${Math.max(0, Math.min(r.height - 34, innerHeight * 0.55 - r.top))}px)`; };
+    addEventListener('scroll', zak, { passive: true }); addEventListener('resize', zak); zak();
+
     async function laad() {
         [stats, boek, home] = await Promise.all(['stats', 'logboek', 'home'].map(p => CC.haal(p).catch(() => null)));
         tekenHome(); tekenStand(); tekenLogboek(); tekenNieuws();

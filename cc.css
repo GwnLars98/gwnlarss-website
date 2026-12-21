@@ -1,9 +1,9 @@
-/* Creator Cove 2.0: gedeelde stijl van de creatorcove-pagina's. Donker geschaafd hout, messing en perkament, zoals in
-   de game; de teamkleuren zijn dezelfde als in de chat op de server. */
+/* Creator Cove 2.0: gedeelde stijl van de creatorcove-pagina's. De pagina zelf is het water: bovenaan de zee uit het
+   hoofdmenu van de game, daaronder steeds dieper. Alles wat erin hangt is geschaafd hout, messing of perkament. */
 :root {
-    --zee: #17120e; --diep: #231b14; --diep2: #32271c; --lijn: #3b2f22; --lijn2: #5b4629;
+    --zee: #0c1f29; --ondiep: #24434f; --diep: #231b14; --diep2: #32271c; --lijn: #44372a; --lijn2: #5b4629;
     --perkament: #e6d6ac; --perkament2: #f2e6c6; --inkt: #3a2814; --goud: #b98d47; --goud2: #dfb469;
-    --tekst: #efe7d8; --dim: #b8a88e; --storm: #8db3e2; --zon: #e8b066; --rood: #d4594b; --groen: #8fc98f;
+    --tekst: #efe7d8; --dim: #c0b49c; --storm: #8db3e2; --zon: #e8b066; --rood: #d4594b; --groen: #8fc98f;
     --twitch: #a970ff; --yt: #ff4e45;
     --kop: 'Pirata One', 'Georgia', serif; --ui: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
     color-scheme: dark;
@@ -12,7 +12,8 @@
 html { background: var(--zee); }
 body {
     margin: 0; min-height: 100vh; color: var(--tekst); font: 400 17px/1.5 var(--ui);
-    background: var(--zee);
+    background: linear-gradient(var(--ondiep), var(--zee) 1500px) var(--zee) no-repeat;
+    overflow-x: clip;
 }
 a { color: var(--goud2); }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -20,22 +21,23 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .wrap { max-width: 1120px; margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
 
 /* ---------- kop ---------- */
-.kop { padding-block: 26px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+.kop { position: relative; z-index: 3; max-width: none; padding-block: 8px; padding-inline: max(16px, calc(50% - 544px)); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px;
+    background: url(minecraft/hout.png) 0 0 / 512px 256px; image-rendering: pixelated; border-bottom: 3px solid var(--goud); box-shadow: 0 5px 0 rgba(10, 14, 18, 0.4); }
 .merk { text-decoration: none; margin-right: auto; }
-.merk img { display: block; height: 52px; width: auto; }
-.nav { display: flex; gap: 6px; flex-wrap: wrap; }
-.nav a { text-decoration: none; color: var(--dim); font-weight: 700; padding: 7px 14px; border-radius: 8px; border: 1px solid transparent; }
-.nav a:hover { color: var(--tekst); }
-.nav a[aria-current="page"] { color: var(--perkament2); border-color: var(--lijn2); background: var(--diep); }
+.merk img { display: block; height: 46px; width: auto; image-rendering: auto; }
+.nav { display: flex; gap: 2px; flex-wrap: wrap; }
+.nav a { text-decoration: none; color: var(--perkament); font-weight: 700; font-size: 18px; padding: 11px 15px; }
+.nav a:hover { color: #fff; }
+.nav a[aria-current="page"] { background: var(--perkament); color: var(--inkt); }
 /* geluid bij een nieuwe regel in het logboek aan of uit (cc.js); golfjes als het aan staat, een kruisje als het uit staat */
-.geluidknop { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--lijn2); background: transparent; border-radius: 8px; padding: 7px 12px; cursor: pointer; color: var(--dim); font-weight: 700; }
+.geluidknop { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; padding: 11px 4px; cursor: pointer; color: var(--perkament); font-weight: 700; }
 .geluidknop:hover { color: var(--tekst); }
 .geluidknop svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
 .geluidknop .golf { display: none; }
 .geluidknop[aria-pressed="true"] { color: var(--goud2); border-color: rgba(185, 141, 71, 0.5); }
 .geluidknop[aria-pressed="true"] .golf { display: inline; }
 .geluidknop[aria-pressed="true"] .kruis { display: none; }
-.geluidknop.blok { color: var(--perkament); border-style: dashed; }
+.geluidknop.blok { color: var(--perkament); }
 
 /* ---------- perkament rechtsonder bij een nieuwe regel in het logboek (cc.js) ---------- */
 .meldingen { position: fixed; right: 16px; bottom: 22px; z-index: 50; display: grid; gap: 22px; width: min(340px, calc(100vw - 32px)); pointer-events: none; }
@@ -58,13 +60,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @keyframes melding-uit { to { transform: translateX(calc(100% + 40px)); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .logmelding, .logmelding.weg { animation: none; } }
 
-.titel { padding-block: 18px 6px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 22px; }
-.titel h1 { margin: 0; font: 400 clamp(38px, 6vw, 56px)/1 var(--kop); color: var(--perkament2); }
-.titel p { margin: 0 0 6px; color: var(--dim); max-width: 60ch; }
-.dagchip { margin-left: auto; margin-bottom: 6px; font-weight: 800; color: var(--inkt); background: var(--perkament); border-radius: 6px; padding: 4px 10px; letter-spacing: 0.04em; }
+.golf { position: absolute; left: 0; right: 0; bottom: -1px; height: 24px; image-rendering: pixelated; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='24' shape-rendering='crispEdges'%3E%3Cpath fill='%2324434f' d='M0 24V12h24V6h48v6h24v6h48v-6h24V6h24v18z'/%3E%3Cpath fill='%23a9c4c6' d='M0 12h24v3H0zM24 6h48v3H24zM72 12h24v3H72zM96 18h48v3H96zM144 12h24v3h-24zM168 6h24v3h-24z'/%3E%3C/svg%3E") 0 100% repeat-x; }
+.titel { position: relative; margin-inline: calc(50% - 50vw); padding: 52px max(16px, calc(50vw - 544px)) 58px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 24px;
+    background: #4b5a70 url(minecraft/zee.webp) 50% 58% / max(1500px, 100vw) auto; }
+.titel::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 24px; image-rendering: pixelated; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='24' shape-rendering='crispEdges'%3E%3Cpath fill='%2324434f' d='M0 24V12h24V6h48v6h24v6h48v-6h24V6h24v18z'/%3E%3Cpath fill='%23a9c4c6' d='M0 12h24v3H0zM24 6h48v3H24zM72 12h24v3H72zM96 18h48v3H96zM144 12h24v3h-24zM168 6h24v3h-24z'/%3E%3C/svg%3E") 0 100% repeat-x; }
+.titel h1 { margin: 0; padding: 8px 26px 12px; font: 400 clamp(40px, 6vw, 60px)/1 var(--kop); color: var(--inkt); background: var(--perkament); border: 1px solid #b3965c; }
+.titel p { margin: 0; padding: 6px 14px; background: #1b2731; color: #fff; max-width: 60ch; }
+.dagchip { margin-left: auto; font: 400 26px/1 var(--kop); color: var(--inkt); background: var(--perkament); border: 1px solid #b3965c; padding: 7px 14px; }
 
 /* ---------- bedieningen ---------- */
-.balk { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--lijn); }
+.balk { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding-block: 20px 4px; }
 .groep { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .groep > span { font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin-right: 4px; }
 .schakel { border: 1px solid var(--lijn); background: var(--diep); border-radius: 7px; padding: 5px 11px; cursor: pointer; font-weight: 700; font-size: 15px; color: var(--dim); }
@@ -96,7 +103,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .knop.klein { padding: 3px 8px; font-size: 13px; }
 .melding { font-size: 14px; color: var(--dim); min-height: 1.4em; }
 .melding.fout { color: var(--rood); } .melding.goed { color: var(--groen); }
-.voet { padding-block: 40px 30px; color: var(--dim); font-size: 14px; border-top: 1px solid var(--lijn); margin-top: 40px; }
+.voet { padding-block: 26px 30px; color: #a9bcc0; font-size: 15px; margin-top: 40px; }
 
 /* ---------- crew ---------- */
 dialog.login { border: 1px solid var(--lijn2); border-radius: 6px; background: var(--diep); color: var(--tekst); padding: 22px; width: min(420px, calc(100vw - 32px)); }
@@ -109,6 +116,6 @@ dialog.login code { color: var(--goud2); }
 .crewpaneel { border: 1px solid rgba(185, 141, 71, 0.35); background: rgba(185, 141, 71, 0.06); border-radius: 6px; padding: 14px 16px; margin-block: 18px; display: grid; gap: 10px; }
 .crewpaneel h3 { margin: 0; font: 400 24px/1.1 var(--kop); color: var(--goud2); }
 
-@media (max-width: 560px) { .kop { padding-top: 16px; gap: 10px; } .nav { gap: 0; margin-inline: -8px; } .nav a { padding: 7px 9px; } .geluidknop span { font-size: 15px; } }
+@media (max-width: 700px) { .kop { gap: 0 12px; justify-content: flex-end; } .merk img { height: 38px; } .nav { order: 3; width: 100%; justify-content: space-between; margin-inline: -8px; } .nav a { padding: 8px 9px; font-size: 16px; } .titel { padding-block: 30px 46px; } }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
