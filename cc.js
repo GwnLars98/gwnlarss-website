@@ -1,4 +1,4 @@
-// Creator Cove Hardcore: gedeeld script van de creatorcove-pagina's (home, stats, deelnemers, deaths, crew).
+// Creator Cove: gedeeld script van de creatorcove-pagina's (home, logboek, stats, deelnemers, crew).
 // Gegevens van api.gwnlarss.nl/api/creatorcove (utils/creatorCove.js in de bot). Crew logt in met een code die
 // ze in de game krijgen met /webcode; de sessie (12 uur) staat alleen in deze browser.
 const CC = (() => {
@@ -44,6 +44,16 @@ const CC = (() => {
         const u = Math.floor(m / 60), r = m % 60;
         return r ? `${nl.format(u)} u ${r} min` : `${nl.format(u)} u`;
     }
+    const som = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' en ' + l.at(-1) : l[0] || '';
+    function geleden(t) {
+        const m = Math.round((Date.now() - t) / 60000);
+        if (m < 2) return 'zojuist';
+        if (m < 60) return `${m} min geleden`;
+        const u = Math.round(m / 60);
+        if (u < 24) return `${u} uur geleden`;
+        const d = Math.round(u / 24);
+        return d === 1 ? 'gisteren' : `${d} dagen geleden`;
+    }
     function waarde(stat, v) {
         if (stat?.eenheid === 'minuten') return duur(v);
         if (stat?.eenheid === 'km') return `${nl2.format(v || 0)} km`;
@@ -65,15 +75,15 @@ const CC = (() => {
     function uitloggen() { zetSessie(null); veranderd(); }
     function kop(huidig) {
         document.getElementById('kop').innerHTML = `
-          <a class="merk" href="creatorcove-hardcore"><b>Creator Cove</b><span>Hardcore</span></a>
+          <a class="merk" href="creatorcove-home"><img src="minecraft/creatorcove-logo.webp" alt="Creator Cove, naar de homepage" width="223" height="52"></a>
           <nav class="nav" aria-label="Pagina's">
-            <a href="creatorcove-hardcore" ${huidig === 'home' ? 'aria-current="page"' : ''}>Home</a>
+            <a href="creatorcove-home" ${huidig === 'home' ? 'aria-current="page"' : ''}>Home</a>
+            <a href="creatorcove-logboek" ${huidig === 'logboek' ? 'aria-current="page"' : ''}>Logboek</a>
             <a href="creatorcove-stats" ${huidig === 'stats' ? 'aria-current="page"' : ''}>Statistieken</a>
             <a href="creatorcove-deelnemers" ${huidig === 'deelnemers' ? 'aria-current="page"' : ''}>Deelnemers</a>
-            <a href="creatorcove-deaths" ${huidig === 'deaths' ? 'aria-current="page"' : ''}>Deaths</a>
             ${huidig === 'crew' ? '<a href="creatorcove-crew" aria-current="page">Crew</a>' : ''}
           </nav>
-          <button class="geluidknop" id="geluidknop" type="button" title="Speelt een geluid af als er iemand uitgeschakeld wordt"></button>`;
+          <button class="geluidknop" id="geluidknop" type="button" title="Speelt een scheepshoorn als er iets in het logboek komt"></button>`;
         const knop = document.getElementById('geluidknop');
         // stond het geluid nog aan van een vorig bezoek, dan mag de browser het pas afspelen na een klik op de pagina
         if (geluidAan && navigator.userActivation && !navigator.userActivation.hasBeenActive) geblokkeerd = true;
@@ -82,32 +92,27 @@ const CC = (() => {
             if (!(geluidAan && geblokkeerd)) geluidAan = !geluidAan;
             geblokkeerd = false;
             try { localStorage.setItem(GELUID_SLEUTEL, geluidAan ? '1' : '0'); } catch { /* geen opslag */ }
-            if (geluidAan) speel(laatsteGeluid); // zo klinkt het; de klik zelf geeft de browser ook toestemming voor geluid
+            if (geluidAan) speel(); // zo klinkt het; de klik zelf geeft de browser ook toestemming voor geluid
             tekenGeluidknop();
         });
         tekenGeluidknop();
         startWachter();
     }
 
-    // ---------- een nieuwe death: perkament rechtsonder en, als het aan staat, het geluid ----------
-    // Elke pagina kijkt elke 30 seconden of er een death bij is gekomen. Per nieuwe death schuift rechtsonder een
+    // ---------- iets nieuws in het logboek: perkament rechtsonder en, als het aan staat, het geluid ----------
+    // Elke pagina kijkt elke 30 seconden of er een regel bij is gekomen. Per nieuwe regel schuift rechtsonder een
     // perkament in beeld (hooguit drie tegelijk, 12 seconden, blijft staan zolang de muis erop staat). Bij een verborgen
-    // tabblad wordt alleen gekeken als het geluid aan staat (zo hoor je deaths met het tabblad op de achtergrond);
-    // anders wordt er weer gekeken zodra het tabblad terugkomt, en verschijnen de gemiste deaths dan alsnog.
-    // Het geluid zetten bezoekers zelf aan met de knop in de kop; het staat standaard uit en de keuze blijft in deze
-    // browser bewaard. Het is het geluid dat ook in de game klonk (death.geluid, gekozen met /hardcore geluid). Alleen
-    // de eigen geluiden uit het resourcepack staan hier als mp3; bij een Minecraft-geluid of een death zonder geluid
-    // klinkt de scheepshoorn. Daarna krijgt de pagina 'cc:death', zodat de lijsten meteen verversen. Een browser speelt
-    // pas geluid af nadat de bezoeker iets op de pagina heeft gedaan; tot die tijd staat dat op de knop.
+    // tabblad wordt alleen gekeken als het geluid aan staat; anders zodra het tabblad terugkomt. Het geluid zetten
+    // bezoekers zelf aan met de knop in de kop. Daarna krijgt de pagina 'cc:nieuw', zodat de lijsten meteen verversen.
+    // Een browser speelt pas geluid af na een klik op de pagina; tot die tijd staat dat op de knop.
     const GELUID_SLEUTEL = 'cc_geluid';
-    const GELUIDEN = { 'creatorcove:scheepshoorn': 'minecraft/geluid-scheepshoorn.mp3', 'creatorcove:death_bong': 'minecraft/geluid-death-bong.mp3' };
-    const STANDAARD_GELUID = 'creatorcove:scheepshoorn';
+    const GELUID = 'minecraft/geluid-scheepshoorn.mp3';
     const LUIDSPREKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Z"/><path class="golf" d="M15.5 8.5a5 5 0 0 1 0 7l-1.2-1.2a3.3 3.3 0 0 0 0-4.6l1.2-1.2Zm2.6-2.6a8.7 8.7 0 0 1 0 12.2l-1.2-1.2a7 7 0 0 0 0-9.8l1.2-1.2Z"/><path class="kruis" d="m15.2 9.4 1.2-1.2 2.1 2.1 2.1-2.1 1.2 1.2-2.1 2.1 2.1 2.1-1.2 1.2-2.1-2.1-2.1 2.1-1.2-1.2 2.1-2.1-2.1-2.1Z"/></svg>';
-    let geluidAan = false, geblokkeerd = false, laatsteDeath = null, laatsteGeluid = null, wachter = null;
+    let geluidAan = false, geblokkeerd = false, laatste = null, wachter = null;
     try { geluidAan = localStorage.getItem(GELUID_SLEUTEL) === '1'; } catch { /* geen opslag */ }
 
-    function speel(naam) {
-        const geluid = new Audio(GELUIDEN[naam] || GELUIDEN[STANDAARD_GELUID]);
+    function speel() {
+        const geluid = new Audio(GELUID);
         geluid.volume = 0.7;
         geluid.play().then(() => { if (geblokkeerd) { geblokkeerd = false; tekenGeluidknop(); } })
             .catch(() => { geblokkeerd = true; tekenGeluidknop(); });
@@ -119,7 +124,8 @@ const CC = (() => {
         knop.classList.toggle('blok', geluidAan && geblokkeerd);
         knop.innerHTML = `${LUIDSPREKER}<span>${!geluidAan ? 'Geluid uit' : geblokkeerd ? 'Geluid: klik op de pagina' : 'Geluid aan'}</span>`;
     }
-    function perkament(d) {
+    const zegelBeeld = g => g.zegel ? `minecraft/zegel-${g.zegel}.webp` : `minecraft/schild-${g.team}.webp`;
+    function perkament(g) {
         let vak = document.getElementById('cc-meldingen');
         if (!vak) {
             vak = document.createElement('div');
@@ -129,14 +135,14 @@ const CC = (() => {
             document.body.append(vak);
         }
         const el = document.createElement('div');
-        el.className = 'deathmelding';
+        el.className = 'logmelding';
         el.innerHTML = `
-          <img class="hoofd" src="${hoofd(d.uuid, 48)}" alt="" width="48" height="48">
+          <img class="zegel" src="${zegelBeeld(g)}" alt="">
           <div class="tekst">
-            <span class="label">Uitgeschakeld${d.dag ? ` · Dag ${d.dag}` : ''}</span>
-            <b>${esc(d.naam)}</b>
-            <span class="oorzaak">${esc(d.oorzaak || 'Doodgegaan')}</span>
-            <a href="creatorcove-deaths?zoek=${encodeURIComponent(d.naam)}">Bekijk de death</a>
+            <span class="label">Logboek${g.dag ? ` · Dag ${g.dag}` : ''}</span>
+            <b>${esc(g.titel)}</b>
+            <span class="onder">${esc(g.tekst)}</span>
+            <a href="creatorcove-logboek">Lees het logboek</a>
           </div>
           <button type="button" class="sluit" aria-label="Melding sluiten">&times;</button>`;
         let klok = null;
@@ -154,32 +160,31 @@ const CC = (() => {
         while (vak.children.length > 3) vak.firstElementChild.remove();
         wacht(12000);
     }
-    async function kijkDeaths() {
+    async function kijk() {
         if (document.hidden && !geluidAan) return;
         let d;
-        try { d = await haal('deaths'); } catch { return; }
-        const nieuwste = d.deaths[0]; // de lijst komt met de nieuwste death eerst
-        if (nieuwste) laatsteGeluid = nieuwste.geluid;
-        if (laatsteDeath !== null) {
-            const nieuw = d.deaths.filter(x => x.tijd > laatsteDeath).reverse(); // oudste eerst, zoals ze gebeurden
+        try { d = await haal('logboek'); } catch { return; }
+        const nieuwste = d.regels[0]; // de nieuwste regel staat voorop
+        if (laatste !== null) {
+            const nieuw = d.regels.filter(x => x.tijd > laatste).reverse(); // oudste eerst, zoals het gebeurde
             if (nieuw.length) {
                 nieuw.slice(-3).forEach(perkament);
-                if (geluidAan) speel(nieuwste.geluid);
-                document.dispatchEvent(new CustomEvent('cc:death', { detail: nieuwste }));
+                if (geluidAan) speel();
+                document.dispatchEvent(new CustomEvent('cc:nieuw', { detail: nieuwste }));
             }
         }
-        laatsteDeath = Math.max(laatsteDeath ?? 0, nieuwste?.tijd ?? 0);
+        laatste = Math.max(laatste ?? 0, nieuwste?.tijd ?? 0);
     }
     function startWachter() {
         if (wachter) return;
-        kijkDeaths();
-        wachter = setInterval(kijkDeaths, 30000);
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) kijkDeaths(); });
+        kijk();
+        wachter = setInterval(kijk, 30000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) kijk(); });
     }
     // na de eerste klik of toets op de pagina mag de browser geluid afspelen: dan klopt de tekst op de knop weer
     for (const soort of ['pointerdown', 'keydown']) {
         document.addEventListener(soort, e => { if (geblokkeerd && !e.target.closest?.('#geluidknop')) { geblokkeerd = false; tekenGeluidknop(); } }, { passive: true });
     }
 
-    return { API, esc, nl, haal, post, sessie, opCrew, login, uitloggen, kop, hoofd, teamNaam, kanalen, waarde, duur };
+    return { API, esc, nl, haal, post, sessie, opCrew, login, uitloggen, kop, hoofd, teamNaam, kanalen, waarde, duur, zegelBeeld, som, geleden };
 })();

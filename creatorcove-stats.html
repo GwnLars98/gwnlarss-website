@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Statistieken · Creator Cove Hardcore</title>
-<meta name="description" content="Wie heeft het langst gespeeld, het verst gelopen en de meeste mobs verslagen in Creator Cove Hardcore? Per dag en in totaal.">
+<title>Statistieken · Creator Cove</title>
+<meta name="description" content="Wie heeft het langst gespeeld, het verst gelopen en de meeste mobs verslagen in Creator Cove? Per dag en in totaal.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cc-hardcore.css?v=6">
+<link rel="stylesheet" href="cc.css?v=7">
 <style>
     /* Statistieken: links de keuze van de stat (als een logboek), rechts de ranglijst of de grafiek, de spelers staan op creatorcove-deelnemers. */
     .indeling { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; padding-block: 18px; }
@@ -36,7 +36,6 @@
     .naam strong { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .naam .onder { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
     .getal { font-weight: 800; font-size: 19px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-    .rij2.isuit strong { color: var(--dim); text-decoration: line-through; text-decoration-color: var(--rood); }
 
     .grafiek { background: var(--diep); border: 1px solid var(--lijn); border-radius: 12px; padding: 12px; overflow-x: auto; }
     .grafiek svg { display: block; width: 100%; min-width: 560px; height: auto; }
@@ -59,7 +58,7 @@
 <main class="wrap">
     <section class="titel">
         <h1>Statistieken</h1>
-        <p>Speeltijd, afstand, kills en meer van iedereen in Creator Cove Hardcore. Elke tien minuten bijgewerkt vanaf de server.</p>
+        <p>Speeltijd, afstand, kills en meer van iedereen in Creator Cove. Elke tien minuten bijgewerkt vanaf de server.</p>
         <span class="dagchip" id="dagchip" hidden></span>
     </section>
 
@@ -72,11 +71,6 @@
             <button class="schakel" data-zet="mode" data-waarde="totaal">Totaal</button>
             <button class="schakel" data-zet="mode" data-waarde="dag">Per dag</button>
         </div>
-        <div class="groep" role="group" aria-label="Spelers"><span>Spelers</span>
-            <button class="schakel" data-zet="filter" data-waarde="alle">Iedereen</button>
-            <button class="schakel" data-zet="filter" data-waarde="levend">Nog in leven</button>
-            <button class="schakel" data-zet="filter" data-waarde="uit">Uitgeschakeld</button>
-        </div>
         <div class="groep" role="group" aria-label="Team"><span>Team</span>
             <button class="schakel" data-zet="team" data-waarde="alle">Beide</button>
             <button class="schakel storm" data-zet="team" data-waarde="stormhaven">Stormhaven</button>
@@ -87,18 +81,18 @@
     <div id="inhoud"></div>
 
 </main>
-<footer class="wrap voet">Creator Cove Hardcore. Gegevens van de Survival-server, de live-status van Twitch en YouTube.</footer>
+<footer class="wrap voet">Creator Cove. Gegevens van de Survival-server, de live-status van Twitch en YouTube.</footer>
 
-<script src="cc-hardcore.js?v=6"></script>
+<script src="cc.js?v=7"></script>
 <script>
     CC.kop('stats');
-    const KLEUREN = ['#f2c14e', '#6c9bff', '#7bd88f', '#ff8a65', '#c792ea', '#4dd0e1', '#e5544b', '#d4e157'];
+    const KLEUREN = ['#dfb469', '#8db3e2', '#7bd88f', '#ff8a65', '#c792ea', '#4dd0e1', '#e5544b', '#d4e157'];
     const p = new URLSearchParams(location.search);
-    const staat = { stat: p.get('stat') || 'speeltijd', view: p.get('view') || 'lijst', mode: p.get('mode') || 'totaal', filter: p.get('filter') || 'alle', team: p.get('team') || 'alle', dag: Number(p.get('dag')) || null };
+    const staat = { stat: p.get('stat') || 'speeltijd', view: p.get('view') || 'lijst', mode: p.get('mode') || 'totaal', team: p.get('team') || 'alle', dag: Number(p.get('dag')) || null };
     let data = null;
 
     function bewaar() {
-        const q = new URLSearchParams({ stat: staat.stat, view: staat.view, mode: staat.mode, filter: staat.filter, team: staat.team });
+        const q = new URLSearchParams({ stat: staat.stat, view: staat.view, mode: staat.mode, team: staat.team });
         if (staat.dag) q.set('dag', staat.dag);
         history.replaceState(null, '', '?' + q);
     }
@@ -117,7 +111,6 @@
     }
     function spelersGefilterd() {
         return data.spelers.filter(s => s.team !== 'crew'
-            && (staat.filter === 'alle' || (staat.filter === 'uit') === (s.status === 'uit'))
             && (staat.team === 'alle' || s.team === staat.team));
     }
 
@@ -170,11 +163,11 @@
         if (!rijen.length) return '<div class="leeg"><b>Niemand gevonden</b>Met deze filters blijft er niemand over.</div>';
         const top = Math.max(1, rijen[0].v);
         return `<ol class="lijst">${rijen.map(({ s, v }, i) => `
-            <li class="rij2 ${s.team === 'stormhaven' ? 'storm' : s.team === 'sunspire' ? 'zon' : ''} ${s.status === 'uit' ? 'isuit' : ''}">
+            <li class="rij2 ${s.team === 'stormhaven' ? 'storm' : s.team === 'sunspire' ? 'zon' : ''}">
               <span class="plaats">${i + 1}</span>
               <img class="hoofd" src="${CC.hoofd(s.uuid, 36)}" alt="" loading="lazy" width="36" height="36">
               <span class="naam"><strong>${CC.esc(s.naam)}</strong>
-                <span class="onder">${s.team ? `<span class="team ${s.team}">${CC.teamNaam(s.team)}</span>` : ''}${s.status === 'uit' ? '<span class="uit">Uitgeschakeld</span>' : ''}${CC.kanalen(s.kanalen)}</span></span>
+                <span class="onder">${s.team ? `<span class="team ${s.team}">${CC.teamNaam(s.team)}</span>` : ''}${CC.kanalen(s.kanalen)}</span></span>
               <span class="getal">${CC.waarde(stat, v)}</span>
               <span class="balkje" style="width:${(100 * v / top).toFixed(1)}%"></span>
             </li>`).join('')}</ol>`;
@@ -196,9 +189,9 @@
         const x = i => L + (W - L - R) * (ds.length === 1 ? 0.5 : i / (ds.length - 1));
         const y = v => T + (H - T - B) * (1 - v / yMax);
         let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${CC.esc(stat.label)} per dag">`;
-        for (let v = 0; v <= yMax + 1e-9; v += stap) svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(233,219,180,0.12)"/><text x="${L - 8}" y="${y(v) + 4}" fill="#9db0c9" font-size="12" text-anchor="end">${CC.esc(CC.waarde(stat, v))}</text>`;
+        for (let v = 0; v <= yMax + 1e-9; v += stap) svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(233,219,180,0.12)"/><text x="${L - 8}" y="${y(v) + 4}" fill="#b8a88e" font-size="12" text-anchor="end">${CC.esc(CC.waarde(stat, v))}</text>`;
         const elke = Math.max(1, Math.ceil(ds.length / 12));
-        ds.forEach((d, i) => { if (i % elke === 0 || i === ds.length - 1) svg += `<text x="${x(i)}" y="${H - 12}" fill="#9db0c9" font-size="12" text-anchor="middle">Dag ${d}</text>`; });
+        ds.forEach((d, i) => { if (i % elke === 0 || i === ds.length - 1) svg += `<text x="${x(i)}" y="${H - 12}" fill="#b8a88e" font-size="12" text-anchor="middle">Dag ${d}</text>`; });
         top.forEach((r, n) => {
             const kleur = KLEUREN[n % KLEUREN.length];
             const pad = r.punten.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
@@ -221,7 +214,7 @@
     teken();
     laad();
     setInterval(laad, 120000);
-    document.addEventListener('cc:death', laad); // nieuwe death gezien door cc-hardcore.js (geluid aan): meteen verversen
+    document.addEventListener('cc:nieuw', laad);
 </script>
 </body>
 </html>
