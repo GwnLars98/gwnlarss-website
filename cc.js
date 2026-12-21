@@ -38,7 +38,7 @@ const CC = (() => {
         if (!lijst?.length) return '';
         return `<span class="kanalen">${lijst.map(k => `<a class="kanaal ${esc(k.platform)}${k.live ? ' live' : ''}" href="${esc(k.url)}" target="_blank" rel="noopener" title="${esc(k.naam)} op ${k.platform === 'twitch' ? 'Twitch' : 'YouTube'}">${ICOON[k.platform] || ''}${k.live ? '<span class="livepil">LIVE</span>' : esc(k.naam)}</a>`).join('')}</span>`;
     }
-    const persoon = naam => `<a class="persoon" href="creatorcove-deelnemers#${encodeURIComponent(naam)}">${esc(naam)}</a>`;
+    const persoon = naam => `<a class="persoon" href="blackflagmc-deelnemers#${encodeURIComponent(naam)}">${esc(naam)}</a>`;
     function duur(minuten) {
         const m = Math.round(minuten || 0);
         if (m < 60) return `${m} min`;
@@ -63,7 +63,7 @@ const CC = (() => {
     }
 
     // ---------- kop met crew-knop en inlogvenster ----------
-    // ---------- kop: de openbare pagina's hebben geen crew-knop, beheren gaat op creatorcove-crew ----------
+    // ---------- kop: de openbare pagina's hebben geen crew-knop, beheren gaat op blackflagmc-crew ----------
     let luisteraar = null;
     function veranderd() { if (luisteraar) luisteraar(sessie()); }
     function opCrew(f) { luisteraar = f; f(sessie()); }
@@ -76,13 +76,13 @@ const CC = (() => {
     function uitloggen() { zetSessie(null); veranderd(); }
     function kop(huidig) {
         document.getElementById('kop').innerHTML = `
-          <a class="merk" href="creatorcove-home"><img src="minecraft/creatorcove-logo.webp" alt="BlackFlagMC, naar de homepage" width="223" height="52"></a>
+          <a class="merk" href="blackflagmc-home"><img src="minecraft/blackflagmc-logo.webp" alt="BlackFlagMC, naar de homepage" width="223" height="52"></a>
           <nav class="nav" aria-label="Pagina's">
-            <a href="creatorcove-home" ${huidig === 'home' ? 'aria-current="page"' : ''}>Home</a>
-            <a href="creatorcove-logboek" ${huidig === 'logboek' ? 'aria-current="page"' : ''}>Logboek</a>
-            <a href="creatorcove-stats" ${huidig === 'stats' ? 'aria-current="page"' : ''}>Statistieken</a>
-            <a href="creatorcove-deelnemers" ${huidig === 'deelnemers' ? 'aria-current="page"' : ''}>Deelnemers</a>
-            ${huidig === 'crew' ? '<a href="creatorcove-crew" aria-current="page">Crew</a>' : ''}
+            <a href="blackflagmc-home" ${huidig === 'home' ? 'aria-current="page"' : ''}>Home</a>
+            <a href="blackflagmc-logboek" ${huidig === 'logboek' ? 'aria-current="page"' : ''}>Logboek</a>
+            <a href="blackflagmc-stats" ${huidig === 'stats' ? 'aria-current="page"' : ''}>Statistieken</a>
+            <a href="blackflagmc-deelnemers" ${huidig === 'deelnemers' ? 'aria-current="page"' : ''}>Deelnemers</a>
+            ${huidig === 'crew' ? '<a href="blackflagmc-crew" aria-current="page">Crew</a>' : ''}
           </nav>
           <button class="geluidknop" id="geluidknop" type="button" title="Speelt een scheepshoorn als er iets in het logboek komt"></button>`;
         const knop = document.getElementById('geluidknop');
@@ -143,7 +143,7 @@ const CC = (() => {
             <span class="label">Logboek${g.dag ? ` · Dag ${g.dag}` : ''}</span>
             <b>${esc(g.titel)}</b>
             <span class="onder">${esc(g.tekst)}</span>
-            <a href="creatorcove-logboek">Lees het logboek</a>
+            <a href="blackflagmc-logboek">Lees het logboek</a>
           </div>
           <button type="button" class="sluit" aria-label="Melding sluiten">&times;</button>`;
         let klok = null;

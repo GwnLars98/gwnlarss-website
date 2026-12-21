@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Logboek · BlackFlagMC</title>
+<meta name="description" content="Het logboek van BlackFlagMC: elke bewaker die valt en elk zegel dat thuiskomt, met de clips erbij.">
+<meta name="theme-color" content="#b98d47">
+<meta property="og:site_name" content="BlackFlagMC">
+<meta property="og:title" content="Het logboek van BlackFlagMC">
+<meta property="og:description" content="Het logboek van BlackFlagMC: elke bewaker die valt en elk zegel dat thuiskomt, met de clips erbij.">
+<meta property="og:image" content="https://gwnlarss.nl/minecraft/blackflagmc-banner.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="minecraft/blackflagmc-icoon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cc.css?v=11">
+<style>
+    /* Het logboek: een opengeslagen scheepslogboek op perkament. Per dag een kop, per gebeurtenis een regel met het zegel, de
+       spelers die erbij waren en de clip van het moment. Clips laden pas bij een klik. */
+    .boek { background: var(--perkament); color: var(--inkt); border: 1px solid #b3965c; padding: clamp(18px, 4vw, 44px); margin-block: 20px; }
+    .boek .dag { margin: 34px 0 0; padding-bottom: 8px; font: 400 32px/1 var(--kop); border-bottom: 2px solid #b3965c; }
+    .boek .dag:first-child { margin-top: 0; }
+    .regel { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 4px 22px; padding-block: 20px; border-bottom: 1px solid #cdb886; }
+    .regel:last-child { border-bottom: 0; padding-bottom: 0; }
+    .regel > img { height: 84px; width: auto; justify-self: center; }
+    .regel h3 { margin: 0; font: 400 32px/1.05 var(--kop); }
+    .regel p { margin: 2px 0 0; font-size: 18px; }
+    .regel time { color: #7a5426; font-weight: 700; font-size: 15px; }
+    .wie { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
+    .wie > span { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+    .wie .hoofd { width: 26px; height: 26px; border-radius: 3px; }
+    .boek .kanaal { color: #5b3a1c; border-color: #b3965c; } .boek .kanaal.live { color: #fff; background: #b5392c; border-color: #b5392c; }
+    .clips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; margin-top: 8px; }
+    .clip { position: relative; aspect-ratio: 16 / 9; max-width: 100%; border-radius: 4px; overflow: hidden; background: #100c09; border: 1px solid var(--lijn); }
+    .clip button.speel { position: absolute; inset: 0; width: 100%; border: 0; cursor: pointer; background: center / cover no-repeat #100c09; color: #fff; display: grid; place-items: center; }
+    .clip button.speel::before { content: ''; position: absolute; inset: 0; background: rgba(12, 8, 5, 0.35); }
+    .clip button.speel span { position: relative; display: inline-flex; align-items: center; gap: 8px; font-weight: 800; background: rgba(5, 11, 20, 0.75); border: 1px solid rgba(255, 255, 255, 0.2); padding: 8px 14px; border-radius: 4px; }
+    .clip iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .clip .bron { position: absolute; left: 8px; bottom: 6px; font-size: 12px; font-weight: 700; color: #fff; pointer-events: none; }
+    @media (max-width: 560px) { .regel { grid-template-columns: 52px minmax(0, 1fr); gap: 4px 14px; } .regel > img { height: 54px; } .regel h3 { font-size: 27px; } }
+</style>
+</head>
+<body>
+<header class="wrap kop" id="kop"></header>
+<main class="wrap">
+    <section class="titel">
+        <h1>Logboek</h1>
+        <p>Wat er op de eilanden gebeurt, opgeschreven op het moment zelf.</p>
+        <span class="dagchip" id="dagchip" hidden></span>
+    </section>
+    <div class="balk">
+        <div class="groep" role="group" aria-label="Weergave"><span>Weergave</span>
+            <button class="schakel" data-zet="view" data-waarde="alles">Alles</button>
+            <button class="schakel" data-zet="view" data-waarde="clips">Alleen met clip</button>
+        </div>
+        <div class="groep" role="group" aria-label="Team"><span>Team</span>
+            <button class="schakel" data-zet="team" data-waarde="alle">Beide</button>
+            <button class="schakel storm" data-zet="team" data-waarde="stormhaven">Stormhaven</button>
+            <button class="schakel zon" data-zet="team" data-waarde="sunspire">Sunspire</button>
+        </div>
+    </div>
+    <div id="inhoud"></div>
+</main>
+<footer class="wrap voet">BlackFlagMC. Het logboek komt rechtstreeks van de server, de Crew zet er clips bij.</footer>
+
+<script src="cc.js?v=11"></script>
+<script>
+    CC.kop('logboek');
+    const p = new URLSearchParams(location.search);
+    const staat = { view: p.get('view') === 'clips' ? 'clips' : 'alles', team: ['stormhaven', 'sunspire'].includes(p.get('team')) ? p.get('team') : 'alle' };
+    let data = null;
+    const ouders = [...new Set([location.hostname || 'gwnlarss.nl', 'gwnlarss.nl', 'www.gwnlarss.nl'])].map(h => 'parent=' + encodeURIComponent(h)).join('&');
+
+    const tijd = t => new Date(t).toLocaleString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
+    function embedUrl(c) {
+        if (c.platform === 'youtube') return `https://www.youtube-nocookie.com/embed/${c.id}?autoplay=1${c.start ? '&start=' + c.start : ''}`;
+        if (c.platform === 'twitch-clip') return `https://clips.twitch.tv/embed?clip=${encodeURIComponent(c.id)}&autoplay=true&${ouders}`;
+        return `https://player.twitch.tv/?video=v${encodeURIComponent(c.id)}&time=${c.start || 0}s&autoplay=true&${ouders}`;
+    }
+    const plaatje = c => c.platform === 'youtube' ? `https://i.ytimg.com/vi/${c.id}/hqdefault.jpg` : '';
+    const bron = c => ({ youtube: 'YouTube', 'twitch-clip': 'Twitch-clip', 'twitch-vod': 'Twitch-video' })[c.platform] || '';
+
+
+    function clipHtml(g, c) {
+        return `<div class="clip">
+            <button class="speel" type="button" data-embed="${CC.esc(embedUrl(c))}" style="${plaatje(c) ? `background-image:url('${plaatje(c)}')` : ''}" aria-label="Bekijk de clip: ${CC.esc(g.titel)}"><span>Bekijk de clip</span></button>
+            <span class="bron">${bron(c)}</span>
+          </div>`;
+    }
+
+    function teken() {
+        document.querySelectorAll('[data-zet]').forEach(b => b.setAttribute('aria-pressed', String(staat[b.dataset.zet] === b.dataset.waarde)));
+        const q = new URLSearchParams();
+        if (staat.view !== 'alles') q.set('view', staat.view);
+        if (staat.team !== 'alle') q.set('team', staat.team);
+        history.replaceState(null, '', q.size ? '?' + q : location.pathname);
+        const inhoud = document.getElementById('inhoud');
+        if (!data) { inhoud.innerHTML = '<div class="leeg"><b>Even laden...</b></div>'; return; }
+        if (!data.regels.length) { inhoud.innerHTML = '<div class="leeg"><b>De eerste bladzijde is nog leeg</b>Zodra er op de eilanden iets groots gebeurt, lees je het hier.</div>'; return; }
+        const lijst = data.regels.filter(g => (staat.team === 'alle' || g.team === staat.team) && (staat.view === 'alles' || g.clips.length));
+        if (!lijst.length) { inhoud.innerHTML = '<div class="leeg"><b>Niets gevonden</b>Met deze filters blijft er geen regel over.</div>'; return; }
+        const dag = Math.max(0, ...data.regels.map(g => g.dag ?? 0)), chip = document.getElementById('dagchip');
+        chip.hidden = !dag; chip.textContent = 'Dag ' + dag;
+        let vorige = null;
+        inhoud.innerHTML = `<div class="boek">${lijst.map(g => {
+            const kop = g.dag !== vorige ? `<h2 class="dag">${g.dag ? 'Dag ' + g.dag : 'Voor de start'}</h2>` : '';
+            vorige = g.dag;
+            return kop + `<article class="regel"><img src="${CC.zegelBeeld(g)}" alt="" loading="lazy">
+              <div><time datetime="${new Date(g.tijd).toISOString()}">${tijd(g.tijd)}</time><h3>${CC.esc(g.titel)}</h3><p>${CC.esc(g.tekst)}</p>
+              ${g.spelers.length ? `<div class="wie">${g.spelers.map(s => `<span>${s.uuid ? `<img class="hoofd" src="${CC.hoofd(s.uuid, 26)}" alt="" width="26" height="26" loading="lazy">` : ''}${s.uuid ? CC.persoon(s.naam) : CC.esc(s.naam)} ${CC.kanalen(s.kanalen)}</span>`).join('')}</div>` : ''}
+              ${g.clips.length ? `<div class="clips">${g.clips.map(c => clipHtml(g, c)).join('')}</div>` : ''}</div></article>`;
+        }).join('')}</div>`;
+        koppel(inhoud);
+    }
+
+    function koppel(inhoud) {
+        inhoud.querySelectorAll('[data-embed]').forEach(b => b.addEventListener('click', () => {
+            const f = document.createElement('iframe');
+            f.src = b.dataset.embed;
+            f.allow = 'autoplay; fullscreen; encrypted-media';
+            f.allowFullscreen = true;
+            f.title = 'Clip';
+            b.replaceWith(f);
+        }));
+    }
+
+    document.querySelectorAll('[data-zet]').forEach(b => b.addEventListener('click', () => { staat[b.dataset.zet] = b.dataset.waarde; teken(); }));
+    async function laad() {
+        if (document.querySelector('.clip iframe')) return; // er speelt een clip: niet onderbreken
+        try { data = await CC.haal('logboek'); }
+        catch { if (!data) document.getElementById('inhoud').innerHTML = '<div class="leeg"><b>Even geen verbinding</b>Het logboek kon niet geladen worden. Probeer het zo nog eens.</div>'; return; }
+        teken();
+    }
+    teken();
+    laad();
+    setInterval(laad, 120000);
+    document.addEventListener('cc:nieuw', laad);
+</script>
+</body>
+</html>
