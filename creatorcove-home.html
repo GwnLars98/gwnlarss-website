@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Creator Cove</title>
-<meta name="description" content="Creator Cove: twee eilanden, twee teams en één verhaal in Minecraft. Lees het logboek van de reis.">
+<title>BlackFlagMC</title>
+<meta name="description" content="BlackFlagMC: twee eilanden, twee teams en één verhaal in Minecraft. Lees het logboek van de reis.">
 <meta name="theme-color" content="#b98d47">
-<meta property="og:site_name" content="Creator Cove">
-<meta property="og:title" content="Creator Cove">
-<meta property="og:description" content="Creator Cove: twee eilanden, twee teams en één verhaal in Minecraft. Lees het logboek van de reis.">
+<meta property="og:site_name" content="BlackFlagMC">
+<meta property="og:title" content="BlackFlagMC">
+<meta property="og:description" content="BlackFlagMC: twee eilanden, twee teams en één verhaal in Minecraft. Lees het logboek van de reis.">
 <meta property="og:image" content="https://gwnlarss.nl/minecraft/creatorcove-banner.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="minecraft/creatorcove-icoon.png" type="image/png">
@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cc.css?v=10">
 <style>
-    /* Homepage van Creator Cove 2.0: één duik naar beneden. Bovenaan de levende zee uit het hoofdmenu van de game, dan
+    /* Homepage van BlackFlagMC 2.0: één duik naar beneden. Bovenaan de levende zee uit het hoofdmenu van de game, dan
        onder de waterlijn door steeds dieper, tot op de bodem waar de kist staat. Rechts een dieptelijn die meeloopt.
        Onderweg hangen de dingen uit de game: de schilden, de zegelkast, het logboek en het prikbord. */
     .kop .merk { visibility: hidden; }
@@ -109,7 +109,7 @@
 <header class="wrap kop" id="kop"></header>
 <div class="zee">
     <video id="film" poster="minecraft/zee-begin.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
-    <h1><img src="minecraft/creatorcove-logo.webp" alt="Creator Cove" width="1200" height="280"></h1>
+    <h1><img src="minecraft/creatorcove-logo.webp" alt="BlackFlagMC" width="1200" height="280"></h1>
     <div class="golf"></div>
 </div>
 <main>
@@ -127,7 +127,7 @@
     <section class="wrap deel"><h2>Op het prikbord</h2><div id="nieuws"><p class="stil">Even laden...</p></div></section>
     <section class="bodem"><video id="bodemfilm" poster="minecraft/bodem.webp" muted loop playsinline preload="none" aria-hidden="true"></video><p>Dieper dan dit is er nog niemand geweest.</p></section>
 </main>
-<footer class="slot"><div class="wrap"><p>Creator Cove. Het logboek en de stand komen rechtstreeks van de server.</p><a href="https://gwnlarss.nl" target="_blank" rel="noopener" aria-label="Partner: GwnLarss Studio's"><img src="gwnlarss-studio.png?v=2" alt="Partner: GwnLarss Studio's" width="166" height="58"></a></div></footer>
+<footer class="slot"><div class="wrap"><p>BlackFlagMC. Het logboek en de stand komen rechtstreeks van de server.</p><a href="https://gwnlarss.nl" target="_blank" rel="noopener" aria-label="Partner: GwnLarss Studio's"><img src="gwnlarss-studio.png?v=2" alt="Partner: GwnLarss Studio's" width="166" height="58"></a></div></footer>
 
 <script src="cc.js?v=10"></script>
 <script>
@@ -146,7 +146,7 @@
             return `<div class="team ${k}"><div class="schild"><img src="minecraft/schild-${t}.webp" alt="" width="190" height="236"></div><h3>${CC.teamNaam(t)}</h3>
               <p>${uitleg}${n ? `, ${n} aan boord` : ''}</p>
               ${stand ? `<ul class="kast">${lijst.map(z => { const hier = stand.zegels[z] === t, daar = stand.zegels[z] && !hier; return `<li class="${hier ? 'thuis' : 'leeg-vak'}"><span class="vak"><img src="minecraft/zegel-${z}.webp" alt=""></span><span>${ZEGELS[z]}<br>${hier ? 'thuis' : daar ? 'bij de ander' : 'nog zoek'}</span></li>`; }).join('')}</ul>` : ''}</div>`;
-        }).join('')}</div>${stand?.winnaar ? `<p class="kluisregel"><b>${CC.teamNaam(stand.winnaar)} wint de Cove.</b> De kist van de Kapitein is open.</p>` : stand?.kluis ? `<p class="kluisregel"><b>De Kluis is open.</b> ${CC.teamNaam(stand.kluis)} brak de vier zegels. Wie het eerst bij de kist is, wint.</p>` : ''}`;
+        }).join('')}</div>${stand?.winnaar ? `<p class="kluisregel"><b>${CC.teamNaam(stand.winnaar)} wint BlackFlag.</b> De kist van de Kapitein is open.</p>` : stand?.kluis ? `<p class="kluisregel"><b>De Kluis is open.</b> ${CC.teamNaam(stand.kluis)} brak de vier zegels. Wie het eerst bij de kist is, wint.</p>` : ''}`;
     }
     function tekenLogboek() {
         if (!boek) { $('logboek').innerHTML = '<p class="stil">Het logboek is nu niet te laden. Probeer het zo nog eens.</p>'; return; }

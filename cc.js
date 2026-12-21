@@ -1,4 +1,4 @@
-// Creator Cove: gedeeld script van de creatorcove-pagina's (home, logboek, stats, deelnemers, crew).
+// BlackFlagMC: gedeeld script van de creatorcove-pagina's (home, logboek, stats, deelnemers, crew).
 // Gegevens van api.gwnlarss.nl/api/creatorcove (utils/creatorCove.js in de bot). Crew logt in met een code die
 // ze in de game krijgen met /webcode; de sessie (12 uur) staat alleen in deze browser.
 const CC = (() => {
@@ -76,7 +76,7 @@ const CC = (() => {
     function uitloggen() { zetSessie(null); veranderd(); }
     function kop(huidig) {
         document.getElementById('kop').innerHTML = `
-          <a class="merk" href="creatorcove-home"><img src="minecraft/creatorcove-logo.webp" alt="Creator Cove, naar de homepage" width="223" height="52"></a>
+          <a class="merk" href="creatorcove-home"><img src="minecraft/creatorcove-logo.webp" alt="BlackFlagMC, naar de homepage" width="223" height="52"></a>
           <nav class="nav" aria-label="Pagina's">
             <a href="creatorcove-home" ${huidig === 'home' ? 'aria-current="page"' : ''}>Home</a>
             <a href="creatorcove-logboek" ${huidig === 'logboek' ? 'aria-current="page"' : ''}>Logboek</a>
