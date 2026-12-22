@@ -452,7 +452,7 @@ footer nav a:hover { color: var(--heet); }
 </main>
 
 <div class="koekje" id="koekje" role="region" aria-label="Cookies" hidden>
-  <p><b>No tracking here.</b> Only the players from Spotify, SoundCloud and YouTube can set cookies, and only once they load. <a href="cookies.html">How it works</a></p>
+  <p><b>No tracking here.</b> The Friction trailer plays muted through YouTube, which can set cookies. The other players from Spotify, SoundCloud and YouTube only load when you choose. <a href="cookies.html">How it works</a></p>
   <div class="rij"><button type="button" class="knop" data-keus="ja">Load players right away</button><button type="button" class="knop rand" data-keus="nee">Only when I press play</button></div>
 </div>
 
@@ -509,7 +509,10 @@ const achter = document.getElementById('fric-achter'), tknop = document.getEleme
 const trailerAan = () => { if (achter.querySelector('iframe')) return; const f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/sxHzdL7duJE?autoplay=1&mute=1&loop=1&playlist=sxHzdL7duJE&controls=0&disablekb=1&modestbranding=1&playsinline=1&rel=0'; f.title = 'Friction trailer'; f.allow = 'autoplay; encrypted-media'; f.tabIndex = -1; achter.append(f); setTimeout(() => achter.classList.add('speelt'), 2200); ttekst.textContent = 'Stop the trailer'; tknop.querySelector('svg').innerHTML = '<rect x="3" y="3" width="10" height="10" fill="currentColor"/>'; };
 const trailerUit = () => { achter.querySelector('iframe')?.remove(); achter.classList.remove('speelt'); ttekst.textContent = 'Play the trailer'; tknop.querySelector('svg').innerHTML = '<path d="M3 1.8v12.4L14 8z" fill="currentColor"/>'; };
 tknop.addEventListener('click', () => (achter.querySelector('iframe') ? trailerUit() : trailerAan()));
-if (keus() === 'ja' && !rustig) new IntersectionObserver((x, o) => { if (x[0].isIntersecting) { o.disconnect(); trailerAan(); } }, { rootMargin: '200px' }).observe(achter);
+// start vanzelf zodra je bij Friction bent, behalve bij minder beweging of als je hem in dit bezoek al stopte
+const trailerStil = () => { try { return sessionStorage.getItem('trailer-uit') === '1'; } catch { return false; } };
+tknop.addEventListener('click', () => { try { sessionStorage.setItem('trailer-uit', achter.querySelector('iframe') ? '0' : '1'); } catch {} });
+if (!rustig && !trailerStil()) new IntersectionObserver((x, o) => { if (x[0].isIntersecting) { o.disconnect(); trailerAan(); } }, { rootMargin: '200px' }).observe(achter);
 koekje.hidden = Boolean(keus());
 koekje.addEventListener('click', e => { const k = e.target.closest('[data-keus]')?.dataset.keus; if (!k) return; try { localStorage.setItem('invaderz-cookies', k); } catch {} koekje.hidden = true; if (k === 'ja') spotifyAan(); });
 document.getElementById('koekjeknop').addEventListener('click', () => { koekje.hidden = false; koekje.querySelector('.knop').focus(); });
