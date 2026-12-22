@@ -125,7 +125,7 @@
     <section class="wrap deel"><h2 id="standkop">De teams</h2><div id="stand"><p class="stil">Even laden...</p></div></section>
     <section class="wrap deel"><h2>Uit het logboek</h2><div id="logboek"><p class="stil">Even laden...</p></div></section>
     <section class="wrap deel"><h2>Op het prikbord</h2><div id="nieuws"><p class="stil">Even laden...</p></div></section>
-    <section class="bodem"><video id="bodemfilm" poster="minecraft/bodem.webp" muted loop playsinline preload="none" aria-hidden="true"></video><p>Dieper dan dit is er nog niemand geweest.</p></section>
+    <section class="bodem"><video id="bodemfilm" poster="minecraft/bodem.webp?v=2" muted loop playsinline preload="none" aria-hidden="true"></video><p>Dieper dan dit is er nog niemand geweest.</p></section>
 </main>
 <footer class="slot"><div class="wrap"><p>BlackFlagMC. Het logboek en de stand komen rechtstreeks van de server.</p><a href="https://gwnlarss.nl" target="_blank" rel="noopener" aria-label="Partner: GwnLarss Studio's"><img src="gwnlarss-studio.png?v=2" alt="Partner: GwnLarss Studio's" width="166" height="58"></a></div></footer>
 
@@ -178,7 +178,7 @@
     // de film alleen als beweging mag en er genoeg bandbreedte is; anders blijft het stilstaande beeld staan
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
         // elke film laadt en speelt pas als hij bijna in beeld is, en staat stil als je hem niet ziet
-        for (const [id, bron] of [['film', 'minecraft/zee.mp4'], ['bodemfilm', 'minecraft/bodem.mp4']]) {
+        for (const [id, bron] of [['film', 'minecraft/zee.mp4'], ['bodemfilm', 'minecraft/bodem.mp4?v=2']]) {
             const f = $(id);
             new IntersectionObserver(([e]) => { if (!e.isIntersecting) return f.pause(); if (!f.src) f.src = bron; f.play().catch(() => null); }, { rootMargin: '300px' }).observe(f);
         }
