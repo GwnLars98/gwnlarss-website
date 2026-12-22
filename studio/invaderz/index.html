@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invaderz | Dutch uptempo DJ and creator of Microwave</title>
+<meta name="description" content="Invaderz is a Dutch uptempo DJ and producer and the creator of Microwave: a punchless, sub-heavy twist on uptempo. Bookings via True ID Agency.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d0614">
+<link rel="icon" href="img/logo-teken.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Invaderz: dark violet like the logo, one hot accent from a microwave display. The display is the one loud thing on the page. */
+@font-face { font-family: 'DSEG7'; src: url('https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2') format('woff2'); font-display: swap; }
+:root {
+  --ink: #0d0614; --nacht: #170a24; --paars: #3d0a73; --paars-l: #b9a2db; --wit: #f4eff9; --dim: #a99bbf; --lijn: #2c1c40; --heet: #ff4a1c; --led-uit: #22090a;
+  --kop: 'Big Shoulders Display', 'Arial Narrow', sans-serif; --tekst: 'Barlow', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--ink); color: var(--wit); font: 400 18px/1.6 var(--tekst); }
+img { display: block; max-width: 100%; height: auto; }
+figure { margin: 0; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--kop); font-weight: 900; text-transform: uppercase; line-height: .9; margin: 0; letter-spacing: .005em; }
+h2 { font-size: clamp(3rem, 7vw, 6.2rem); }
+h3 { font-size: 1.7rem; line-height: 1; }
+h2 + p, .merch h2, .over h2, .boeken h2, .video h2 { margin-bottom: 28px; }
+p { margin: 0 0 1em; max-width: 60ch; }
+:focus-visible { outline: 3px solid var(--heet); outline-offset: 3px; }
+.dim { color: var(--dim); }
+.binnen { width: min(1320px, 100% - 2 * clamp(18px, 4vw, 56px)); margin-inline: auto; }
+section { padding-block: clamp(72px, 10vw, 140px); }
+.knop { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; border-radius: 4px; background: var(--heet); color: #160500; font: 700 1rem/1 var(--tekst); text-decoration: none; transition: background .15s; }
+.knop:hover { background: #ff7048; }
+.knop.rand { background: none; color: var(--wit); box-shadow: inset 0 0 0 2px var(--wit); }
+.knop.rand:hover { background: var(--wit); color: var(--ink); }
+.rij { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* menu */
+.top { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; gap: 28px; padding: 14px clamp(18px, 4vw, 56px); background: rgba(13, 6, 20, .92); border-bottom: 1px solid var(--lijn); }
+.top img { height: 30px; width: auto; }
+.kook { position: absolute; left: 0; bottom: -1px; height: 3px; width: 100%; background: var(--heet); transform-origin: 0 50%; transform: scaleX(var(--kook, 0)); }
+.top nav { display: flex; gap: 26px; margin-left: auto; font-weight: 600; font-size: 1rem; }
+.top nav a { text-decoration: none; color: var(--dim); }
+.top nav a:hover { color: var(--wit); }
+.top .knop { min-height: 42px; padding: 0 18px; font-size: .88rem; }
+@media (max-width: 900px) { .top nav { display: none; } .top .knop { margin-left: auto; } }
+
+/* held: links het merk en de magnetron, rechts de foto van het podium */
+.held { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); min-height: 100svh; padding: 0; }
+.held-tekst { display: flex; flex-direction: column; justify-content: center; gap: 30px; padding: 120px clamp(18px, 4vw, 56px) 64px; }
+.held-tekst .logo { width: min(620px, 100%); height: auto; }
+.held-tekst h1 { min-width: 0; }
+.held-tekst .zin { font-size: clamp(1.25rem, 2vw, 1.55rem); line-height: 1.35; max-width: 30ch; }
+.held-foto { position: relative; overflow: hidden; }
+.held-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; animation: inzoom 1.6s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes inzoom { from { transform: scale(1.12); } }
+.held-foto figcaption { position: absolute; right: 14px; bottom: 12px; font-size: .75rem; color: rgba(255,255,255,.75); }
+@media (max-width: 900px) { .held { grid-template-columns: minmax(0, 1fr); } .magnetron { gap: 16px; } .display { font-size: 2rem; } .held-foto { order: -1; height: 62svh; } .held-tekst { padding-top: 36px; } }
+
+/* de magnetron: display met de volgende show */
+.magnetron { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 22px; max-width: 560px; padding: 18px 20px; border-radius: 10px; background: #08030c; border: 2px solid var(--lijn); }
+.display { font-family: 'DSEG7', monospace; font-size: clamp(2.3rem, 4.6vw, 3.4rem); line-height: 1; color: var(--heet); position: relative; letter-spacing: .02em; }
+.display::before { content: attr(data-uit); position: absolute; inset: 0; color: var(--led-uit); z-index: 0; }
+.display span { position: relative; z-index: 1; }
+.display.aan span { animation: ledaan .9s steps(1) both; }
+@keyframes ledaan { 0% { opacity: 0; } 18% { opacity: 1; } 30% { opacity: 0; } 42%, 100% { opacity: 1; } }
+.magnetron .wat { font-size: .95rem; line-height: 1.35; }
+.magnetron .wat b { display: block; font-family: var(--kop); font-size: 1.6rem; text-transform: uppercase; line-height: 1; margin-bottom: 4px; }
+.magnetron .wat a { color: var(--heet); font-weight: 600; }
+.tel { display: flex; gap: 14px; margin-top: 6px; font-size: .85rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+.tel i { font-style: normal; animation: knipper 1s steps(1) infinite; }
+@keyframes knipper { 50% { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { .tel i { animation: none; } }
+.tel b { font-family: 'DSEG7', monospace; color: var(--wit); font-size: 1rem; letter-spacing: 0; margin-right: 4px; font-weight: 400; }
+
+/* looptekst: posterband, stopt bij hover, focus, de knop of minder beweging */
+.band { position: relative; overflow: hidden; background: var(--heet); color: #160500; border-block: 2px solid #160500; }
+.band-rol { display: flex; width: max-content; animation: rol 38s linear infinite; }
+.band-rol span { font-family: var(--kop); font-weight: 900; font-size: clamp(1.6rem, 3vw, 2.4rem); text-transform: uppercase; line-height: 1; padding: 14px 0; white-space: nowrap; }
+.band-rol span::after { content: '/'; margin: 0 .7em; opacity: .45; }
+@keyframes rol { to { transform: translateX(-50%); } }
+.band:hover .band-rol, .band.stil .band-rol { animation-play-state: paused; }
+.band-knop { position: absolute; right: 10px; top: 50%; translate: 0 -50%; border: 0; border-radius: 4px; background: #160500; color: var(--heet); font: 700 .85rem var(--tekst); padding: 6px 12px; cursor: pointer; box-shadow: 0 0 0 10px var(--heet), -26px 0 0 10px var(--heet); }
+@media (prefers-reduced-motion: reduce) { .band-rol { animation: none; } .band-knop { display: none; } }
+
+/* microwave: het genre, als typeplaatje */
+.genre { background: var(--paars); }
+.genre .binnen { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.genre h2 { font-size: clamp(4rem, 12vw, 10.5rem); }
+.genre .uitleg { font-size: 1.25rem; margin-top: 26px; }
+.plaatje { background: #ece6f3; color: #1a0f26; border-radius: 6px; padding: 22px 24px; font-size: .95rem; transform: rotate(-1.5deg); }
+.plaatje .kop { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #1a0f26; padding-bottom: 8px; margin-bottom: 6px; font-family: var(--kop); font-weight: 900; font-size: 1.5rem; text-transform: uppercase; }
+.plaatje .mini { font-family: 'DSEG7', monospace; font-size: 1.05rem; font-weight: 400; color: #b3261e; background: #1a0f26; padding: 4px 8px; border-radius: 3px; min-width: 4.2em; text-align: right; }
+.plaatje.ding { animation: ding .5s ease-out 2; }
+@keyframes ding { 30% { transform: rotate(-1.5deg) translateX(-4px); } 60% { transform: rotate(-1.5deg) translateX(4px); } }
+.plaatje dl { display: grid; grid-template-columns: auto 1fr; gap: 0; margin: 0; align-items: baseline; }
+.plaatje dt, .plaatje dd { margin: 0; padding: 9px 0; border-bottom: 1px solid #c9bdd8; }
+.plaatje dd { padding-left: 18px; }
+.plaatje dt { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; }
+.plaatje dd { text-align: right; font-weight: 600; }
+.plaatje small { display: block; margin-top: 10px; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; }
+.genre figure { margin: 24px 0 0; }
+.genre figure img { width: 100%; max-width: 440px; border-radius: 4px; }
+@media (max-width: 900px) { .genre .binnen { grid-template-columns: 1fr; } }
+
+/* muziek */
+.kopregel { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px 32px; margin-bottom: 40px; }
+.platen { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
+.platen a { text-decoration: none; display: block; }
+.hoes { position: relative; }
+.hoes img { position: relative; z-index: 1; }
+.hoes::before { content: ''; position: absolute; inset: 5%; border-radius: 50%; background: radial-gradient(circle, #0d0614 0 3%, var(--heet) 3.5% 28%, #111 28.5% 31%, transparent 31.5%), repeating-radial-gradient(circle, #1c1c1c 0 3px, #474747 3px 4px); transition: transform .35s cubic-bezier(.3, .7, .2, 1); }
+.platen a:hover .hoes::before, .platen a:focus-visible .hoes::before { transform: translateY(-32%) rotate(-30deg); }
+.platen { padding-top: 46px; }
+
+.platen img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; }
+.platen b { display: block; font-family: var(--kop); font-size: 1.35rem; text-transform: uppercase; line-height: 1; margin-top: 12px; }
+.platen span { display: block; color: var(--dim); font-size: .9rem; line-height: 1.35; margin-top: 4px; }
+@media (max-width: 1000px) { .platen { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .platen { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; } }
+.platen .op { display: inline-block; font-style: normal; margin-top: 8px; font-size: .9rem; font-weight: 600; color: var(--heet); }
+.platen a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* soundcloud-lijst en spotify naast elkaar */
+.luister { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(28px, 4vw, 56px); margin-top: clamp(64px, 8vw, 104px); align-items: start; }
+.luister h3 { font-size: 2.1rem; margin-bottom: 6px; }
+.luister h3 + p { color: var(--dim); font-size: 1rem; margin-bottom: 18px; }
+.sc { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--lijn); }
+.sc li { border-bottom: 1px solid var(--lijn); }
+.sc button { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 18px; width: 100%; padding: 12px 4px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sc button:hover { background: var(--nacht); }
+.sc img { width: 64px; height: 64px; object-fit: cover; border-radius: 3px; }
+.sc b { display: block; font-weight: 600; line-height: 1.3; }
+.sc small { display: block; color: var(--dim); font-size: .88rem; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.sc .speel { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--heet); color: #160500; }
+.sc .speel svg { width: 16px; height: 16px; margin-left: 2px; }
+.sc iframe { display: block; width: 100%; height: 120px; border: 0; margin: 4px 0 12px; }
+.spotify { border-radius: 8px; overflow: hidden; background: var(--nacht); border: 1px solid var(--lijn); }
+.spotify button { display: block; width: 100%; padding: 24px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.spotify .sp-logo { width: 56px; height: 56px; margin-bottom: 22px; }
+.spotify button img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 15%; border-radius: 4px; margin-bottom: 18px; }
+.spotify button b { display: block; font-family: var(--kop); font-size: 1.9rem; text-transform: uppercase; line-height: 1; }
+.spotify button span { display: block; color: var(--dim); font-size: .95rem; margin: 6px 0 16px; }
+.spotify button i { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 99px; background: #1ed760; color: #04170a; font-style: normal; font-weight: 700; font-size: .92rem; text-transform: uppercase; letter-spacing: .05em; }
+.spotify .sp-logo { width: 56px; height: 56px; margin-bottom: 22px; }
+.spotify iframe { display: block; width: 100%; height: 560px; border: 0; }
+@media (max-width: 900px) { .luister { grid-template-columns: minmax(0, 1fr); } .spotify { max-width: 460px; } }
+
+/* video's: clips liggend, korte fragmenten staand */
+.video { background: #08030c; }
+.clips { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: 18px; }
+.clips .clip:first-child { grid-row: span 2; aspect-ratio: auto; min-height: 100%; }
+.clip { position: relative; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: #000; }
+.clip button, .kort button { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; text-align: left; font: inherit; }
+.clip img, .kort img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
+.clip button:hover img, .kort button:hover img { transform: scale(1.03); }
+.clip .onder, .kort .onder { position: absolute; inset: auto 0 0; display: flex; align-items: end; gap: 14px; padding: 48px 18px 16px; background: linear-gradient(transparent, rgba(0, 0, 0, .82)); }
+.clip .onder b { font-family: var(--kop); font-size: 1.6rem; text-transform: uppercase; line-height: 1; }
+.clip .onder span span { display: block; font-size: .85rem; color: #d9d0e6; margin-top: 4px; }
+.speelrond { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--heet); color: #160500; }
+.speelrond svg { width: 18px; height: 18px; margin-left: 3px; }
+.clip iframe, .kort iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.kortkop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 24px; margin: clamp(56px, 7vw, 88px) 0 20px; }
+.kortkop h3 { font-size: 2.1rem; }
+.korts { list-style: none; margin: 0; padding: 0 0 6px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--lijn) transparent; }
+.kort { position: relative; aspect-ratio: 9 / 16; border-radius: 6px; overflow: hidden; background: #000; scroll-snap-align: start; }
+.kort .onder { padding: 60px 14px 14px; font-weight: 600; font-size: .95rem; line-height: 1.25; }
+.kort .speelrond { width: 40px; height: 40px; }
+.kort time { position: absolute; top: 10px; left: 10px; padding: 3px 8px; border-radius: 4px; background: rgba(8, 3, 12, .78); font-size: .8rem; font-weight: 600; }
+@media (max-width: 760px) { .clips { grid-template-columns: minmax(0, 1fr); } .clips .clip:first-child { grid-row: auto; aspect-ratio: 16 / 9; } .korts { grid-auto-columns: 62%; } }
+
+/* friction */
+.friction { position: relative; background: #050605; overflow: hidden; }
+.friction .achter { position: absolute; inset: 0; overflow: hidden; opacity: .3; container-type: size; }
+.friction .achter img { width: 100%; height: 100%; object-fit: cover; }
+/* trailer als achtergrond: groter dan het vak, zodat er geen zwarte randen of knoppen te zien zijn */
+.friction .achter iframe { position: absolute; top: 50%; left: 50%; width: max(100cqw, 177.78cqh); height: max(100cqh, 56.25cqw); transform: translate(-50%, -50%) scale(1.18); border: 0; pointer-events: none; opacity: 0; transition: opacity .8s; }
+.friction .achter.speelt iframe { opacity: 1; }
+.friction .achter.speelt img { opacity: 0; transition: opacity .8s .6s; }
+.trailerknop { position: absolute; right: clamp(18px, 4vw, 56px); bottom: 22px; z-index: 2; display: inline-flex; align-items: center; gap: 10px; border: 0; background: rgba(5, 6, 5, .72); color: #eef1ea; padding: 6px 16px 6px 6px; border-radius: 99px; font: 600 .95rem var(--tekst); cursor: pointer; }
+.trailerknop .speelrond { width: 36px; height: 36px; background: #39ff14; color: #050605; }
+.trailerknop .speelrond svg { width: 14px; height: 14px; }
+.trailerknop:hover { background: #050605; }
+.posterlink { position: relative; display: block; max-width: 440px; }
+.posterlabel { position: absolute; left: 50%; bottom: 24px; translate: -50% 0; background: #39ff14; color: #050605; font: 700 1rem var(--tekst); padding: 12px 20px; border-radius: 4px; opacity: 0; transition: opacity .2s; white-space: nowrap; }
+.posterlink:hover .posterlabel, .posterlink:focus-visible .posterlabel { opacity: 1; }
+.posterlink:hover .poster { transform: rotate(0deg) scale(1.02); }
+.friction .binnen { position: relative; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.friction .poster { width: 100%; max-width: 440px; border-radius: 3px; transform: rotate(-2deg); transition: transform .35s ease; }
+.friction h2 small { display: block; font-size: .3em; color: #39ff14; margin-bottom: 12px; font-family: var(--tekst); font-weight: 700; text-transform: none; }
+.edities { list-style: none; margin: 30px 0 34px; padding: 0; border-top: 1px solid #2b332a; }
+.edities li { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 4px 18px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid #2b332a; }
+.edities .nr { font-family: var(--kop); font-weight: 900; font-size: 1.5rem; color: #8b9487; }
+.edities b { font-family: var(--kop); font-size: 1.55rem; text-transform: uppercase; line-height: 1; }
+.edities span { display: block; color: #a3ad9f; font-size: .92rem; }
+.edities em { font-style: normal; font-weight: 600; font-size: .9rem; color: #8b9487; text-align: right; }
+.edities em small { display: block; font-weight: 400; font-size: .82rem; color: #a3ad9f; }
+.edities .nu em { color: #39ff14; }
+.edities .nu .nr { color: #39ff14; }
+.friction .knop { background: #39ff14; color: #050605; }
+.friction .knop:hover { background: #8bff6f; }
+.friction .knop.rand { background: none; color: #eef1ea; box-shadow: inset 0 0 0 2px #eef1ea; }
+.friction .knop.rand:hover { background: #eef1ea; color: #050605; }
+@media (max-width: 900px) { .friction .binnen { grid-template-columns: 1fr; } .friction .poster, .posterlink { max-width: 300px; } .trailerknop { position: relative; right: auto; bottom: auto; margin: 0 0 24px clamp(18px, 4vw, 56px); } }
+
+/* merch */
+.merch .binnen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.merch-beeld { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: end; max-width: 620px; }
+.merch-beeld img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; }
+.merch-beeld img + img { aspect-ratio: 1; border-radius: 50%; transition: transform 1.2s cubic-bezier(.3, .6, .3, 1); }
+.merch-beeld:hover img + img { transform: rotate(360deg); }
+@media (max-width: 900px) { .merch .binnen { grid-template-columns: minmax(0, 1fr); } }
+
+/* over */
+.over { background: var(--nacht); }
+.over .binnen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); }
+.over p { font-size: 1.12rem; }
+.over .feiten { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--lijn); }
+.over .feiten li { display: flex; justify-content: space-between; gap: 18px; padding: 12px 0; border-bottom: 1px solid var(--lijn); }
+.over .feiten li span { color: var(--dim); }
+.fotos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-content: center; width: 100%; max-width: 620px; justify-self: end; }
+.fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; }
+
+@media (max-width: 900px) { .over .binnen { grid-template-columns: 1fr; } .fotos { justify-self: start; } }
+
+/* boeken */
+.boeken .binnen { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(32px, 6vw, 96px); align-items: end; }
+.boeken h2 { font-size: clamp(3.6rem, 10vw, 9rem); }
+.kaartje { border-top: 2px solid var(--heet); padding-top: 18px; }
+.kaartje + .kaartje { margin-top: 32px; }
+.kaartje small { display: block; font-weight: 500; font-size: .95rem; color: var(--dim); margin-bottom: 4px; }
+.kaartje b { display: block; font-family: var(--kop); font-size: 2rem; text-transform: uppercase; line-height: 1; }
+.kaartje a { display: block; text-decoration: none; font-weight: 600; margin-top: 4px; overflow-wrap: anywhere; }
+.kaartje a:hover { color: var(--heet); }
+@media (max-width: 900px) { .boeken .binnen { grid-template-columns: 1fr; } }
+
+footer { border-top: 1px solid var(--lijn); padding: 36px 0 48px; color: var(--dim); font-size: .95rem; }
+footer .binnen { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 32px; }
+footer img { height: 46px; width: auto; }
+footer nav { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-left: auto; }
+footer nav a { text-decoration: none; font-weight: 600; color: var(--wit); }
+footer nav a:hover { color: var(--heet); }
+.voorbeeld { color: var(--dim); }
+.koekje { position: fixed; left: 16px; bottom: 16px; z-index: 30; width: min(440px, calc(100% - 32px)); padding: 18px 20px; border-radius: 8px; background: #ece6f3; color: #1a0f26; font-size: .95rem; line-height: 1.45; }
+.koekje p { margin: 0 0 14px; }
+.koekje a { color: #3d0a73; font-weight: 600; }
+.koekje .knop { min-height: 44px; padding: 0 16px; font-size: .92rem; }
+.koekje .knop.rand { color: #1a0f26; box-shadow: inset 0 0 0 2px #1a0f26; }
+.koekje .knop.rand:hover { background: #1a0f26; color: #ece6f3; }
+.koekjeknop { border: 0; background: none; padding: 0; color: var(--wit); font: 600 .95rem var(--tekst); cursor: pointer; }
+.koekjeknop:hover { color: var(--heet); }
+@media (prefers-reduced-motion: reduce) { .held-foto img, .plaatje.ding { animation: none; } .kook { display: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <span class="kook" id="kook" aria-hidden="true"></span>
+  <a href="#top" aria-label="Invaderz, back to top"><img src="img/logo-tekst.png" alt="Invaderz" width="79" height="30"></a>
+  <nav aria-label="Main">
+    <a href="#microwave">Microwave</a>
+    <a href="#music">Music</a>
+    <a href="#videos">Videos</a>
+    <a href="#friction">Friction</a>
+    <a href="#merch">Merch</a>
+    <a href="#about">About</a>
+  </nav>
+  <a class="knop" href="#bookings">Book Invaderz</a>
+</header>
+
+<main id="top">
+  <section class="held">
+    <div class="held-tekst">
+      <h1><img class="logo" src="img/logo-tekst.png" alt="Invaderz" width="1536" height="583"></h1>
+      <p class="zin">Dutch uptempo DJ and producer. Creator of <b>Microwave</b>: no punch, all sub, full chaos.</p>
+      <div class="magnetron" aria-label="Next show: Friction, 5 February 2027, Now and Wow Rotterdam">
+        <div class="display" data-uit="88.88.88" aria-hidden="true"><span id="led">05.02.27</span></div>
+        <div class="wat">
+          <b>Friction</b>Now &amp; Wow, Rotterdam. <a href="https://www.frictionevent.nl/#tickets">Tickets</a>
+          <div class="tel" id="tel" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="rij">
+        <a class="knop" href="#bookings">Book Invaderz</a>
+        <a class="knop rand" href="https://open.spotify.com/artist/1eKL2T8Hy0bjjjLWlxGQrD">Listen on Spotify</a>
+      </div>
+    </div>
+    <figure class="held-foto">
+      <img src="img/hero-live.jpg" alt="Invaderz on stage in front of a full crowd" width="1200" height="1800">
+      <figcaption>Photo: Kate Duijts</figcaption>
+    </figure>
+  </section>
+
+  <div class="band" id="band">
+    <div class="band-rol" aria-hidden="true"><span>Turn on the microwave</span><span>Friction 05.02.27 Now &amp; Wow</span><span>Heatwaves out now</span><span>No punch, all sub</span><span>Microwave Club</span><span>Turn on the microwave</span><span>Friction 05.02.27 Now &amp; Wow</span><span>Heatwaves out now</span><span>No punch, all sub</span><span>Microwave Club</span></div>
+    <button type="button" class="band-knop" id="bandknop" aria-pressed="false">Pause</button>
+  </div>
+
+  <section class="genre" id="microwave">
+    <div class="binnen">
+      <div>
+        <h2>Micro&shy;wave</h2>
+        <p class="uitleg">A sound of his own. Microwave is a punchless, sub-heavy twist on uptempo: roaring bass, screeches and sound design that you recognise the moment it hits the speakers.</p>
+        <p class="dim">Invaderz started in 2021 and has been turning up the heat ever since. Fast, chaotic sets with drops nobody sees coming, from dark clubs to festival mainstages.</p>
+      </div>
+      <div>
+        <div class="plaatje" id="plaatje">
+          <div class="kop"><span>Microwave</span><span class="mini" id="mini" aria-hidden="true">0:10</span></div>
+          <dl>
+            <dt>Base</dt><dd>Uptempo hardcore</dd>
+            <dt>Kick</dt><dd>Punchless</dd>
+            <dt>Sub</dt><dd>Heavy</dd>
+            <dt>Heat</dt><dd>Since day one</dd>
+            <dt>Anthem</dt><dd>Turn On The Microwave</dd>
+            <dt>Made by</dt><dd>Invaderz, the Netherlands</dd>
+          </dl>
+          <small>Do not put your speakers in the microwave</small>
+        </div>
+        <figure><img src="img/pers-7978.jpg" alt="Invaderz holding a microwave" width="500" height="500" loading="lazy"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="music">
+    <div class="binnen">
+      <div class="kopregel">
+        <h2>New<br>music</h2>
+        <a class="knop rand" href="https://open.spotify.com/artist/1eKL2T8Hy0bjjjLWlxGQrD">Follow on Spotify</a>
+      </div>
+      <ul class="platen">
+        <li><a href="https://open.spotify.com/album/5avP0rjZ4R4dlAAxVpUsRo"><span class="hoes"><img src="img/hoes-8130.jpg" alt="" width="500" height="500" loading="lazy"></span><b>Heatwaves</b><span>Invaderz &amp; Cardination ft. MC Pez</span><em class="op">Play on Spotify</em></a></li>
+        <li><a href="https://open.spotify.com/album/0s8ObV8kv9jxzO5AUIAeKf"><span class="hoes"><img src="img/hoes-7676.jpg" alt="" width="500" height="500" loading="lazy"></span><b>Bound By Noise</b><span>Official Friction OST, with ALBINO &amp; Chrizens</span><em class="op">Play on Spotify</em></a></li>
+        <li><a href="https://open.spotify.com/album/2u77JTdTqgTNibsGbAfl6q"><span class="hoes"><img src="img/hoes-7491.jpg" alt="" width="500" height="500" loading="lazy"></span><b>VDVDERZ</b><span>Invaderz &amp; VDV</span><em class="op">Play on Spotify</em></a></li>
+        <li><a href="https://open.spotify.com/album/3raynIIIvZfSQQ4gH50vtN"><span class="hoes"><img src="img/hoes-7183.jpg" alt="" width="500" height="500" loading="lazy"></span><b>Whiplash</b><span>EQUAL2, Invaderz &amp; Wavehi</span><em class="op">Play on Spotify</em></a></li>
+        <li><a href="https://open.spotify.com/album/6aGZFgizpuIRFLSnOs3m4q"><span class="hoes"><img src="img/hoes-6340.jpg" alt="" width="500" height="500" loading="lazy"></span><b>Slow Music</b><span>BIG K &amp; Invaderz</span><em class="op">Play on Spotify</em></a></li>
+        <li><a href="https://open.spotify.com/album/16BUxops7fLC4adYdrIXQb"><span class="hoes"><img src="img/hoes-5798.jpg" alt="" width="500" height="500" loading="lazy"></span><b>Zwabbers</b><span>ALBINO, Cryogenic &amp; Invaderz</span><em class="op">Play on Spotify</em></a></li>
+      </ul>
+      <div class="luister">
+        <div>
+          <h3>Fresh on SoundCloud</h3>
+          <p>Festival tools, edits and free downloads you won't find on Spotify.</p>
+          <ul class="sc">
+          <li><button type="button" data-sc="https://soundcloud.com/invaderz_official/vdvderz-free-dowload"><img src="img/sc/vdvderz.jpg" alt="" width="64" height="64" loading="lazy"><span><b>VDVDERZ (Free download)</b><small>October 2026, 9K plays</small></span><span class="speel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span></button></li>
+          <li><button type="button" data-sc="https://soundcloud.com/invaderz_official/invaderz-starving-for-war-hoh"><img src="img/sc/starving.jpg" alt="" width="64" height="64" loading="lazy"><span><b>Starving for War (HOH 2026 Tool)</b><small>August 2026, 18.9K plays</small></span><span class="speel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span></button></li>
+          <li><button type="button" data-sc="https://soundcloud.com/invaderz_official/the-sacret-oath-defqon-1-2026"><img src="img/sc/oath.jpg" alt="" width="64" height="64" loading="lazy"><span><b>The Sacred Oath (Defqon.1 2026 Tool)</b><small>June 2026, 28K plays</small></span><span class="speel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span></button></li>
+          <li><button type="button" data-sc="https://soundcloud.com/invaderz_official/against-the-grain-official"><img src="img/sc/grain.jpg" alt="" width="64" height="64" loading="lazy"><span><b>Against The Grain (Official Friction 2026 Anthem)</b><small>April 2026, 44.2K plays</small></span><span class="speel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span></button></li>
+          <li><button type="button" data-sc="https://soundcloud.com/invaderz_official/turn-on-the-microwave"><img src="img/sc/microwave.png" alt="" width="64" height="64" loading="lazy"><span><b>Turn On The Microwave</b><small>October 2025, 53.7K plays</small></span><span class="speel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span></button></li>
+          </ul>
+          <a class="knop rand" style="margin-top:22px" href="https://soundcloud.com/invaderz_official">All tracks on SoundCloud</a>
+        </div>
+        <div class="spotify" id="spotify"><button type="button"><svg class="sp-logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1ed760"/><path d="M6.5 9.2c3.7-1.1 7.8-.7 11 1.1M7.2 12.3c3-.8 6.3-.5 8.9 1M7.9 15.2c2.4-.6 4.8-.4 6.8.7" fill="none" stroke="#04170a" stroke-width="1.7" stroke-linecap="round"/></svg><b>Top tracks</b><span>Bouncezaag, GO FAST, Turn On The Microwave and more. The Spotify player can set its own cookies, so it only loads when you want it.</span><i>Show the Spotify player</i></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="video" id="videos">
+    <div class="binnen">
+      <div class="kopregel">
+        <h2>Watch</h2>
+        <a class="knop rand" href="https://www.youtube.com/channel/UCKwxOoRu04eIturWekgCtIw">YouTube channel</a>
+      </div>
+      <div class="clips">
+        <div class="clip" data-yt="LnsJrH-8Ej4"><button type="button" aria-label="Play VDVDERZ"><img src="img/video/LnsJrH-8Ej4.jpg" alt="" width="1280" height="720" loading="lazy"><span class="onder"><span class="speelrond"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span><span><b>VDVDERZ</b><span>Invaderz &amp; VDV, official videoclip, 3.5K views</span></span></span></button></div>
+        <div class="clip" data-yt="whWybADhi9E"><button type="button" aria-label="Play Whiplash"><img src="img/video/whWybADhi9E.jpg" alt="" width="1280" height="720" loading="lazy"><span class="onder"><span class="speelrond"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span><span><b>Whiplash</b><span>EQUAL2, Invaderz &amp; Wavehi, official visualiser, 7.3K views</span></span></span></button></div>
+        <div class="clip" data-yt="aE-jz2XiYf0"><button type="button" aria-label="Play Slow Music"><img src="img/video/aE-jz2XiYf0.jpg" alt="" width="1280" height="720" loading="lazy"><span class="onder"><span class="speelrond"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span><span><b>Slow Music</b><span>BIG K &amp; Invaderz, official videoclip, 5.7K views</span></span></span></button></div>
+      </div>
+      <div class="kortkop"><h3>On the road</h3><a class="knop rand" href="https://www.tiktok.com/@invaderz_">More on TikTok</a></div>
+      <ul class="korts">
+        <li class="kort" data-yt="9GGbl2WqX9w"><button type="button" aria-label="Play: Microwave, live"><img src="img/video/9GGbl2WqX9w.jpg" alt="" width="1080" height="1920" loading="lazy"><time>17 Nov</time><span class="onder"><span class="speelrond"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span><span>Microwave, live</span></span></button></li>
+        <li class="kort" data-yt="b74XjpmVS50"><button type="button" aria-label="Play: Loudest kids party of the Netherlands??"><img src="img/video/b74XjpmVS50.jpg" alt="" width="1080" height="1920" loading="lazy"><time>9 Nov</time><span class="onder"><span class="speelrond"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span><span>Loudest kids party of the Netherlands??</span></span></button></li>
+        <li class="kort" data-yt="DUFjVuKUbMU"><button type="button" aria-label="Play: Belgium Jump is next up"><img src="img/video/DUFjVuKUbMU.jpg" alt="" width="1080" height="1920" loading="lazy"><time>30 Oct</time><span class="onder"><span class="speelrond"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span><span>Belgium Jump is next up</span></span></button></li>
+        <li class="kort" data-yt="IC8z4ED5_KY"><button type="button" aria-label="Play: The unexpected duo"><img src="img/video/IC8z4ED5_KY.jpg" alt="" width="1080" height="1920" loading="lazy"><time>28 Oct</time><span class="onder"><span class="speelrond"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span><span>The unexpected duo</span></span></button></li>
+        <li class="kort" data-yt="swW07xrzMss"><button type="button" aria-label="Play: I love Paris"><img src="img/video/swW07xrzMss.jpg" alt="" width="1080" height="1920" loading="lazy"><time>19 Oct</time><span class="onder"><span class="speelrond"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span><span>I love Paris</span></span></button></li>
+        <li class="kort" data-yt="x0EVMC3Wpjo"><button type="button" aria-label="Play: Who is joining me??"><img src="img/video/x0EVMC3Wpjo.jpg" alt="" width="1080" height="1920" loading="lazy"><time>1 Oct</time><span class="onder"><span class="speelrond"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span><span>Who is joining me??</span></span></button></li>
+        <li class="kort" data-yt="RsdsYwjd4nQ"><button type="button" aria-label="Play: Put this in GTA VI please"><img src="img/video/RsdsYwjd4nQ.jpg" alt="" width="1080" height="1920" loading="lazy"><time>23 Sep</time><span class="onder"><span class="speelrond"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span><span>Put this in GTA VI please</span></span></button></li>
+        <li class="kort" data-yt="S46sUsXzqHY"><button type="button" aria-label="Play: Time for indoor season"><img src="img/video/S46sUsXzqHY.jpg" alt="" width="1080" height="1920" loading="lazy"><time>14 Sep</time><span class="onder"><span class="speelrond"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span><span>Time for indoor season</span></span></button></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="friction" id="friction">
+    <div class="achter" id="fric-achter" aria-hidden="true"><img src="img/friction-zaal.png" alt="" width="1920" height="1080" loading="lazy"></div>
+    <button type="button" class="trailerknop" id="trailerknop"><span class="speelrond"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span><span id="trailertekst">Play the trailer</span></button>
+    <div class="binnen">
+      <a class="posterlink" href="https://www.frictionevent.nl/#tickets" aria-label="Get tickets for Friction: The Odyssey"><img class="poster" src="img/friction-poster.webp" alt="Poster of Friction: The Odyssey with the full line-up" width="1080" height="1440" loading="lazy"><span class="posterlabel">Get tickets</span></a>
+      <div>
+        <h2><small>Invaderz and ALBINO present</small>Friction</h2>
+        <p>Born by kicking against the mainstream. Invaderz and ALBINO bring the underground to the surface, with two areas and a full night of raw uptempo.</p>
+        <ol class="edities">
+          <li><span class="nr">#01</span><div><b>Against the grain</b><span>2 May 2026, Doornroosje Nijmegen</span></div><em>Sold out<small>Ages 16+</small></em></li>
+          <li><span class="nr">#02</span><div><b>Bound by noise</b><span>28 November 2026, Doornroosje Nijmegen</span></div><em>Sold out<small>Ages 16+</small></em></li>
+          <li class="nu"><span class="nr">#03</span><div><b>The Odyssey</b><span>5 February 2027, Now &amp; Wow Rotterdam, 23:30 to 06:00, 18+</span></div><em>Tickets on sale<small>Phase 3, € 33,95</small></em></li>
+        </ol>
+        <div class="rij"><a class="knop" href="https://www.frictionevent.nl/#tickets">Get tickets</a><a class="knop rand" href="https://www.frictionevent.nl/previous-events">Previous editions</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="merch" id="merch">
+    <div class="binnen">
+      <div class="merch-beeld">
+        <img src="img/pers-7977.jpg" alt="Invaderz in a black sweater" width="500" height="500" loading="lazy">
+        <img src="img/live-2.jpg" alt="Microwave Club logo" width="500" height="500" loading="lazy">
+      </div>
+      <div>
+        <h2>Microwave<br>Club</h2>
+        <p>Clothing by Invaderz. Turning up the heat since day one. The summer collection sold out almost completely, so be quick with the next drop.</p>
+        <div class="rij"><a class="knop" href="https://100procenthardcore.com/nl/collections/invaderz">Shop the collection</a><a class="knop rand" href="https://www.instagram.com/microwave.club/">@microwave.club</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="over" id="about">
+    <div class="binnen">
+      <div>
+        <h2>Meet<br>Lars</h2>
+        <p>Lars van der Loo, better known as Invaderz, is a 22-year-old DJ and producer from the Netherlands and one of the most exciting names in the new wave of uptempo hardcore.</p>
+        <p class="dim">He started in 2021 and worked his way up through the scene with roaring bass, screeches and intricate sound design. Backed by True ID Agency and part of the New Wave live act, he has already shared line-ups with some of the heaviest names in the scene.</p>
+        <ul class="feiten">
+          <li>Since <span>2021</span></li>
+          <li>Genre <span>Uptempo, Microwave</span></li>
+          <li>Agency <span>True ID Agency</span></li>
+          <li>Live act <span>New Wave</span></li>
+          <li>Event <span>Friction, with ALBINO</span></li>
+        </ul>
+      </div>
+      <div class="fotos">
+        <img src="img/pers-7975.jpg" alt="Invaderz in a black jacket" width="500" height="500" loading="lazy">
+        <img src="img/pers-7979.jpg" alt="Invaderz pointing at the camera" width="500" height="500" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section class="boeken" id="bookings">
+    <div class="binnen">
+      <div>
+        <h2>Bring the<br>heat</h2>
+        <p class="dim">Want Invaderz at your event? Bookings and requests go through his agency. The press kit with photos and bio is on his link page.</p>
+        <div class="rij"><a class="knop" href="mailto:raymond@trueid.agency?subject=Booking%20Invaderz">Send a booking request</a><a class="knop rand" href="https://tap.fm/invaderz">Press kit</a></div>
+      </div>
+      <div>
+        <div class="kaartje"><small>Bookings and requests</small><b>True ID Agency</b><a href="mailto:raymond@trueid.agency">raymond@trueid.agency</a><a href="tel:+31651175344">+31 6 51 17 53 44</a></div>
+        <div class="kaartje"><small>Everything else, like collabs or press</small><b>Invaderz</b><a href="mailto:invaderzbuisiness@gmail.com">invaderzbuisiness@gmail.com</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="koekje" id="koekje" role="region" aria-label="Cookies" hidden>
+  <p><b>No tracking here.</b> Only the players from Spotify, SoundCloud and YouTube can set cookies, and only once they load. <a href="cookies.html">How it works</a></p>
+  <div class="rij"><button type="button" class="knop" data-keus="ja">Load players right away</button><button type="button" class="knop rand" data-keus="nee">Only when I press play</button></div>
+</div>
+
+<footer>
+  <div class="binnen">
+    <img src="img/logo-teken.png" alt="" width="19" height="46">
+    <span>© 2026 Invaderz. Live photo by Kate Duijts.<br><span class="voorbeeld">Voorbeeld van GwnLarss Studio's</span></span>
+    <nav aria-label="Socials">
+      <a href="https://www.instagram.com/invaderz.official/">Instagram</a>
+      <a href="https://www.tiktok.com/@invaderz_">TikTok</a>
+      <a href="https://open.spotify.com/artist/1eKL2T8Hy0bjjjLWlxGQrD">Spotify</a>
+      <a href="https://soundcloud.com/invaderz_official">SoundCloud</a>
+      <a href="https://www.youtube.com/channel/UCKwxOoRu04eIturWekgCtIw">YouTube</a>
+      <a href="cookies.html">Cookies</a>
+      <button type="button" class="koekjeknop" id="koekjeknop">Cookie settings</button>
+    </nav>
+  </div>
+</footer>
+
+<script>
+// aftellen tot de volgende show, in de stijl van een magnetrontimer
+const show = new Date('2027-02-05T23:30:00+01:00'), tel = document.getElementById('tel');
+function aftellen() {
+  const s = Math.max(0, Math.floor((show - Date.now()) / 1000)), d = Math.floor(s / 86400), u = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60, sec = s % 60, nul = x => String(x).padStart(2, '0');
+  tel.innerHTML = s ? `<span><b>${d}</b>days</span><span><b>${nul(u)}<i>:</i>${nul(m)}<i>:</i>${nul(sec)}</b>to go</span>` : '<span>Tonight</span>';
+}
+aftellen(); setInterval(aftellen, 1000);
+// display aan zodra de pagina er is (niet bij minder beweging)
+const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!rustig) document.querySelector('.display').classList.add('aan');
+// kookbalk: hoe ver je op de pagina bent
+const kook = document.getElementById('kook');
+const meet = () => kook.style.setProperty('--kook', Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(3));
+addEventListener('scroll', meet, { passive: true }); meet();
+// het plaatje: timer loopt af als je het ziet, daarna "ding"
+const mini = document.getElementById('mini'), plaatje = document.getElementById('plaatje');
+if (rustig) mini.textContent = 'End';
+else new IntersectionObserver((x, o) => { if (!x[0].isIntersecting) return; o.disconnect(); let t = 10;
+  const k = setInterval(() => { t--; mini.textContent = t > 0 ? '0:' + String(t).padStart(2, '0') : 'End'; if (t <= 0) { clearInterval(k); plaatje.classList.add('ding'); } }, 450);
+}, { threshold: .6 }).observe(plaatje);
+const band = document.getElementById('band'), bandknop = document.getElementById('bandknop');
+bandknop.addEventListener('click', () => { const stil = band.classList.toggle('stil'); bandknop.textContent = stil ? 'Play' : 'Pause'; bandknop.setAttribute('aria-pressed', String(stil)); });
+// spelers laden pas als je erop klikt: sneller en geen cookies van SoundCloud, Spotify of YouTube vooraf
+const laad = (bak, src, titel) => { const f = document.createElement('iframe'); f.src = src; f.title = titel; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true; bak.replaceChildren(f); return f; };
+document.querySelectorAll('[data-yt]').forEach(v => v.querySelector('button').addEventListener('click', () => laad(v, `https://www.youtube-nocookie.com/embed/${v.dataset.yt}?autoplay=1&rel=0`, v.querySelector('button').getAttribute('aria-label'))));
+// cookies: de keuze staat in deze browser, "ja" laadt de Spotify-speler meteen
+const SPOTIFY = 'https://open.spotify.com/embed/artist/1eKL2T8Hy0bjjjLWlxGQrD?utm_source=generator&theme=0', sp = document.getElementById('spotify'), koekje = document.getElementById('koekje');
+const keus = () => { try { return localStorage.getItem('invaderz-cookies'); } catch { return null; } };
+const spotifyAan = () => { if (!sp.querySelector('iframe')) laad(sp, SPOTIFY, 'Invaderz on Spotify').loading = 'lazy'; };
+sp.querySelector('button').addEventListener('click', spotifyAan);
+if (keus() === 'ja') spotifyAan();
+// friction: de officiële trailer speelt stil en gedimd op de achtergrond, alleen met toestemming of na een klik
+const achter = document.getElementById('fric-achter'), tknop = document.getElementById('trailerknop'), ttekst = document.getElementById('trailertekst');
+const trailerAan = () => { if (achter.querySelector('iframe')) return; const f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/sxHzdL7duJE?autoplay=1&mute=1&loop=1&playlist=sxHzdL7duJE&controls=0&disablekb=1&modestbranding=1&playsinline=1&rel=0'; f.title = 'Friction trailer'; f.allow = 'autoplay; encrypted-media'; f.tabIndex = -1; achter.append(f); setTimeout(() => achter.classList.add('speelt'), 2200); ttekst.textContent = 'Stop the trailer'; tknop.querySelector('svg').innerHTML = '<rect x="3" y="3" width="10" height="10" fill="currentColor"/>'; };
+const trailerUit = () => { achter.querySelector('iframe')?.remove(); achter.classList.remove('speelt'); ttekst.textContent = 'Play the trailer'; tknop.querySelector('svg').innerHTML = '<path d="M3 1.8v12.4L14 8z" fill="currentColor"/>'; };
+tknop.addEventListener('click', () => (achter.querySelector('iframe') ? trailerUit() : trailerAan()));
+if (keus() === 'ja' && !rustig) new IntersectionObserver((x, o) => { if (x[0].isIntersecting) { o.disconnect(); trailerAan(); } }, { rootMargin: '200px' }).observe(achter);
+koekje.hidden = Boolean(keus());
+koekje.addEventListener('click', e => { const k = e.target.closest('[data-keus]')?.dataset.keus; if (!k) return; try { localStorage.setItem('invaderz-cookies', k); } catch {} koekje.hidden = true; if (k === 'ja') spotifyAan(); });
+document.getElementById('koekjeknop').addEventListener('click', () => { koekje.hidden = false; koekje.querySelector('.knop').focus(); });
+document.querySelectorAll('[data-sc]').forEach(k => k.addEventListener('click', () => {
+  document.querySelectorAll('.sc iframe').forEach(f => f.remove());
+  const f = document.createElement('iframe'); f.title = k.querySelector('b').textContent; f.allow = 'autoplay';
+  f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(k.dataset.sc) + '&color=%23ff4a1c&auto_play=true&show_comments=false&show_teaser=false&visual=false';
+  k.after(f);
+}));
+</script>
+</body>
+</html>

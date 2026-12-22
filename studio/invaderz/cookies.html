@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookies | Invaderz</title>
+<meta name="description" content="Which cookies invaderz.nl uses, and how to change your choice.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d0614">
+<link rel="icon" href="img/logo-teken.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #0d0614; --wit: #f4eff9; --dim: #a99bbf; --lijn: #2c1c40; --heet: #ff4a1c; --kop: 'Big Shoulders Display', 'Arial Narrow', sans-serif; --tekst: 'Barlow', system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ink); color: var(--wit); font: 400 18px/1.65 var(--tekst); }
+a { color: var(--heet); }
+:focus-visible { outline: 3px solid var(--heet); outline-offset: 3px; }
+.top { display: flex; align-items: center; gap: 24px; padding: 14px clamp(18px, 4vw, 56px); border-bottom: 1px solid var(--lijn); }
+.top img { height: 30px; width: auto; display: block; }
+.top a.terug { margin-left: auto; color: var(--wit); font-weight: 600; text-decoration: none; }
+main { width: min(760px, 100% - 36px); margin: 0 auto; padding: clamp(56px, 8vw, 96px) 0 96px; }
+h1 { font-family: var(--kop); font-weight: 900; text-transform: uppercase; font-size: clamp(3.4rem, 9vw, 6rem); line-height: .9; margin: 0 0 24px; }
+h2 { font-family: var(--kop); font-weight: 900; text-transform: uppercase; font-size: 2rem; line-height: 1; margin: 48px 0 12px; }
+p { margin: 0 0 1em; }
+.dim { color: var(--dim); }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 0; font-size: 1rem; }
+th, td { text-align: left; vertical-align: top; padding: 12px 12px 12px 0; border-bottom: 1px solid var(--lijn); }
+th { color: var(--dim); font-weight: 600; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.knop { display: inline-flex; align-items: center; min-height: 50px; padding: 0 22px; border: 0; border-radius: 4px; background: var(--heet); color: #160500; font: 700 1rem var(--tekst); cursor: pointer; margin-top: 8px; }
+.knop:hover { background: #ff7048; }
+#stand { color: var(--dim); margin-top: 12px; }
+@media (max-width: 600px) { table, tbody, tr, td, th { display: block; } thead { display: none; } tr { padding: 10px 0; border-bottom: 1px solid var(--lijn); } td { border: 0; padding: 2px 0; } td:first-child { white-space: normal; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="index.html" aria-label="Invaderz, home"><img src="img/logo-tekst.png" alt="Invaderz" width="79" height="30"></a>
+  <a class="terug" href="index.html">Back to the site</a>
+</header>
+<main>
+  <h1>Cookies</h1>
+  <p>Short version: this site does not track you. There are no analytics, no ads and no tracking pixels. Only the music and video players come from other companies, and those can set their own cookies once they load.</p>
+
+  <h2>What this site remembers</h2>
+  <p>One thing: your choice in the cookie bar. It is stored in your own browser (local storage), not sent anywhere, and you can change it below.</p>
+
+  <h2>Players from other companies</h2>
+  <p>These only load when you press play, or straight away if you chose "Load players right away".</p>
+  <table>
+    <thead><tr><th>Player</th><th>What it does</th><th>Their policy</th></tr></thead>
+    <tbody>
+      <tr><td>Spotify</td><td>The top tracks player in the music section.</td><td><a href="https://www.spotify.com/legal/cookies-policy/">Spotify cookies</a></td></tr>
+      <tr><td>SoundCloud</td><td>The tracks in "Fresh on SoundCloud".</td><td><a href="https://soundcloud.com/pages/cookies">SoundCloud cookies</a></td></tr>
+      <tr><td>YouTube</td><td>The videoclips and short videos. These use the privacy-enhanced mode (youtube-nocookie.com).</td><td><a href="https://policies.google.com/technologies/cookies">Google cookies</a></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Fonts</h2>
+  <p>The fonts load from Google Fonts and jsDelivr. They don't set cookies, but like any website they see your IP address when the font is downloaded.</p>
+
+  <h2>Change your choice</h2>
+  <p>Want the players to load straight away, or only when you press play? Change it here.</p>
+  <button class="knop" type="button" id="wissel">Change my choice</button>
+  <p id="stand" role="status"></p>
+
+  <h2>Questions</h2>
+  <p>Mail <a href="mailto:invaderzbuisiness@gmail.com">invaderzbuisiness@gmail.com</a>.</p>
+  <p class="dim">Last updated: 22 December 2026.</p>
+</main>
+<script>
+const stand = document.getElementById('stand');
+const lees = () => { try { return localStorage.getItem('invaderz-cookies'); } catch { return null; } };
+const toon = () => { const k = lees(); stand.textContent = k === 'ja' ? 'Now: players load right away.' : k === 'nee' ? 'Now: players only load when you press play.' : 'You have not made a choice yet. Players only load when you press play.'; };
+document.getElementById('wissel').addEventListener('click', () => { const nieuw = lees() === 'ja' ? 'nee' : 'ja'; try { localStorage.setItem('invaderz-cookies', nieuw); } catch {} toon(); });
+toon();
+</script>
+</body>
+</html>
