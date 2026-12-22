@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="index, follow">
 <title>BlackFlagMC</title>
 <meta name="description" content="BlackFlagMC: twee eilanden, twee teams en één verhaal in Minecraft. Lees het logboek van de reis.">
 <meta name="theme-color" content="#b98d47">
@@ -173,6 +173,8 @@
         if (!home) return;
         $('datum').textContent = home.datum || 'Binnenkort';
         $('knoppen').querySelector('.discord')?.remove();
+        // the public invite unless the Crew set another link on the Crew page
+        home.discord = home.discord || 'https://discord.gg/nmu3Gt7WuE';
         if (home.discord) $('knoppen').insertAdjacentHTML('beforeend', `<a class="knop discord" href="${CC.esc(home.discord)}" target="_blank" rel="noopener">${DISCORD}Praat mee op Discord</a>`);
     }
     // de film alleen als beweging mag en er genoeg bandbreedte is; anders blijft het stilstaande beeld staan
