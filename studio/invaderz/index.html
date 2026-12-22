@@ -103,8 +103,19 @@ section { padding-block: clamp(72px, 10vw, 140px); }
 .plaatje dt { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; }
 .plaatje dd { text-align: right; font-weight: 600; }
 .plaatje small { display: block; margin-top: 10px; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; }
-.genre figure { margin: 24px 0 0; }
-.genre figure img { width: 100%; max-width: 440px; border-radius: 4px; }
+.genre figure { margin: 30px 0 0; }
+.magnetron3d { position: relative; aspect-ratio: 4 / 3; margin: -40px 0 0; z-index: 1; }
+.mw-knoppen { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; margin: -6px 0 22px; padding: 8px; border-radius: 8px; background: #1a0f26; }
+.mw-knoppen button { flex: 1 1 auto; min-height: 40px; padding: 0 12px; border: 0; border-radius: 4px; background: #3a2a52; color: #ece6f3; font: 600 .9rem var(--tekst); cursor: pointer; }
+.mw-knoppen button:hover { background: #4b3868; }
+.mw-knoppen button[aria-pressed=true] { background: #2a1d3d; color: var(--dim); }
+.mw-knoppen .start { background: var(--heet); color: #160500; }
+.mw-knoppen .start:hover { background: #ff7048; }
+.mw-knoppen button:disabled { opacity: .5; cursor: default; }
+.verstopt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.magnetron3d canvas { display: block; width: 100%; height: 100%; }
+.genre .plaatje { position: relative; z-index: 2; }
+.genre figure img { width: 100%; max-width: 300px; border-radius: 4px; }
 @media (max-width: 900px) { .genre .binnen { grid-template-columns: 1fr; } }
 
 /* muziek */
@@ -307,8 +318,14 @@ footer nav a:hover { color: var(--heet); }
         <h2>Micro&shy;wave</h2>
         <p class="uitleg">A sound of his own. Microwave is a punchless, sub-heavy twist on uptempo: roaring bass, screeches and sound design that you recognise the moment it hits the speakers.</p>
         <p class="dim">Invaderz started in 2021 and has been turning up the heat ever since. Fast, chaotic sets with drops nobody sees coming, from dark clubs to festival mainstages.</p>
+        <figure><img src="img/pers-7978.jpg" alt="Invaderz holding a microwave" width="500" height="500" loading="lazy"></figure>
       </div>
       <div>
+        <div class="magnetron3d" id="magnetron3d" aria-hidden="true"></div>
+        <div class="mw-knoppen" id="mw-knoppen" role="group" aria-label="Microwave controls">
+          <button type="button" data-actie="plus10">+10 s</button><button type="button" data-actie="plus30">+30 s</button><button type="button" data-actie="stand">Power: <span>Microwave</span></button><button type="button" data-actie="deur"><span>Open door</span></button><button type="button" data-actie="geluid" aria-pressed="false"><span>Sound on</span></button><button type="button" data-actie="stop">Stop</button><button type="button" class="start" data-actie="start">Start</button>
+        </div>
+        <p class="verstopt" id="mw-melding" role="status" aria-live="polite"></p>
         <div class="plaatje" id="plaatje">
           <div class="kop"><span>Microwave</span><span class="mini" id="mini" aria-hidden="true">0:10</span></div>
           <dl>
@@ -321,7 +338,6 @@ footer nav a:hover { color: var(--heet); }
           </dl>
           <small>Do not put your speakers in the microwave</small>
         </div>
-        <figure><img src="img/pers-7978.jpg" alt="Invaderz holding a microwave" width="500" height="500" loading="lazy"></figure>
       </div>
     </div>
   </section>
@@ -489,10 +505,7 @@ const meet = () => kook.style.setProperty('--kook', Math.min(1, scrollY / Math.m
 addEventListener('scroll', meet, { passive: true }); meet();
 // het plaatje: timer loopt af als je het ziet, daarna "ding"
 const mini = document.getElementById('mini'), plaatje = document.getElementById('plaatje');
-if (rustig) mini.textContent = 'End';
-else new IntersectionObserver((x, o) => { if (!x[0].isIntersecting) return; o.disconnect(); let t = 10;
-  const k = setInterval(() => { t--; mini.textContent = t > 0 ? '0:' + String(t).padStart(2, '0') : 'End'; if (t <= 0) { clearInterval(k); plaatje.classList.add('ding'); } }, 450);
-}, { threshold: .6 }).observe(plaatje);
+// de timer en de magnetron staan in magnetron3d.js
 const band = document.getElementById('band'), bandknop = document.getElementById('bandknop');
 bandknop.addEventListener('click', () => { const stil = band.classList.toggle('stil'); bandknop.textContent = stil ? 'Play' : 'Pause'; bandknop.setAttribute('aria-pressed', String(stil)); });
 // spelers laden pas als je erop klikt: sneller en geen cookies van SoundCloud, Spotify of YouTube vooraf
@@ -523,5 +536,7 @@ document.querySelectorAll('[data-sc]').forEach(k => k.addEventListener('click', 
   k.after(f);
 }));
 </script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="module" src="magnetron3d.js?v=3"></script>
 </body>
 </html>
