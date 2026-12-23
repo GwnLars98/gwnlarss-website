@@ -141,7 +141,9 @@ section { padding-block: clamp(72px, 10vw, 140px); }
 .mw-nu { position: relative; z-index: 2; margin: 0 0 22px; font-size: .9rem; color: var(--dim); }
 .mw-nu a { color: var(--wit); text-decoration: none; }
 .mw-nu a:hover b { text-decoration: underline; }
-.mw-nu small { display: block; font-size: .78rem; }
+.mw-nu small { display: block; margin-top: 6px; font-size: .78rem; }
+.mw-nu p { margin: 0; }
+.mw-sc iframe { display: block; width: 100%; height: 20px; border: 0; }
 .mw-knoppen button:disabled { opacity: .5; cursor: default; }
 .verstopt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .magnetron3d canvas { display: block; width: 100%; height: 100%; }
@@ -360,7 +362,7 @@ footer nav a:hover { color: var(--heet); }
         </div>
         <p class="mw-hint" id="mw-hint" hidden><b>Use the buttons on the microwave.</b> <span class="breed">Click start, power, sound, the knob or the door.</span><span class="smal">Tap the panel to zoom in on the buttons.</span></p>
         <p class="verstopt" id="mw-melding" role="status" aria-live="polite"></p>
-        <p class="mw-nu" id="mw-nu" hidden>In the microwave: <a href="#"><b></b>, <span></span></a><small>30-second preview from Spotify. The drop lands on 0:00.</small></p>
+        <div class="mw-nu" id="mw-nu" hidden><div class="mw-sc" id="mw-sc"></div><p class="mw-fragment" hidden>In the microwave: <a href="#"><b></b>, <span></span></a>. A 30-second preview from Spotify.</p><small>The drop lands on 0:00, then the track plays out.</small></div>
         <div class="plaatje" id="plaatje">
           <div class="kop"><span>Microwave</span><span class="mini" id="mini" aria-hidden="true">0:10</span></div>
           <dl>
@@ -581,6 +583,6 @@ document.querySelectorAll('[data-sc]').forEach(k => k.addEventListener('click', 
 }));
 </script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
-<script type="module" src="magnetron3d.js?v=10"></script>
+<script type="module" src="magnetron3d.js?v=11"></script>
 </body>
 </html>

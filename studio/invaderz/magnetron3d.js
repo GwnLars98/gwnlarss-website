@@ -4,13 +4,17 @@
 const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mini = document.getElementById('mini'), plaatje = document.getElementById('plaatje'), melding = document.getElementById('mw-melding'), nuSpeelt = document.getElementById('mw-nu');
 // [naam, draaisnelheid plaat, kleur binnenlicht, nummer]
-// Per stand een echt nummer van Invaderz: het officiële fragment van 30 seconden van Spotify.
-// drop = seconde in dat fragment waarop de drop valt (gemeten). Het fragment start zo dat de drop precies op 0:00 valt.
-const SPOT = 'https://p.scdn.co/mp3-preview/';
+// Per stand een volledig nummer van Invaderz' eigen SoundCloud. drop = seconde waarop de drop valt (gemeten:
+// Spotify-fragment tegen de SoundCloud-golfvorm gelegd). Het nummer start zo dat de drop precies op 0:00 valt en speelt daarna helemaal uit.
+// reserve = het Spotify-fragment van 30 s, voor als de SoundCloud-speler op een toestel niet wil starten.
+const SPOT = 'https://p.scdn.co/mp3-preview/', SCURL = 'https://soundcloud.com/invaderz_official/';
 const STANDEN = [
-  ['Uptempo', 2.4, 0xff8a4a, { titel: 'WHIPLASH', wie: 'EQUAL2, Invaderz & Wavehi', mp3: SPOT + '39aa04a48486b55f2abb291f90b7a7fddab16593', drop: 12.57, link: 'https://open.spotify.com/track/4Jkdh3FV21VlNQ4xfr8Rx0' }],
-  ['Microwave', 3.6, 0xff4a1c, { titel: 'TURN ON THE MICROWAVE', wie: 'Opgekonkerd, EQUAL2 & Invaderz', mp3: SPOT + '9ce574735d39f66250ab25e397977fdcef928ef0', drop: 9.97, link: 'https://open.spotify.com/track/5viyUZt4ff4M0UGjEV7OXI' }],
-  ['Zaag', 5.2, 0xffc13a, { titel: 'Bouncezaag', wie: 'Opgekonkerd, Invaderz & Gezellige Uptempo', mp3: SPOT + '550cfcc493a8400260a10a2135c6f2033bd7629d', drop: 10.3, link: 'https://open.spotify.com/track/6ZsbW6hPDufPTKIQMEK2Tp' }],
+  ['Uptempo', 2.4, 0xff8a4a, { titel: 'RAZORBLADE', wie: 'Invaderz & EQUAL2', sc: SCURL + 'razorblade', drop: 73.8, duur: 159.674, golf: 'https://wave.sndcdn.com/z1uh5wyq8ew5_m.json',
+    reserve: { titel: 'RAZORBLADE', wie: 'Invaderz & EQUAL2', mp3: SPOT + '598594c4d714205fdb90bf048c15c05ce79165f5', drop: 3.37, link: 'https://open.spotify.com/track/2EJqJeQ3o19AVek3gmtva0' } }],
+  ['Microwave', 3.6, 0xff4a1c, { titel: 'TURN ON THE MICROWAVE', wie: 'Opgekonkerd, EQUAL2 & Invaderz', sc: SCURL + 'turn-on-the-microwave', drop: 49.65, duur: 158.446, golf: 'https://wave.sndcdn.com/cz1IIiHusEn5_m.json',
+    reserve: { titel: 'TURN ON THE MICROWAVE', wie: 'Opgekonkerd, EQUAL2 & Invaderz', mp3: SPOT + '9ce574735d39f66250ab25e397977fdcef928ef0', drop: 9.97, link: 'https://open.spotify.com/track/5viyUZt4ff4M0UGjEV7OXI' } }],
+  ['Zaag', 5.2, 0xffc13a, { titel: 'Techno Bass (Techno Zaag Edit)', wie: 'Sparkz, Invaderz & Inswennity', sc: SCURL + 'sparkz-techno-bass-invaderz-x-inswennity-techno-zaag-edit-inswennity-2024-live-edit-new-wave-2025-re-edit', drop: 29.97, duur: 94.546, golf: 'https://wave.sndcdn.com/RSQaJngnF0Zf_m.json',
+    reserve: { titel: 'Bouncezaag', wie: 'Opgekonkerd, Invaderz & Gezellige Uptempo', mp3: SPOT + '550cfcc493a8400260a10a2135c6f2033bd7629d', drop: 10.3, link: 'https://open.spotify.com/track/6ZsbW6hPDufPTKIQMEK2Tp' } }],
 ];
 
 // ---------- de magnetron zelf: tijd, stand, deur ----------
@@ -56,22 +60,13 @@ const ACTIES = {
 function doe(actie) { geluid.piep(); ACTIES[actie](); }
 
 // ---------- geluid: alleen na een klik, en altijd uit te zetten ----------
-// Muziek = het echte fragment. Is de tijd langer dan het stuk voor de drop, dan bromt eerst gewoon de magnetron.
+// Muziek = het volledige nummer via de SoundCloud-speler onder de magnetron. Is de tijd langer dan het stuk voor de drop,
+// dan bromt eerst gewoon de magnetron. Het nummer komt zacht binnen en zwelt aan tot vol volume op de drop.
 const geluid = (() => {
-  let ctx = null, meter = null, data = null, brom = null, wacht = null, huidig = '', volume = null;
-  const muziek = new Audio(); muziek.crossOrigin = 'anonymous'; muziek.preload = 'none';
-  const zeker = () => {
-    if (!ctx) {
-      try {
-        ctx = new (window.AudioContext || window.webkitAudioContext)();
-        meter = ctx.createAnalyser(); meter.fftSize = 256; data = new Uint8Array(meter.frequencyBinCount);
-        volume = ctx.createGain(); ctx.createMediaElementSource(muziek).connect(volume).connect(meter).connect(ctx.destination);
-      } catch { ctx = null; }
-    }
-    if (ctx && ctx.state === 'suspended') ctx.resume();
-    return ctx;
-  };
+  let ctx = null, brom = null, wacht = null, fade = null;
+  const zeker = () => { if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { ctx = null; } } if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; };
   const toon = (freq, duur, wanneer = 0, vol = 0.12) => { if (!mw.geluid) return; const c = zeker(); if (!c) return; const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = freq; g.gain.setValueAtTime(vol, c.currentTime + wanneer); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + wanneer + duur); o.connect(g).connect(c.destination); o.start(c.currentTime + wanneer); o.stop(c.currentTime + wanneer + duur + 0.02); };
+  const ding = () => { for (let i = 0; i < 3; i++) toon(1320, 0.28, i * 0.42, 0.15); };
   // het gewone brommen van een magnetron die aan staat: netbrom en een ventilator
   const bromAan = aan => {
     if (aan && !brom && ctx) {
@@ -80,52 +75,129 @@ const geluid = (() => {
       o.type = 'sawtooth'; o.frequency.value = 100; lp.type = 'lowpass'; lp.frequency.value = 260; n.buffer = b; n.loop = true; nf.type = 'bandpass'; nf.frequency.value = 700; nf.Q.value = 0.7; ng.gain.value = 0.25;
       g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(0.05, c.currentTime + 0.3);
       o.connect(lp).connect(g); n.connect(nf).connect(ng).connect(g); g.connect(c.destination); o.start(); n.start();
-      brom = { g, stop: () => { const t = c.currentTime; g.gain.setTargetAtTime(0.0001, t, 0.08); o.stop(t + 0.5); n.stop(t + 0.5); } };
+      brom = { stop: () => { const t = c.currentTime; g.gain.setTargetAtTime(0.0001, t, 0.08); o.stop(t + 0.5); n.stop(t + 0.5); } };
     } else if (!aan && brom) { brom.stop(); brom = null; }
   };
-  const stil = () => { clearTimeout(wacht); if (!muziek.paused) muziek.pause(); bromAan(false); };
-  muziek.addEventListener('ended', () => { if (mw.naDrop) { mw.naDrop = false; toon(1320, 0.28, 0, 0.15); toon(1320, 0.28, 0.42, 0.15); toon(1320, 0.28, 0.84, 0.15); } });
-  muziek.addEventListener('error', () => { if (muziek.src) melding.textContent = 'The track could not load. The microwave still works, just without music.'; });
+  const einde = () => { if (mw.naDrop) { mw.naDrop = false; ding(); meld(); } };
+
+  // --- speler 1: SoundCloud, het volledige nummer ---
+  const sc = (() => {
+    let widget = null, frame = null, klaar = null, huidig = '', speelt = false, mislukt = false, pos0 = 0, t0 = 0, gecorrigeerd = 0, golf = {}, wilSpelen = false, startTimer = null;
+    const api = () => window.SC?.Widget ? Promise.resolve() : new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'https://w.soundcloud.com/player/api.js'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+    const maak = url => {
+      if (klaar) return klaar;
+      klaar = api().then(() => new Promise(ok => {
+        frame = Object.assign(document.createElement('iframe'), { title: 'SoundCloud player', allow: 'autoplay', height: 20 });
+        frame.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(url) + '&color=%23ff4a1c&auto_play=false&show_artwork=false&show_comments=false&show_user=true&show_teaser=false&sharing=false&buying=false&download=false&show_playcount=false&hide_related=true';
+        document.getElementById('mw-sc').append(frame); huidig = url;
+        widget = window.SC.Widget(frame);
+        const E = window.SC.Widget.Events;
+        widget.bind(E.READY, () => ok());
+        widget.bind(E.PLAY, () => { speelt = true; clearTimeout(startTimer); });
+        widget.bind(E.PAUSE, () => { speelt = false; });
+        widget.bind(E.FINISH, () => { speelt = false; einde(); });
+        // houdt de klok en het nummer gelijk: wijkt het meer dan 0,2 s af, dan even bijzetten
+        widget.bind(E.PLAY_PROGRESS, p => { const echt = p.currentPosition / 1000, moet = pos0 + (performance.now() - t0) / 1000; if (wilSpelen && !mw.naDrop && Math.abs(echt - moet) > 0.2 && performance.now() - gecorrigeerd > 1500) { gecorrigeerd = performance.now(); widget.seekTo((moet + 0.12) * 1000); } });
+      })).catch(() => { mislukt = true; });
+      return klaar;
+    };
+    const fadeIn = sec => { clearInterval(fade); const start = performance.now(); widget.setVolume(2); fade = setInterval(() => { const p = Math.min(1, (performance.now() - start) / (sec * 1000)); widget.setVolume(Math.round(2 * Math.pow(50, p))); if (p >= 1) clearInterval(fade); }, 80); };
+    return {
+      get mislukt() { return mislukt; },
+      get speelt() { return speelt; },
+      get bezig() { return wilSpelen; },
+      richt(vanaf) { pos0 = vanaf; t0 = performance.now(); },   // waar het nummer volgens de klok hoort te zijn
+      speel(nr, vanaf, fadeSec, bijFout) {
+        wilSpelen = true; pos0 = vanaf; t0 = performance.now();
+        if (!golf[nr.golf]) { golf[nr.golf] = 'laden'; fetch(nr.golf).then(r => r.json()).then(j => { golf[nr.golf] = j.samples; }).catch(() => {}); }
+        maak(nr.sc).then(() => {
+          if (mislukt || !wilSpelen) return;
+          const verder = () => {
+            if (!wilSpelen) return;
+            const nu = pos0 + (performance.now() - t0) / 1000;
+            widget.seekTo(nu * 1000); fadeIn(Math.max(2, fadeSec - (nu - vanaf))); widget.play();
+            // speelt hij na 3 s nog niet (sommige telefoons blokkeren dat), dan het fragment van Spotify
+            clearTimeout(startTimer); startTimer = setTimeout(() => { if (!speelt && wilSpelen) { mislukt = true; bijFout(); } }, 3000);
+          };
+          if (huidig !== nr.sc) { huidig = nr.sc; widget.load(nr.sc, { auto_play: false, color: '#ff4a1c', show_artwork: false, sharing: false, buying: false, download: false, show_playcount: false, hide_related: true, callback: verder }); }
+          else verder();
+        });
+      },
+      pauze() { wilSpelen = false; clearInterval(fade); clearTimeout(startTimer); if (widget && speelt) widget.pause(); },
+      positie() { return speelt ? pos0 + (performance.now() - t0) / 1000 : null; },
+      niveau(nr) { const s = golf[nr.golf], p = this.positie(); if (!Array.isArray(s) || p === null) return 0; return Math.max(0, (s[Math.floor(p / (nr.duur || 1) * s.length)] ?? 0) / 140 - 0.6) / 0.4; },
+      laatZien(aan) { const v = document.getElementById('mw-sc'); if (v) v.hidden = !aan; },
+    };
+  })();
+
+  // --- speler 2 (reserve): het Spotify-fragment van 30 s ---
+  const fragment = (() => {
+    const muziek = new Audio(); muziek.crossOrigin = 'anonymous'; muziek.preload = 'none';
+    let volume = null, meter = null, data = null, huidig = '';
+    muziek.addEventListener('ended', einde);
+    muziek.addEventListener('error', () => { if (muziek.src) melding.textContent = 'The track could not load. The microwave still works, just without music.'; });
+    const route = () => { if (volume || !zeker()) return; try { volume = ctx.createGain(); meter = ctx.createAnalyser(); meter.fftSize = 256; data = new Uint8Array(meter.frequencyBinCount); ctx.createMediaElementSource(muziek).connect(volume).connect(meter).connect(ctx.destination); } catch { volume = null; } };
+    return {
+      // in de klik zelf even aanzetten, zodat een telefoon het later ook zonder klik mag afspelen
+      ontgrendel() { route(); if (!muziek.src) { muziek.src = STANDEN[mw.stand][3].reserve.mp3; huidig = muziek.src; } const v = muziek.volume; muziek.muted = true; muziek.play().then(() => { if (!this.wil) muziek.pause(); muziek.muted = false; muziek.volume = v; }).catch(() => { muziek.muted = false; }); },
+      wil: false,
+      get speelt() { return !muziek.paused; },
+      speel(r, over) {
+        this.wil = true; route();
+        if (huidig !== r.mp3) { muziek.src = r.mp3; huidig = r.mp3; }
+        const vanaf = r.drop - over;
+        if (vanaf < 0) return false;
+        if (muziek.paused && volume) { const t = ctx.currentTime, g = volume.gain; g.cancelScheduledValues(t); g.setValueAtTime(0.02, t); g.exponentialRampToValueAtTime(1, t + Math.max(2, over)); }
+        if (muziek.paused || Math.abs(muziek.currentTime - vanaf) > 0.2) {
+          const zetTijd = () => { try { muziek.currentTime = r.drop - (mw.tijd - (performance.now() - mw.tikOp) / 1000); } catch {} };
+          if (muziek.readyState >= 1) zetTijd(); else muziek.addEventListener('loadedmetadata', zetTijd, { once: true });
+          muziek.play().catch(() => {});
+        }
+        return true;
+      },
+      pauze() { this.wil = false; if (!muziek.paused) muziek.pause(); },
+      niveau() { if (!meter || muziek.paused) return 0; meter.getByteFrequencyData(data); return Math.max(0, (data[1] + data[2] + data[3]) / 765 - 0.35) / 0.65; },
+    };
+  })();
+
+  const stil = () => { clearTimeout(wacht); sc.pauze(); fragment.pauze(); bromAan(false); };
+  let eersteKlik = true;
   return {
-    piep: () => toon(1760, 0.07),
-    ding: () => { if (!ctx) return; for (let i = 0; i < 3; i++) toon(1320, 0.28, i * 0.42, 0.15); },
-    speelt: () => !muziek.paused,
-    // hoe hard de bas nu is (0 tot 1), voor de speaker die meepompt
-    niveau: () => { if (!meter || muziek.paused) return 0; meter.getByteFrequencyData(data); return Math.max(0, (data[1] + data[2] + data[3]) / 765 - 0.35) / 0.65; },
+    piep: () => { toon(1760, 0.07); if (eersteKlik && mw.geluid) { eersteKlik = false; fragment.ontgrendel(); } },
+    ding: () => { if (ctx) ding(); },
+    speelt: () => sc.speelt || fragment.speelt,
+    niveau: () => sc.mislukt ? fragment.niveau() : sc.niveau(STANDEN[mw.stand][3]),
     // zet het geluid goed bij de stand van de magnetron
     zet() {
       const nr = STANDEN[mw.stand][3];
       if (!mw.geluid) { stil(); toonNu(null); return; }
-      if (mw.naDrop) { bromAan(false); toonNu(nr); return; }       // na de drop: laten uitspelen
+      if (mw.naDrop) { bromAan(false); return; }       // na de drop: het nummer speelt helemaal uit
       if (!mw.loopt || mw.intro) { stil(); toonNu(null); return; }
-      if (!zeker() && !muziek.canPlayType) return;
-      if (huidig !== nr.mp3) { muziek.src = nr.mp3; huidig = nr.mp3; }
-      const over = mw.tijd - (performance.now() - mw.tikOp) / 1000, vanaf = nr.drop - over;
+      zeker();
+      const over = mw.tijd - (performance.now() - mw.tikOp) / 1000;
       clearTimeout(wacht);
-      if (vanaf < 0) {                 // nog te vroeg voor het nummer: eerst brommen
-        if (!muziek.paused) muziek.pause();
-        bromAan(true); toonNu(null);
-        wacht = setTimeout(() => geluid.zet(), -vanaf * 1000);
+      if (!sc.mislukt) {
+        const vanaf = nr.drop - over;
+        if (vanaf < 0) { sc.pauze(); bromAan(true); toonNu(nr, 'sc'); wacht = setTimeout(() => geluid.zet(), -vanaf * 1000); return; }
+        bromAan(false); toonNu(nr, 'sc');
+        if (sc.bezig) sc.richt(vanaf); else sc.speel(nr, vanaf, over, () => geluid.zet());
         return;
       }
-      bromAan(false); toonNu(nr);
-      // het nummer komt zacht binnen en zwelt aan tot vol volume precies op de drop (minstens 2 seconden)
-      if (muziek.paused && volume) { const t = ctx.currentTime, g = volume.gain; g.cancelScheduledValues(t); g.setValueAtTime(0.02, t); g.exponentialRampToValueAtTime(1, t + Math.max(2, over)); }
-      if (muziek.paused || Math.abs(muziek.currentTime - vanaf) > 0.2) {
-        const zetTijd = () => { try { muziek.currentTime = nr.drop - (mw.tijd - (performance.now() - mw.tikOp) / 1000); } catch {} };
-        if (muziek.readyState >= 1) zetTijd(); else muziek.addEventListener('loadedmetadata', zetTijd, { once: true });
-        muziek.play().catch(() => {});
-      }
+      // reserve: het fragment van Spotify
+      sc.laatZien(false);
+      const r = nr.reserve;
+      if (!fragment.speel(r, over)) { fragment.pauze(); bromAan(true); toonNu(r, 'spotify'); wacht = setTimeout(() => geluid.zet(), (over - r.drop) * 1000); return; }
+      bromAan(false); toonNu(r, 'spotify');
     },
   };
 })();
-function toonNu(nr) {
+// onder de magnetron: de SoundCloud-speler, of bij de reserve welk fragment er speelt
+function toonNu(nr, bron) {
   if (!nuSpeelt) return;
-  if (!nr) { nuSpeelt.hidden = true; return; }
+  if (!nr) { if (!mw.naDrop) nuSpeelt.hidden = true; return; }
   nuSpeelt.hidden = false;
-  nuSpeelt.querySelector('a').href = nr.link;
-  nuSpeelt.querySelector('b').textContent = nr.titel;
-  nuSpeelt.querySelector('span').textContent = nr.wie;
+  nuSpeelt.querySelector('.mw-fragment').hidden = bron !== 'spotify';
+  if (bron === 'spotify') { nuSpeelt.querySelector('a').href = nr.link; nuSpeelt.querySelector('b').textContent = nr.titel; nuSpeelt.querySelector('span').textContent = nr.wie; }
 }
 
 // ---------- knoppenrij in html ----------
