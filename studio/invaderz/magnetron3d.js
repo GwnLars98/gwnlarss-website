@@ -58,14 +58,14 @@ function doe(actie) { geluid.piep(); ACTIES[actie](); }
 // ---------- geluid: alleen na een klik, en altijd uit te zetten ----------
 // Muziek = het echte fragment. Is de tijd langer dan het stuk voor de drop, dan bromt eerst gewoon de magnetron.
 const geluid = (() => {
-  let ctx = null, meter = null, data = null, brom = null, wacht = null, huidig = '';
+  let ctx = null, meter = null, data = null, brom = null, wacht = null, huidig = '', volume = null;
   const muziek = new Audio(); muziek.crossOrigin = 'anonymous'; muziek.preload = 'none';
   const zeker = () => {
     if (!ctx) {
       try {
         ctx = new (window.AudioContext || window.webkitAudioContext)();
         meter = ctx.createAnalyser(); meter.fftSize = 256; data = new Uint8Array(meter.frequencyBinCount);
-        ctx.createMediaElementSource(muziek).connect(meter).connect(ctx.destination);
+        volume = ctx.createGain(); ctx.createMediaElementSource(muziek).connect(volume).connect(meter).connect(ctx.destination);
       } catch { ctx = null; }
     }
     if (ctx && ctx.state === 'suspended') ctx.resume();
@@ -109,6 +109,8 @@ const geluid = (() => {
         return;
       }
       bromAan(false); toonNu(nr);
+      // het nummer komt zacht binnen en zwelt aan tot vol volume precies op de drop (minstens 2 seconden)
+      if (muziek.paused && volume) { const t = ctx.currentTime, g = volume.gain; g.cancelScheduledValues(t); g.setValueAtTime(0.02, t); g.exponentialRampToValueAtTime(1, t + Math.max(2, over)); }
       if (muziek.paused || Math.abs(muziek.currentTime - vanaf) > 0.2) {
         const zetTijd = () => { try { muziek.currentTime = nr.drop - (mw.tijd - (performance.now() - mw.tikOp) / 1000); } catch {} };
         if (muziek.readyState >= 1) zetTijd(); else muziek.addEventListener('loadedmetadata', zetTijd, { once: true });
