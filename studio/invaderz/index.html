@@ -13,6 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Invaderz: dark violet like the logo, one hot accent from a microwave display. The display is the one loud thing on the page. */
+@font-face { font-family: 'DSEG14'; src: url('https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'DSEG7'; src: url('https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2') format('woff2'); font-display: swap; }
 :root {
   --ink: #0d0614; --nacht: #170a24; --paars: #3d0a73; --paars-l: #b9a2db; --wit: #f4eff9; --dim: #a99bbf; --lijn: #2c1c40; --heet: #ff4a1c; --led-uit: #22090a;
@@ -43,11 +44,26 @@ section { padding-block: clamp(72px, 10vw, 140px); }
 .top { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; gap: 28px; padding: 14px clamp(18px, 4vw, 56px); background: rgba(13, 6, 20, .92); border-bottom: 1px solid var(--lijn); }
 .top img { height: 30px; width: auto; }
 .kook { position: absolute; left: 0; bottom: -1px; height: 3px; width: 100%; background: var(--heet); transform-origin: 0 50%; transform: scaleX(var(--kook, 0)); }
-.top nav { display: flex; gap: 26px; margin-left: auto; font-weight: 600; font-size: 1rem; }
-.top nav a { text-decoration: none; color: var(--dim); }
+/* menu: als het bedieningspaneel van de magnetron. Lichtkrant met waar je bent, lampjes bij de knoppen */
+.scherm { position: relative; font: 400 .82rem/1 'DSEG14', monospace; color: #ff3b1f; background: #1d0706; padding: 8px 10px; border-radius: 3px; white-space: pre; }
+.scherm::before { content: '~~~~~~~~~'; position: absolute; inset: 8px 10px; color: #3a0f0b; }
+.scherm span { position: relative; }
+.top nav { display: flex; gap: 22px; margin-left: auto; }
+.top nav a { position: relative; padding: 6px 0 6px 13px; text-decoration: none; color: #cbbfdb; font: 700 1.12rem/1 var(--kop); text-transform: uppercase; letter-spacing: .02em; }
+.top nav a::before { content: ''; position: absolute; left: 0; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #3a1010; }
 .top nav a:hover { color: var(--wit); }
+.top nav a[aria-current=true] { color: var(--wit); }
+.top nav a[aria-current=true]::before { background: #ff2a1a; }
 .top .knop { min-height: 42px; padding: 0 18px; font-size: .88rem; }
-@media (max-width: 900px) { .top nav { display: none; } .top .knop { margin-left: auto; } }
+.menuknop { display: none; min-height: 42px; padding: 0 14px; border: 1px solid #4a3866; border-radius: 4px; background: none; color: var(--wit); font: 700 1.05rem/1 var(--kop); text-transform: uppercase; cursor: pointer; }
+@media (max-width: 1060px) { .scherm { display: none; } }
+@media (max-width: 900px) {
+  .menuknop { display: block; margin-left: auto; }
+  .top nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; margin: 0; padding: 6px clamp(18px, 4vw, 56px) 16px; background: #120a1c; border-bottom: 1px solid var(--lijn); }
+  .top nav.open { display: flex; }
+  .top nav a { padding: 14px 0 14px 18px; font-size: 1.6rem; border-bottom: 1px solid var(--lijn); }
+}
+@media (max-width: 420px) { .top .knop { padding: 0 12px; } .top { gap: 12px; } }
 
 /* held: links het merk en de magnetron, rechts de foto van het podium */
 .held { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); min-height: 100svh; padding: 0; }
@@ -105,12 +121,27 @@ section { padding-block: clamp(72px, 10vw, 140px); }
 .plaatje small { display: block; margin-top: 10px; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; }
 .genre figure { margin: 30px 0 0; }
 .magnetron3d { position: relative; aspect-ratio: 4 / 3; margin: -40px 0 0; z-index: 1; }
-.mw-knoppen { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; margin: -6px 0 22px; padding: 8px; border-radius: 8px; background: #1a0f26; }
-.mw-knoppen button { flex: 1 1 auto; min-height: 40px; padding: 0 12px; border: 0; border-radius: 4px; background: #3a2a52; color: #ece6f3; font: 600 .9rem var(--tekst); cursor: pointer; }
-.mw-knoppen button:hover { background: #4b3868; }
-.mw-knoppen button[aria-pressed=true] { background: #2a1d3d; color: var(--dim); }
-.mw-knoppen .start { background: var(--heet); color: #160500; }
-.mw-knoppen .start:hover { background: #ff7048; }
+.mw-knoppen { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr 1.7fr 1.3fr; gap: 1px; margin: -6px 0 10px; border: 1px solid #3a2a52; border-radius: 6px; overflow: hidden; background: #3a2a52; }
+.mw-knoppen button { position: relative; min-height: 56px; padding: 10px 12px 10px 26px; border: 0; border-radius: 0; background: #1a0f26; color: #ece6f3; font: 700 1.2rem/1 var(--kop); letter-spacing: .02em; text-align: left; cursor: pointer; transition: background .15s; }
+.mw-knoppen button::before { content: ''; position: absolute; left: 12px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #3a1010; }
+.mw-knoppen button.brandt::before { background: #ff2a1a; }
+.mw-knoppen button:hover { background: #24173a; }
+.mw-knoppen button:active { background: #2c1c40; }
+.mw-knoppen button[aria-pressed=true] { color: var(--dim); }
+.mw-knoppen .start { grid-column: span 2; background: var(--heet); color: #160500; font-size: 1.5rem; }
+.mw-knoppen .start::before { background: #7a1a06; }
+.mw-knoppen .start:hover { background: #ff6a40; }
+@media (max-width: 520px) { .mw-knoppen { grid-template-columns: repeat(2, 1fr); } }
+.mw-knoppen.achter-3d:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+.mw-hint { position: relative; z-index: 2; margin: -10px 0 8px; font-size: .95rem; color: var(--dim); }
+.mw-hint b { color: var(--wit); font-weight: 600; }
+.mw-tip { position: absolute; z-index: 3; transform: translate(14px, -130%); padding: 6px 9px; border-radius: 3px; background: #ece6f3; color: #1a0f26; font: 600 .82rem/1 var(--tekst); white-space: nowrap; pointer-events: none; }
+.mw-heel { position: absolute; z-index: 3; left: 10px; top: 10px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 4px; background: #ece6f3; color: #1a0f26; font: 700 1rem/1 var(--kop); text-transform: uppercase; cursor: pointer; }
+.mw-hint .smal { display: none; } @media (max-width: 520px), (pointer: coarse) { .mw-hint .breed { display: none; } .mw-hint .smal { display: inline; } }
+.mw-nu { position: relative; z-index: 2; margin: 0 0 22px; font-size: .9rem; color: var(--dim); }
+.mw-nu a { color: var(--wit); text-decoration: none; }
+.mw-nu a:hover b { text-decoration: underline; }
+.mw-nu small { display: block; font-size: .78rem; }
 .mw-knoppen button:disabled { opacity: .5; cursor: default; }
 .verstopt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .magnetron3d canvas { display: block; width: 100%; height: 100%; }
@@ -273,7 +304,9 @@ footer nav a:hover { color: var(--heet); }
 <header class="top">
   <span class="kook" id="kook" aria-hidden="true"></span>
   <a href="#top" aria-label="Invaderz, back to top"><img src="img/logo-tekst.png" alt="Invaderz" width="79" height="30"></a>
-  <nav aria-label="Main">
+  <span class="scherm" aria-hidden="true"><span id="scherm">HEAT!ON!!</span></span>
+  <button type="button" class="menuknop" id="menuknop" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav aria-label="Main" id="menu">
     <a href="#microwave">Microwave</a>
     <a href="#music">Music</a>
     <a href="#videos">Videos</a>
@@ -325,7 +358,9 @@ footer nav a:hover { color: var(--heet); }
         <div class="mw-knoppen" id="mw-knoppen" role="group" aria-label="Microwave controls">
           <button type="button" data-actie="plus10">+10 s</button><button type="button" data-actie="plus30">+30 s</button><button type="button" data-actie="stand">Power: <span>Microwave</span></button><button type="button" data-actie="deur"><span>Open door</span></button><button type="button" data-actie="geluid" aria-pressed="false"><span>Sound on</span></button><button type="button" data-actie="stop">Stop</button><button type="button" class="start" data-actie="start">Start</button>
         </div>
+        <p class="mw-hint" id="mw-hint" hidden><b>Use the buttons on the microwave.</b> <span class="breed">Click start, power, sound, the knob or the door.</span><span class="smal">Tap the panel to zoom in on the buttons.</span></p>
         <p class="verstopt" id="mw-melding" role="status" aria-live="polite"></p>
+        <p class="mw-nu" id="mw-nu" hidden>In the microwave: <a href="#"><b></b>, <span></span></a><small>30-second preview from Spotify. The drop lands on 0:00.</small></p>
         <div class="plaatje" id="plaatje">
           <div class="kop"><span>Microwave</span><span class="mini" id="mini" aria-hidden="true">0:10</span></div>
           <dl>
@@ -503,6 +538,15 @@ if (!rustig) document.querySelector('.display').classList.add('aan');
 const kook = document.getElementById('kook');
 const meet = () => kook.style.setProperty('--kook', Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(3));
 addEventListener('scroll', meet, { passive: true }); meet();
+// menu: lampje en lichtkrant volgen het blok waar je bent; op de telefoon klapt het menu uit
+const menu = document.getElementById('menu'), menuknop = document.getElementById('menuknop'), scherm = document.getElementById('scherm');
+const menuDicht = () => { menu.classList.remove('open'); menuknop.setAttribute('aria-expanded', 'false'); menuknop.textContent = 'Menu'; };
+menuknop.addEventListener('click', () => { const open = menu.classList.toggle('open'); menuknop.setAttribute('aria-expanded', String(open)); menuknop.textContent = open ? 'Close' : 'Menu'; });
+menu.addEventListener('click', e => { if (e.target.closest('a')) menuDicht(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { menuDicht(); menuknop.focus(); } });
+const blokken = [...menu.querySelectorAll('a')].map(a => [a, document.querySelector(a.getAttribute('href'))]).filter(([, b]) => b);
+const waar = () => { let nu = null; for (const [a, b] of blokken) if (b.getBoundingClientRect().top < innerHeight * 0.4) nu = a; for (const [a] of blokken) a === nu ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); scherm.textContent = ((nu ? nu.textContent.toUpperCase() : 'HEAT ON') + '!!!!!!!!!').replace(/ /g, '!').slice(0, 9); };   // ! is een lege plek in het LED-lettertype
+addEventListener('scroll', waar, { passive: true }); waar();
 // het plaatje: timer loopt af als je het ziet, daarna "ding"
 const mini = document.getElementById('mini'), plaatje = document.getElementById('plaatje');
 // de timer en de magnetron staan in magnetron3d.js
@@ -537,6 +581,6 @@ document.querySelectorAll('[data-sc]').forEach(k => k.addEventListener('click', 
 }));
 </script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
-<script type="module" src="magnetron3d.js?v=7"></script>
+<script type="module" src="magnetron3d.js?v=9"></script>
 </body>
 </html>

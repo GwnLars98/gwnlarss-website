@@ -2,37 +2,45 @@
 // De bediening werkt op twee manieren: klikken op de knoppen van de 3D-magnetron, of met de knoppenrij eronder.
 // Zonder WebGL blijft de knoppenrij gewoon werken, alleen zonder 3D.
 const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const mini = document.getElementById('mini'), plaatje = document.getElementById('plaatje'), melding = document.getElementById('mw-melding');
-// [naam, draaisnelheid plaat, kleur binnenlicht, bpm, grondtoon in Hz]
-// tempo en toon gemeten in zijn eigen nummers: uptempo (WHIPLASH, Bound By Noise, SLOW MUSIC) rond 195 BPM in F,
-// TURN ON THE MICROWAVE rond 150 BPM in E, Bouncezaag rond 165 BPM in G
-const STANDEN = [['Uptempo', 2.4, 0xff8a4a, 195, 43.65], ['Microwave', 3.6, 0xff4a1c, 150, 41.2], ['Zaag', 5.2, 0xffc13a, 165, 49]];
+const mini = document.getElementById('mini'), plaatje = document.getElementById('plaatje'), melding = document.getElementById('mw-melding'), nuSpeelt = document.getElementById('mw-nu');
+// [naam, draaisnelheid plaat, kleur binnenlicht, nummer]
+// Per stand een echt nummer van Invaderz: het officiële fragment van 30 seconden van Spotify.
+// drop = seconde in dat fragment waarop de drop valt (gemeten). Het fragment start zo dat de drop precies op 0:00 valt.
+const SPOT = 'https://p.scdn.co/mp3-preview/';
+const STANDEN = [
+  ['Uptempo', 2.4, 0xff8a4a, { titel: 'WHIPLASH', wie: 'EQUAL2, Invaderz & Wavehi', mp3: SPOT + '39aa04a48486b55f2abb291f90b7a7fddab16593', drop: 12.57, link: 'https://open.spotify.com/track/4Jkdh3FV21VlNQ4xfr8Rx0' }],
+  ['Microwave', 3.6, 0xff4a1c, { titel: 'TURN ON THE MICROWAVE', wie: 'Opgekonkerd, EQUAL2 & Invaderz', mp3: SPOT + '9ce574735d39f66250ab25e397977fdcef928ef0', drop: 9.97, link: 'https://open.spotify.com/track/5viyUZt4ff4M0UGjEV7OXI' }],
+  ['Zaag', 5.2, 0xffc13a, { titel: 'Bouncezaag', wie: 'Opgekonkerd, Invaderz & Gezellige Uptempo', mp3: SPOT + '550cfcc493a8400260a10a2135c6f2033bd7629d', drop: 10.3, link: 'https://open.spotify.com/track/6ZsbW6hPDufPTKIQMEK2Tp' }],
+];
 
 // ---------- de magnetron zelf: tijd, stand, deur ----------
-const mw = { tijd: 0, loopt: false, deurOpen: rustig, stand: 1, geluid: true, intro: false };
+const mw = { tijd: 0, loopt: false, deurOpen: rustig, stand: 1, geluid: true, intro: false, tikOp: 0, naDrop: false };
 const tekstTijd = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-const lijsten = new Set(), op = f => lijsten.add(f), meld = () => lijsten.forEach(f => f());
+const lijsten = new Set(), op = f => lijsten.add(f), meld = () => { lijsten.forEach(f => f()); geluid.zet(); };
 let klok = null;
 function tik() {
   if (mw.tijd > 0) mw.tijd--;
+  mw.tikOp = performance.now();
   if (mw.tijd === 0) { klaar(); return; }
-  if (mw.tijd === 4 && !mw.intro) geluid.opbouw(4);
   meld();
 }
 function start() {
   if (mw.loopt) return;
   if (mw.tijd === 0) mw.tijd = 30;          // zoals een echte magnetron: start zonder tijd = 30 seconden
-  mw.deurOpen = false; mw.loopt = true; plaatje.classList.remove('ding');
-  clearInterval(klok); klok = setInterval(tik, mw.intro ? 450 : 1000);
-  mw.beatStart = performance.now(); geluid.beat(true); meld();
-}
-function stop() {
-  if (mw.loopt) { mw.loopt = false; clearInterval(klok); geluid.beat(false); }
-  else { mw.tijd = 0; mw.intro = false; }   // tweede keer stop: tijd wissen
+  mw.deurOpen = false; mw.loopt = true; mw.naDrop = false; plaatje.classList.remove('ding');
+  clearInterval(klok); klok = setInterval(tik, mw.intro ? 450 : 1000); mw.tikOp = performance.now();
   meld();
 }
+function stop() {
+  if (mw.loopt) { mw.loopt = false; clearInterval(klok); }
+  else { mw.tijd = 0; mw.intro = false; }   // tweede keer stop: tijd wissen
+  mw.naDrop = false; meld();
+}
 function klaar() {
-  clearInterval(klok); mw.loopt = false; mw.intro = false; mw.deurOpen = true; mw.klapOp = performance.now(); geluid.klap(); geluid.beat(false); setTimeout(geluid.ding, mw.intro ? 0 : 900);
+  const wasIntro = mw.intro;
+  clearInterval(klok); mw.loopt = false; mw.intro = false; mw.deurOpen = true; mw.klapOp = performance.now();
+  mw.naDrop = !wasIntro && geluid.speelt();  // het nummer loopt door na de drop; daarna pas de ding
+  if (!mw.naDrop) setTimeout(geluid.ding, 300);
   void plaatje.offsetWidth; plaatje.classList.add('ding');
   melding.textContent = 'Ding! The microwave is done.';
   meld(); mini.textContent = 'End'; led('End');
@@ -40,158 +48,83 @@ function klaar() {
 const ACTIES = {
   plus10: () => { if (mw.intro) stop(); mw.tijd = Math.min(599, mw.tijd + 10); mw.deurOpen = false; meld(); },
   plus30: () => { if (mw.intro) stop(); mw.tijd = Math.min(599, mw.tijd + 30); mw.deurOpen = false; meld(); },
-  stand: () => { mw.stand = (mw.stand + 1) % STANDEN.length; melding.textContent = `Power: ${STANDEN[mw.stand][0]}`; if (mw.loopt) { mw.beatStart = performance.now(); geluid.beat(true); } meld(); toonStand(); },
-  geluid: () => { mw.geluid = !mw.geluid; geluid.beat(mw.loopt); meld(); },
+  stand: () => { mw.stand = (mw.stand + 1) % STANDEN.length; melding.textContent = `Power: ${STANDEN[mw.stand][0]}`; mw.naDrop = false; meld(); toonStand(); },
+  geluid: () => { mw.geluid = !mw.geluid; meld(); },
   stop, start: () => { if (mw.loopt) { mw.intro = false; mw.tijd = Math.min(599, mw.tijd + 30); meld(); } else { mw.intro = false; start(); } },
-  deur: () => { if (mw.loopt) stop(); mw.deurOpen = !mw.deurOpen; meld(); },
+  deur: () => { if (mw.loopt) stop(); mw.deurOpen = !mw.deurOpen; mw.naDrop = false; meld(); },
 };
 function doe(actie) { geluid.piep(); ACTIES[actie](); }
 
 // ---------- geluid: alleen na een klik, en altijd uit te zetten ----------
+// Muziek = het echte fragment. Is de tijd langer dan het stuk voor de drop, dan bromt eerst gewoon de magnetron.
 const geluid = (() => {
-  let ctx = null, beatKlok = null, bus = null, spanning = null; const blijvend = [];
-  const zeker = () => { ctx ??= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; };
-  const toon = (freq, duur, wanneer = 0, vol = 0.12) => { if (!mw.geluid) return; const c = zeker(), o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = freq; g.gain.setValueAtTime(vol, c.currentTime + wanneer); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + wanneer + duur); o.connect(g).connect(c.destination); o.start(c.currentTime + wanneer); o.stop(c.currentTime + wanneer + duur + 0.02); };
+  let ctx = null, meter = null, data = null, brom = null, wacht = null, huidig = '';
+  const muziek = new Audio(); muziek.crossOrigin = 'anonymous'; muziek.preload = 'none';
+  const zeker = () => {
+    if (!ctx) {
+      try {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        meter = ctx.createAnalyser(); meter.fftSize = 256; data = new Uint8Array(meter.frequencyBinCount);
+        ctx.createMediaElementSource(muziek).connect(meter).connect(ctx.destination);
+      } catch { ctx = null; }
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  };
+  const toon = (freq, duur, wanneer = 0, vol = 0.12) => { if (!mw.geluid) return; const c = zeker(); if (!c) return; const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = freq; g.gain.setValueAtTime(vol, c.currentTime + wanneer); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + wanneer + duur); o.connect(g).connect(c.destination); o.start(c.currentTime + wanneer); o.stop(c.currentTime + wanneer + duur + 0.02); };
+  // het gewone brommen van een magnetron die aan staat: netbrom en een ventilator
+  const bromAan = aan => {
+    if (aan && !brom && ctx) {
+      const c = ctx, g = c.createGain(), o = c.createOscillator(), lp = c.createBiquadFilter(), n = c.createBufferSource(), nf = c.createBiquadFilter(), ng = c.createGain();
+      const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      o.type = 'sawtooth'; o.frequency.value = 100; lp.type = 'lowpass'; lp.frequency.value = 260; n.buffer = b; n.loop = true; nf.type = 'bandpass'; nf.frequency.value = 700; nf.Q.value = 0.7; ng.gain.value = 0.25;
+      g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(0.05, c.currentTime + 0.3);
+      o.connect(lp).connect(g); n.connect(nf).connect(ng).connect(g); g.connect(c.destination); o.start(); n.start();
+      brom = { g, stop: () => { const t = c.currentTime; g.gain.setTargetAtTime(0.0001, t, 0.08); o.stop(t + 0.5); n.stop(t + 0.5); } };
+    } else if (!aan && brom) { brom.stop(); brom = null; }
+  };
+  const stil = () => { clearTimeout(wacht); if (!muziek.paused) muziek.pause(); bromAan(false); };
+  muziek.addEventListener('ended', () => { if (mw.naDrop) { mw.naDrop = false; toon(1320, 0.28, 0, 0.15); toon(1320, 0.28, 0.42, 0.15); toon(1320, 0.28, 0.84, 0.15); } });
+  muziek.addEventListener('error', () => { if (muziek.src) melding.textContent = 'The track could not load. The microwave still works, just without music.'; });
   return {
     piep: () => toon(1760, 0.07),
-    // opbouw: ruis-sweep omhoog, snare-roll die steeds sneller gaat, toon die omhoog trekt, filter op de muziek dicht
-    opbouw(sec) {
-      if (!ctx || !mw.geluid) return;
-      const c = ctx, t = c.currentTime, eind = t + sec, uit = c.createDynamicsCompressor(); uit.threshold.value = -8; uit.ratio.value = 10; uit.connect(c.destination);
-      if (spanning) { spanning.frequency.cancelScheduledValues(t); spanning.frequency.setValueAtTime(18000, t); spanning.frequency.exponentialRampToValueAtTime(380, eind); spanning.Q.setValueAtTime(1, t); spanning.Q.linearRampToValueAtTime(9, eind); }
-      const lengte = c.sampleRate * sec, buf = c.createBuffer(1, lengte, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < lengte; i++) d[i] = Math.random() * 2 - 1;
-      const n = c.createBufferSource(), bp = c.createBiquadFilter(), ng = c.createGain(); n.buffer = buf; bp.type = 'bandpass'; bp.Q.value = 3; bp.frequency.setValueAtTime(300, t); bp.frequency.exponentialRampToValueAtTime(9000, eind);
-      ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(0.22, eind - 0.05); ng.gain.exponentialRampToValueAtTime(0.0001, eind);
-      n.connect(bp).connect(ng).connect(uit); n.start(t); n.stop(eind);
-      const o = c.createOscillator(), og = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(1760, eind);
-      og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.05, eind - 0.05); og.gain.exponentialRampToValueAtTime(0.0001, eind); o.connect(og).connect(uit); o.start(t); o.stop(eind);
-      // snare-roll: eerst achtsten, dan zestienden, dan tweeëndertigsten
-      const bpm = STANDEN[mw.stand][3], tel = 60 / bpm; let tt = t;
-      while (tt < eind - 0.02) {
-        const deel = (tt - t) / sec, stapje = deel < 0.5 ? tel / 2 : deel < 0.8 ? tel / 4 : tel / 8;
-        const sn = c.createBufferSource(), hp = c.createBiquadFilter(), sg = c.createGain(); sn.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 1200 + deel * 2500;
-        sg.gain.setValueAtTime(0.06 + deel * 0.22, tt); sg.gain.exponentialRampToValueAtTime(0.0001, tt + 0.08); sn.connect(hp).connect(sg).connect(uit); sn.start(tt, Math.random() * (sec - 0.2)); sn.stop(tt + 0.09);
-        tt += stapje;
-      }
-    },
-    // de klap op nul: sub-boem, crash en één vervormde drop-klap in de stijl van de stand
-    klap() {
-      if (!ctx || !mw.geluid) return;
-      const c = ctx, t = c.currentTime + 0.01, grond = STANDEN[mw.stand][4], uit = c.createDynamicsCompressor(); uit.threshold.value = -6; uit.ratio.value = 14; uit.attack.value = 0.001; uit.connect(c.destination);
-      const vervorm = k => { const n = 2048, curve = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / n * 2 - 1; curve[i] = (1 + k) * x / (1 + k * Math.abs(x)); } const w = c.createWaveShaper(); w.curve = curve; w.oversample = '4x'; return w; };
-      const boem = c.createOscillator(), bg = c.createGain(), bw = vervorm(12); boem.type = 'sine'; boem.frequency.setValueAtTime(220, t); boem.frequency.exponentialRampToValueAtTime(grond, t + 0.12); boem.frequency.exponentialRampToValueAtTime(grond * 0.6, t + 1.6);
-      bg.gain.setValueAtTime(1, t); bg.gain.setValueAtTime(1, t + 0.25); bg.gain.exponentialRampToValueAtTime(0.35, t + 0.9); bg.gain.exponentialRampToValueAtTime(0.0001, t + 2.2); boem.connect(bw).connect(bg).connect(uit); boem.start(t); boem.stop(t + 2.3);
-      const len = c.sampleRate * 2.2, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
-      const cr = c.createBufferSource(), hp = c.createBiquadFilter(), cg = c.createGain(); cr.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 3000; cg.gain.value = 0.35; cr.connect(hp).connect(cg).connect(uit); cr.start(t);
-      // drop-klap: kort, vies en hard, met de lead van de stand erbovenop
-      const lead = c.createOscillator(), l2 = c.createOscillator(), lw = vervorm(200), lf = c.createBiquadFilter(), lg = c.createGain(), stijl = STANDEN[mw.stand][0];
-      lead.type = l2.type = 'sawtooth'; lead.frequency.setValueAtTime(grond * (stijl === 'Zaag' ? 14 : stijl === 'Microwave' ? 24 : 8), t); lead.frequency.exponentialRampToValueAtTime(grond * 4, t + 0.6); l2.frequency.value = grond * 2;
-      lf.type = 'lowpass'; lf.frequency.setValueAtTime(6000, t); lf.frequency.exponentialRampToValueAtTime(300, t + 0.9); lg.gain.setValueAtTime(0.32, t); lg.gain.exponentialRampToValueAtTime(0.0001, t + 1);
-      lead.connect(lw); l2.connect(lw); lw.connect(lf).connect(lg).connect(uit); lead.start(t); l2.start(t); lead.stop(t + 1.05); l2.stop(t + 1.05);
-    },
     ding: () => { if (!ctx) return; for (let i = 0; i < 3; i++) toon(1320, 0.28, i * 0.42, 0.15); },
-    // kleine drumcomputer: per stand het geluid van dat genre, live gemaakt (geen opnames)
-    beat(aan) {
-      clearInterval(beatKlok); beatKlok = null;
-      if (bus) { const b = bus, vast = blijvend.splice(0); b.gain.setTargetAtTime(0, ctx.currentTime, 0.03); setTimeout(() => { vast.forEach(o => { try { o.stop(); } catch {} }); b.disconnect(); }, 400); bus = null; }
-      if (!aan || !mw.geluid || !ctx) return;
-      const c = ctx, [stijl, , , bpm, grond] = STANDEN[mw.stand], stap = 60 / bpm / 4;
-      // eigen uitgang met een limiter, zodat het hard klinkt maar nooit kraakt
-      bus = c.createGain(); bus.gain.value = 0.5;
-      const lim = c.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.12;
-      spanning = c.createBiquadFilter(); spanning.type = 'lowpass'; spanning.frequency.value = 18000; spanning.Q.value = 1;
-      bus.connect(spanning).connect(lim).connect(c.destination);
-      const ruis = (() => { const b = c.createBuffer(1, c.sampleRate * 0.5, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })();
-      const vervorm = k => { const n = 2048, curve = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / n * 2 - 1; curve[i] = (1 + k) * x / (1 + k * Math.abs(x)); } const w = c.createWaveShaper(); w.curve = curve; w.oversample = '4x'; return w; };
-      const env = (g, t, piek, aanval, uit) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(piek, t + aanval); g.gain.exponentialRampToValueAtTime(0.0001, t + uit); };
-
-      // harde uptempo-kick: klik, pitch die omlaag duikt, flink vervormd
-      const kick = (t, hard = 1) => {
-        const o = c.createOscillator(), g = c.createGain(), w = vervorm(60 * hard), f = c.createBiquadFilter();
-        o.type = 'sine'; o.frequency.setValueAtTime(330, t); o.frequency.exponentialRampToValueAtTime(grond * 1.25, t + 0.06); o.frequency.exponentialRampToValueAtTime(grond, t + 0.25);
-        f.type = 'lowpass'; f.frequency.value = 3200; env(g, t, 0.9 * hard, 0.002, 0.26);
-        o.connect(w).connect(f).connect(g).connect(bus); o.start(t); o.stop(t + 0.3);
-        const n = c.createBufferSource(), ng = c.createGain(), hp = c.createBiquadFilter(); n.buffer = ruis; hp.type = 'highpass'; hp.frequency.value = 2500; env(ng, t, 0.35 * hard, 0.001, 0.02);
-        n.connect(hp).connect(ng).connect(bus); n.start(t); n.stop(t + 0.03);
-      };
-      // microwave: één doorlopende sub op de grondtoon die per tel aanzwelt (geen kick, zoals in TURN ON THE MICROWAVE)
-      let subGain = null;
-      if (stijl === 'Microwave') {
-        const o = c.createOscillator(), o2 = c.createOscillator(), w = vervorm(4), lp = c.createBiquadFilter(); subGain = c.createGain(); subGain.gain.value = 0.0001;
-        o.type = 'sine'; o.frequency.value = grond; o2.type = 'triangle'; o2.frequency.value = grond * 2; const g2 = c.createGain(); g2.gain.value = 0.25;
-        lp.type = 'lowpass'; lp.frequency.value = 180; o.connect(w); o2.connect(g2).connect(w); w.connect(lp).connect(subGain).connect(bus); o.start(); o2.start(); blijvend.push(o, o2);
+    speelt: () => !muziek.paused,
+    // hoe hard de bas nu is (0 tot 1), voor de speaker die meepompt
+    niveau: () => { if (!meter || muziek.paused) return 0; meter.getByteFrequencyData(data); return Math.max(0, (data[1] + data[2] + data[3]) / 765 - 0.35) / 0.65; },
+    // zet het geluid goed bij de stand van de magnetron
+    zet() {
+      const nr = STANDEN[mw.stand][3];
+      if (!mw.geluid) { stil(); toonNu(null); return; }
+      if (mw.naDrop) { bromAan(false); toonNu(nr); return; }       // na de drop: laten uitspelen
+      if (!mw.loopt || mw.intro) { stil(); toonNu(null); return; }
+      if (!zeker() && !muziek.canPlayType) return;
+      if (huidig !== nr.mp3) { muziek.src = nr.mp3; huidig = nr.mp3; }
+      const over = mw.tijd - (performance.now() - mw.tikOp) / 1000, vanaf = nr.drop - over;
+      clearTimeout(wacht);
+      if (vanaf < 0) {                 // nog te vroeg voor het nummer: eerst brommen
+        if (!muziek.paused) muziek.pause();
+        bromAan(true); toonNu(null);
+        wacht = setTimeout(() => geluid.zet(), -vanaf * 1000);
+        return;
       }
-      const zwel = t => { const g = subGain.gain; g.setTargetAtTime(0.04, t, 0.008); g.setTargetAtTime(0.32, t + stap * 0.6, stap * 0.9); };
-      // u-screech: buigt omlaag en weer omhoog
-      const uScreech = (t, lang) => {
-        const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), w = vervorm(25);
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(grond * 32, t); o.frequency.exponentialRampToValueAtTime(grond * 12, t + lang * 0.5); o.frequency.exponentialRampToValueAtTime(grond * 32, t + lang);
-        f.type = 'bandpass'; f.Q.value = 7; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(900, t + lang * 0.5); f.frequency.exponentialRampToValueAtTime(2600, t + lang);
-        env(g, t, 0.13, 0.03, lang); o.connect(w).connect(f).connect(g).connect(bus); o.start(t); o.stop(t + lang + 0.02);
-      };
-      // zaag: lead die op en neer glijdt, als zagen (de schuine strepen in Bouncezaag)
-      const zaagHaal = (t, lang, omhoog) => {
-        const o = c.createOscillator(), o2 = c.createOscillator(), w = vervorm(300), f = c.createBiquadFilter(), g = c.createGain(), [a, b] = omhoog ? [grond * 6, grond * 14] : [grond * 14, grond * 6];
-        o.type = o2.type = 'sawtooth'; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + lang); o2.frequency.setValueAtTime(a * 1.01, t); o2.frequency.exponentialRampToValueAtTime(b * 1.01, t + lang);
-        f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(a * 3, t); f.frequency.exponentialRampToValueAtTime(b * 3, t + lang);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.17, t + 0.01); g.gain.setValueAtTime(0.17, t + lang * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + lang);
-        o.connect(w); o2.connect(w); w.connect(f).connect(g).connect(bus); o.start(t); o2.start(t); o.stop(t + lang + 0.01); o2.stop(t + lang + 0.01);
-      };
-      const sub = t => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(41, t + 0.2); env(g, t, 0.85, 0.03, stap * 3.6); o.connect(g).connect(bus); o.start(t); o.stop(t + stap * 4); };
-      // brullende bas: twee ontstemde saws, vervormd, filter dat open en dicht gaat
-      const roar = (t, lang, toon = 55) => {
-        const g = c.createGain(), f = c.createBiquadFilter(), w = vervorm(30);
-        f.type = 'lowpass'; f.Q.value = 6; f.frequency.setValueAtTime(260, t); f.frequency.exponentialRampToValueAtTime(1900, t + lang * 0.45); f.frequency.exponentialRampToValueAtTime(320, t + lang);
-        env(g, t, 0.28, 0.01, lang);
-        for (const d of [0, 7]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = toon; o.detune.value = d * 3; o.connect(w); o.start(t); o.stop(t + lang + 0.02); }
-        w.connect(f).connect(g).connect(bus);
-      };
-      // screech: hoge, krijsende lead die omhoog en omlaag buigt
-      const screech = (t, lang) => {
-        const o = c.createOscillator(), lfo = c.createOscillator(), diepte = c.createGain(), f = c.createBiquadFilter(), g = c.createGain(), w = vervorm(20);
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(660, t); o.frequency.exponentialRampToValueAtTime(1480, t + lang * 0.6); o.frequency.exponentialRampToValueAtTime(880, t + lang);
-        lfo.frequency.value = 9; diepte.gain.value = 40; lfo.connect(diepte).connect(o.frequency);
-        f.type = 'bandpass'; f.Q.value = 9; f.frequency.setValueAtTime(1200, t); f.frequency.exponentialRampToValueAtTime(3200, t + lang);
-        env(g, t, 0.16, 0.02, lang); o.connect(w).connect(f).connect(g).connect(bus);
-        o.start(t); lfo.start(t); o.stop(t + lang + 0.02); lfo.stop(t + lang + 0.02);
-      };
-      // zaag: extreem vervormde saw-bas, kort afgekapt, als een kettingzaag
-      const zaag = (t, toon, lang) => {
-        const o = c.createOscillator(), o2 = c.createOscillator(), w = vervorm(400), f = c.createBiquadFilter(), g = c.createGain();
-        o.type = o2.type = 'sawtooth'; o.frequency.setValueAtTime(toon * 1.5, t); o.frequency.exponentialRampToValueAtTime(toon, t + 0.03); o2.frequency.value = toon * 1.01;
-        f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(1400, t + lang);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.004); g.gain.setValueAtTime(0.22, t + lang * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + lang);
-        o.connect(w); o2.connect(w); w.connect(f).connect(g).connect(bus); o.start(t); o2.start(t); o.stop(t + lang + 0.01); o2.stop(t + lang + 0.01);
-      };
-      const hat = (t, vol = 0.12) => { const n = c.createBufferSource(), g = c.createGain(), hp = c.createBiquadFilter(); n.buffer = ruis; hp.type = 'highpass'; hp.frequency.value = 8000; env(g, t, vol, 0.001, 0.04); n.connect(hp).connect(g).connect(bus); n.start(t, Math.random() * 0.3); n.stop(t + 0.05); };
-
-      // patronen per stap (16 stappen per maat)
-      const speel = (s, t) => {
-        const maat = Math.floor(s / 16), i = s % 16;
-        if (stijl === 'Uptempo') {
-          if (i % 4 === 0) kick(t, 1);
-          if (i % 4 === 2) hat(t, 0.14);
-          if (i % 2 === 1) hat(t, 0.05);
-          if (maat % 2 === 1 && i === 8) screech(t, stap * 6);
-          if (i % 4 === 2) roar(t, stap * 1.2, grond * 2);
-        } else if (stijl === 'Microwave') {
-          if (i % 4 === 0) zwel(t);
-          if (i % 4 === 2) hat(t, 0.05);
-          if (maat % 2 === 1 && i === 0) uScreech(t, stap * 8);
-          if (maat % 4 === 3 && i === 8) uScreech(t, stap * 6);
-        } else {
-          if (i % 4 === 0) kick(t, 0.8);
-          if (i % 2 === 0) zaagHaal(t + stap * 0.05, stap * 1.9, (i / 2) % 2 === 0);
-          if (i % 4 === 2) hat(t, 0.09);
-        }
-      };
-      // planner met vooruitkijken, zodat de maat strak blijft
-      let volgende = c.currentTime + 0.05, s = 0;
-      mw.beatStart = performance.now() + 50;
-      beatKlok = setInterval(() => { while (volgende < c.currentTime + 0.12) { speel(s, volgende); volgende += stap; s++; } }, 25);
+      bromAan(false); toonNu(nr);
+      if (muziek.paused || Math.abs(muziek.currentTime - vanaf) > 0.2) {
+        const zetTijd = () => { try { muziek.currentTime = nr.drop - (mw.tijd - (performance.now() - mw.tikOp) / 1000); } catch {} };
+        if (muziek.readyState >= 1) zetTijd(); else muziek.addEventListener('loadedmetadata', zetTijd, { once: true });
+        muziek.play().catch(() => {});
+      }
     },
   };
 })();
+function toonNu(nr) {
+  if (!nuSpeelt) return;
+  if (!nr) { nuSpeelt.hidden = true; return; }
+  nuSpeelt.hidden = false;
+  nuSpeelt.querySelector('a').href = nr.link;
+  nuSpeelt.querySelector('b').textContent = nr.titel;
+  nuSpeelt.querySelector('span').textContent = nr.wie;
+}
 
 // ---------- knoppenrij in html ----------
 const rij = document.getElementById('mw-knoppen');
@@ -202,6 +135,10 @@ op(() => {
   rij.querySelector('[data-actie="geluid"] span').textContent = mw.geluid ? 'Sound on' : 'Sound off';
   rij.querySelector('[data-actie="deur"] span').textContent = mw.deurOpen ? 'Close door' : 'Open door';
   rij.querySelector('[data-actie="start"]').textContent = mw.loopt ? '+30 s' : 'Start';
+  // lampjes: aan bij geluid aan, deur open, en bij de stand zolang de oven loopt
+  rij.querySelector('[data-actie="geluid"]').classList.toggle('brandt', mw.geluid);
+  rij.querySelector('[data-actie="deur"]').classList.toggle('brandt', mw.deurOpen);
+  rij.querySelector('[data-actie="stand"]').classList.toggle('brandt', mw.loopt);
   if (mw.tijd || mw.loopt) mini.textContent = tekstTijd(mw.tijd);
   led(mw.tijd || mw.loopt ? tekstTijd(mw.tijd) : mw.deurOpen ? 'End' : '0:00');
 });
@@ -301,7 +238,9 @@ let led = () => {};
   puntjes.forEach(p => magnetron.add(p));
 
   const klikbaar = [];
-  const knop = (b, x, y, actie) => { const k = zet(rond(b, 0.12, 0.06, 0.055, RVS), x, y, F + 0.02); k.userData = { actie, z: k.position.z }; magnetron.add(k); klikbaar.push(k); return k; };
+  // elke knop krijgt een onzichtbaar groter vlak eromheen, zodat hij ook op een telefoon goed te raken is
+  const knop = (b, x, y, actie) => { const k = zet(rond(b, 0.12, 0.06, 0.055, RVS), x, y, F + 0.02); k.userData = { actie, z: k.position.z }; magnetron.add(k); klikbaar.push(k);
+    const vang = new THREE.Mesh(new THREE.BoxGeometry(b + 0.06, 0.2, 0.08), new THREE.MeshBasicMaterial({ visible: false })); vang.userData = { actie, knop: k }; k.add(vang); klikbaar.push(vang); return k; };
   const kx = 0.18, schaal = (PANEEL - 0.12) / 360, ry = v => ((860 / 2) - v) * schaal;
   knop(0.3, px - kx, ry(345), 'stand'); knop(0.3, px + kx, ry(345), 'geluid');
   knop(0.3, px - kx, ry(447), 'plus10'); knop(0.3, px + kx, ry(447), 'stop');
@@ -333,41 +272,74 @@ let led = () => {};
   // klikken op de 3D-knoppen
   const ray = new THREE.Raycaster(), wijs = new THREE.Vector2();
   const raak = e => { const b = r.domElement.getBoundingClientRect(); wijs.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(wijs, cam); return ray.intersectObjects(klikbaar, false)[0]?.object; };
-  r.domElement.addEventListener('pointermove', e => { r.domElement.style.cursor = raak(e) ? 'pointer' : 'default'; });
-  r.domElement.addEventListener('click', e => { const m = raak(e); if (!m) return; doe(m.userData.actie); if (m.userData.z !== undefined) { m.position.z = m.userData.z - 0.025; setTimeout(() => { m.position.z = m.userData.z; }, 120); } if (m.userData.actie === 'plus10' && m.parent === draaiknop) draaiknop.rotation.z -= 0.5; });
+  // bediening op de magnetron zelf. Op een smal scherm zoomt de eerste tik in op het paneel, daarna zijn de knoppen groot genoeg
+  const NAMEN = { stand: 'Power', geluid: 'Sound on or off', plus10: '+10 seconds', stop: 'Stop', start: 'Start, or +30 s while running', deur: 'Open or close the door' };
+  const tip = Object.assign(document.createElement('span'), { className: 'mw-tip', hidden: true }); vak.append(tip);
+  const heel = Object.assign(document.createElement('button'), { type: 'button', className: 'mw-heel', hidden: true, textContent: 'Show the whole microwave' }); vak.append(heel);
+  const smal = () => vak.clientWidth < 480 || matchMedia('(pointer: coarse)').matches;
+  let zoomAan = false, gewezen = null;
+  const zoom = aan => { zoomAan = aan; heel.hidden = !aan; vak.classList.toggle('ingezoomd', aan); };
+  heel.addEventListener('click', () => zoom(false));
+  op(() => { if (!mw.loopt && mw.klapOp && performance.now() - mw.klapOp < 200) zoom(false); });   // bij de drop weer de hele magnetron
+  const druk = m => { const k = m.userData.knop || m; if (k.userData.z !== undefined) { k.position.z = k.userData.z - 0.025; setTimeout(() => { k.position.z = k.userData.z; }, 120); } if (m.userData.actie === 'plus10' && (m.parent === draaiknop || m.parent?.parent === draaiknop)) draaiknop.rotation.z -= 0.5; };
+  r.domElement.addEventListener('pointermove', e => {
+    const m = raak(e); r.domElement.style.cursor = m ? 'pointer' : 'default';
+    if (e.pointerType === 'mouse' && m) { const b = vak.getBoundingClientRect(); tip.hidden = false; tip.textContent = NAMEN[m.userData.actie]; tip.style.left = (e.clientX - b.left) + 'px'; tip.style.top = (e.clientY - b.top) + 'px'; } else tip.hidden = true;
+    gewezen = m ? (m.userData.knop || m) : null;
+  });
+  r.domElement.addEventListener('pointerleave', () => { tip.hidden = true; gewezen = null; });
+  r.domElement.addEventListener('click', e => {
+    const m = raak(e);
+    if (smal() && !zoomAan) { if (m && m.userData.actie !== 'deur') { zoom(true); return; } }
+    else if (smal() && zoomAan && (!m || m.userData.actie === 'deur')) { zoom(false); if (!m) return; }
+    if (!m) return;
+    doe(m.userData.actie); druk(m);
+  });
+  const panPunt = new THREE.Vector3(), voor = new THREE.Vector3(), camBasis = new THREE.Vector3(), camZoom = new THREE.Vector3(), kijk = new THREE.Vector3(), kijkBasis = new THREE.Vector3(0, -0.15, 0);
+  let zoomNu = 0;
 
   let mx = 0, my = 0;
   addEventListener('pointermove', e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
   const maat = () => { const b = vak.clientWidth, h = vak.clientHeight; if (!b || !h) return; r.setSize(b, h, false); cam.aspect = b / h; cam.updateProjectionMatrix(); };
   new ResizeObserver(maat).observe(vak); maat();
+  rij.classList.add('achter-3d'); document.getElementById('mw-hint').hidden = false;
   await document.fonts.load('64px DSEG7').catch(() => {}); meld();
 
-  let zichtbaar = false, draai = 0, licht = 0, deurV = 0;
+  let zichtbaar = false, draai = 0, licht = 0, deurV = 0, opzij = 0;
   new IntersectionObserver(x => { zichtbaar = x[0].isIntersecting; }).observe(vak);
   const klokje = new THREE.Clock();
   r.setAnimationLoop(() => {
     if (!zichtbaar) return;
-    const dt = Math.min(klokje.getDelta(), 0.05), [, snel, kleur, bpm] = STANDEN[mw.stand];
+    const dt = Math.min(klokje.getDelta(), 0.05), [, snel, kleur] = STANDEN[mw.stand];
     draai += ((mw.loopt ? snel : 0) - draai) * Math.min(1, dt * 3);
     plaat.rotation.y += draai * dt;
     licht += (((mw.loopt || mw.deurOpen) ? 1 : 0) - licht) * Math.min(1, dt * 6);
     binnenLicht.color.setHex(mw.loopt ? kleur : 0xfff0dc); binnenLicht.intensity = licht * 7;
     raam.material.opacity = licht * 0.5;               // het gaatjesraster licht op als de oven aan is
     raam.material.color.setHex(mw.loopt ? 0xffc89a : 0xf4efe6);
+    // deur open: magnetron schuift opzij en de camera gaat wat terug, zodat de deur niet uit beeld valt
+    const deurUit = Math.min(1, Math.max(0, -scharnier.rotation.y / 1.2)); opzij += (deurUit * 0.85 - opzij) * Math.min(1, dt * 6);
+    camBasis.set(0.5, 1.9, 9 + deurUit * 1.1);
+    zoomNu += ((zoomAan ? 1 : 0) - zoomNu) * Math.min(1, dt * (rustig ? 60 : 5));
+    magnetron.updateMatrixWorld(); panPunt.set(px, 0.02, F).applyMatrix4(magnetron.matrixWorld); voor.set(0, 0, 1).applyQuaternion(magnetron.quaternion);
+    camZoom.copy(panPunt).addScaledVector(voor, 4.6); camZoom.y += 0.25;
+    cam.position.lerpVectors(camBasis, camZoom, zoomNu); kijk.lerpVectors(kijkBasis, panPunt, zoomNu); cam.lookAt(kijk);
+    klikbaar.forEach(k => { if (k.userData.z !== undefined && k !== gewezen && k.position.z < k.userData.z - 0.001 && k.position.z > k.userData.z - 0.02) k.position.z = k.userData.z; });
+    if (gewezen && gewezen.userData.z !== undefined && gewezen.position.z === gewezen.userData.z) gewezen.position.z = gewezen.userData.z - 0.012;
     const sindsKlap = mw.klapOp ? (performance.now() - mw.klapOp) / 1000 : 9, klapt = sindsKlap < 1.2 && !rustig;
     if (klapt) {
       // deur knalt open: harde veer met een beetje terugslag
       deurV = (deurV ?? 0) + ((-1.35 - scharnier.rotation.y) * 260 - deurV * 9) * dt; scharnier.rotation.y = Math.max(-1.55, scharnier.rotation.y + deurV * dt);
-      const schok = Math.exp(-sindsKlap * 5); magnetron.position.set((Math.random() - 0.5) * 0.12 * schok, (Math.random() - 0.5) * 0.08 * schok, 0);
+      const schok = Math.exp(-sindsKlap * 5); magnetron.position.set(opzij + (Math.random() - 0.5) * 0.12 * schok, (Math.random() - 0.5) * 0.08 * schok, 0);
       plaat.position.y = 0.05 + Math.max(0, Math.sin(Math.min(1, sindsKlap / 0.45) * Math.PI)) * 0.35;
     } else {
-      deurV = 0; magnetron.position.set(0, 0, 0); plaat.position.y = 0.05;
+      deurV = 0; magnetron.position.set(opzij, 0, 0); plaat.position.y = 0.05;
       scharnier.rotation.y += ((mw.deurOpen ? -1.2 : 0) - scharnier.rotation.y) * Math.min(1, dt * 8);
     }
-    const interval = 60000 / bpm, fase = mw.loopt && !rustig ? ((performance.now() - (mw.beatStart || 0)) % interval) / interval : 1, pomp = mw.loopt && !rustig ? Math.exp(-fase * 7) : 0;
+    const pomp = rustig ? 0 : geluid.niveau();
     grill.scale.setScalar(1 + pomp * 0.05); grill.position.z = pomp * 0.03;
     puntjes.forEach((p, i) => p.material.color.setHex(i <= mw.stand ? 0xff2a1a : 0x3a1010));
-    if (!rustig) { magnetron.rotation.y += ((-0.55 + mx * 0.4) - magnetron.rotation.y) * 0.06; magnetron.rotation.x += ((0.04 + my * 0.12) - magnetron.rotation.x) * 0.06; }
+    const kantel = rustig || zoomAan ? 0 : 1; { magnetron.rotation.y += ((-0.55 + mx * 0.4 * kantel) - magnetron.rotation.y) * 0.06; magnetron.rotation.x += ((0.04 + my * 0.12 * kantel) - magnetron.rotation.x) * 0.06; }
     r.render(scene, cam);
   });
 })();
