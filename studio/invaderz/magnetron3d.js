@@ -13,7 +13,8 @@ const STANDEN = [
     reserve: { titel: 'RAZORBLADE', wie: 'Invaderz & EQUAL2', mp3: SPOT + '598594c4d714205fdb90bf048c15c05ce79165f5', drop: 3.37, link: 'https://open.spotify.com/track/2EJqJeQ3o19AVek3gmtva0' } }],
   ['Microwave', 3.6, 0xff4a1c, { titel: 'TURN ON THE MICROWAVE', wie: 'Opgekonkerd, EQUAL2 & Invaderz', sc: SCURL + 'turn-on-the-microwave', drop: 49.65, duur: 158.446, golf: 'https://wave.sndcdn.com/cz1IIiHusEn5_m.json',
     reserve: { titel: 'TURN ON THE MICROWAVE', wie: 'Opgekonkerd, EQUAL2 & Invaderz', mp3: SPOT + '9ce574735d39f66250ab25e397977fdcef928ef0', drop: 9.97, link: 'https://open.spotify.com/track/5viyUZt4ff4M0UGjEV7OXI' } }],
-  ['Zaag', 5.2, 0xffc13a, { titel: 'Techno Bass (Techno Zaag Edit)', wie: 'Sparkz, Invaderz & Inswennity', sc: SCURL + 'sparkz-techno-bass-invaderz-x-inswennity-techno-zaag-edit-inswennity-2024-live-edit-new-wave-2025-re-edit', drop: 29.97, duur: 94.546, golf: 'https://wave.sndcdn.com/RSQaJngnF0Zf_m.json',
+  // Bouncezaag staat niet volledig op SoundCloud, dus hier het fragment van Spotify (de drop valt ook op 0:00)
+  ['Zaag', 5.2, 0xffc13a, { titel: 'Bouncezaag', wie: 'Opgekonkerd, Invaderz & Gezellige Uptempo',
     reserve: { titel: 'Bouncezaag', wie: 'Opgekonkerd, Invaderz & Gezellige Uptempo', mp3: SPOT + '550cfcc493a8400260a10a2135c6f2033bd7629d', drop: 10.3, link: 'https://open.spotify.com/track/6ZsbW6hPDufPTKIQMEK2Tp' } }],
 ];
 
@@ -166,7 +167,7 @@ const geluid = (() => {
     piep: () => { toon(1760, 0.07); if (eersteKlik && mw.geluid) { eersteKlik = false; fragment.ontgrendel(); } },
     ding: () => { if (ctx) ding(); },
     speelt: () => sc.speelt || fragment.speelt,
-    niveau: () => sc.mislukt ? fragment.niveau() : sc.niveau(STANDEN[mw.stand][3]),
+    niveau: () => sc.mislukt || !STANDEN[mw.stand][3].sc ? fragment.niveau() : sc.niveau(STANDEN[mw.stand][3]),
     // zet het geluid goed bij de stand van de magnetron
     zet() {
       const nr = STANDEN[mw.stand][3];
@@ -176,7 +177,8 @@ const geluid = (() => {
       zeker();
       const over = mw.tijd - (performance.now() - mw.tikOp) / 1000;
       clearTimeout(wacht);
-      if (!sc.mislukt) {
+      if (!sc.mislukt && nr.sc) {
+        fragment.pauze(); sc.laatZien(true);
         const vanaf = nr.drop - over;
         if (vanaf < 0) { sc.pauze(); bromAan(true); toonNu(nr, 'sc'); wacht = setTimeout(() => geluid.zet(), -vanaf * 1000); return; }
         bromAan(false); toonNu(nr, 'sc');
@@ -184,7 +186,7 @@ const geluid = (() => {
         return;
       }
       // reserve: het fragment van Spotify
-      sc.laatZien(false);
+      sc.pauze(); sc.laatZien(false);
       const r = nr.reserve;
       if (!fragment.speel(r, over)) { fragment.pauze(); bromAan(true); toonNu(r, 'spotify'); wacht = setTimeout(() => geluid.zet(), (over - r.drop) * 1000); return; }
       bromAan(false); toonNu(r, 'spotify');
