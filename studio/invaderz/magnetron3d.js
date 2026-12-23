@@ -16,6 +16,7 @@ let klok = null;
 function tik() {
   if (mw.tijd > 0) mw.tijd--;
   if (mw.tijd === 0) { klaar(); return; }
+  if (mw.tijd === 4 && !mw.intro) geluid.opbouw(4);
   meld();
 }
 function start() {
@@ -31,7 +32,7 @@ function stop() {
   meld();
 }
 function klaar() {
-  clearInterval(klok); mw.loopt = false; mw.intro = false; mw.deurOpen = true; geluid.beat(false); geluid.ding();
+  clearInterval(klok); mw.loopt = false; mw.intro = false; mw.deurOpen = true; mw.klapOp = performance.now(); geluid.klap(); geluid.beat(false); setTimeout(geluid.ding, mw.intro ? 0 : 900);
   void plaatje.offsetWidth; plaatje.classList.add('ding');
   melding.textContent = 'Ding! The microwave is done.';
   meld(); mini.textContent = 'End'; led('End');
@@ -48,11 +49,46 @@ function doe(actie) { geluid.piep(); ACTIES[actie](); }
 
 // ---------- geluid: alleen na een klik, en altijd uit te zetten ----------
 const geluid = (() => {
-  let ctx = null, beatKlok = null, bus = null; const blijvend = [];
+  let ctx = null, beatKlok = null, bus = null, spanning = null; const blijvend = [];
   const zeker = () => { ctx ??= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; };
   const toon = (freq, duur, wanneer = 0, vol = 0.12) => { if (!mw.geluid) return; const c = zeker(), o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = freq; g.gain.setValueAtTime(vol, c.currentTime + wanneer); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + wanneer + duur); o.connect(g).connect(c.destination); o.start(c.currentTime + wanneer); o.stop(c.currentTime + wanneer + duur + 0.02); };
   return {
     piep: () => toon(1760, 0.07),
+    // opbouw: ruis-sweep omhoog, snare-roll die steeds sneller gaat, toon die omhoog trekt, filter op de muziek dicht
+    opbouw(sec) {
+      if (!ctx || !mw.geluid) return;
+      const c = ctx, t = c.currentTime, eind = t + sec, uit = c.createDynamicsCompressor(); uit.threshold.value = -8; uit.ratio.value = 10; uit.connect(c.destination);
+      if (spanning) { spanning.frequency.cancelScheduledValues(t); spanning.frequency.setValueAtTime(18000, t); spanning.frequency.exponentialRampToValueAtTime(380, eind); spanning.Q.setValueAtTime(1, t); spanning.Q.linearRampToValueAtTime(9, eind); }
+      const lengte = c.sampleRate * sec, buf = c.createBuffer(1, lengte, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < lengte; i++) d[i] = Math.random() * 2 - 1;
+      const n = c.createBufferSource(), bp = c.createBiquadFilter(), ng = c.createGain(); n.buffer = buf; bp.type = 'bandpass'; bp.Q.value = 3; bp.frequency.setValueAtTime(300, t); bp.frequency.exponentialRampToValueAtTime(9000, eind);
+      ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(0.22, eind - 0.05); ng.gain.exponentialRampToValueAtTime(0.0001, eind);
+      n.connect(bp).connect(ng).connect(uit); n.start(t); n.stop(eind);
+      const o = c.createOscillator(), og = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(1760, eind);
+      og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.05, eind - 0.05); og.gain.exponentialRampToValueAtTime(0.0001, eind); o.connect(og).connect(uit); o.start(t); o.stop(eind);
+      // snare-roll: eerst achtsten, dan zestienden, dan tweeëndertigsten
+      const bpm = STANDEN[mw.stand][3], tel = 60 / bpm; let tt = t;
+      while (tt < eind - 0.02) {
+        const deel = (tt - t) / sec, stapje = deel < 0.5 ? tel / 2 : deel < 0.8 ? tel / 4 : tel / 8;
+        const sn = c.createBufferSource(), hp = c.createBiquadFilter(), sg = c.createGain(); sn.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 1200 + deel * 2500;
+        sg.gain.setValueAtTime(0.06 + deel * 0.22, tt); sg.gain.exponentialRampToValueAtTime(0.0001, tt + 0.08); sn.connect(hp).connect(sg).connect(uit); sn.start(tt, Math.random() * (sec - 0.2)); sn.stop(tt + 0.09);
+        tt += stapje;
+      }
+    },
+    // de klap op nul: sub-boem, crash en één vervormde drop-klap in de stijl van de stand
+    klap() {
+      if (!ctx || !mw.geluid) return;
+      const c = ctx, t = c.currentTime + 0.01, grond = STANDEN[mw.stand][4], uit = c.createDynamicsCompressor(); uit.threshold.value = -6; uit.ratio.value = 14; uit.attack.value = 0.001; uit.connect(c.destination);
+      const vervorm = k => { const n = 2048, curve = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / n * 2 - 1; curve[i] = (1 + k) * x / (1 + k * Math.abs(x)); } const w = c.createWaveShaper(); w.curve = curve; w.oversample = '4x'; return w; };
+      const boem = c.createOscillator(), bg = c.createGain(), bw = vervorm(12); boem.type = 'sine'; boem.frequency.setValueAtTime(220, t); boem.frequency.exponentialRampToValueAtTime(grond, t + 0.12); boem.frequency.exponentialRampToValueAtTime(grond * 0.6, t + 1.6);
+      bg.gain.setValueAtTime(1, t); bg.gain.setValueAtTime(1, t + 0.25); bg.gain.exponentialRampToValueAtTime(0.35, t + 0.9); bg.gain.exponentialRampToValueAtTime(0.0001, t + 2.2); boem.connect(bw).connect(bg).connect(uit); boem.start(t); boem.stop(t + 2.3);
+      const len = c.sampleRate * 2.2, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      const cr = c.createBufferSource(), hp = c.createBiquadFilter(), cg = c.createGain(); cr.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 3000; cg.gain.value = 0.35; cr.connect(hp).connect(cg).connect(uit); cr.start(t);
+      // drop-klap: kort, vies en hard, met de lead van de stand erbovenop
+      const lead = c.createOscillator(), l2 = c.createOscillator(), lw = vervorm(200), lf = c.createBiquadFilter(), lg = c.createGain(), stijl = STANDEN[mw.stand][0];
+      lead.type = l2.type = 'sawtooth'; lead.frequency.setValueAtTime(grond * (stijl === 'Zaag' ? 14 : stijl === 'Microwave' ? 24 : 8), t); lead.frequency.exponentialRampToValueAtTime(grond * 4, t + 0.6); l2.frequency.value = grond * 2;
+      lf.type = 'lowpass'; lf.frequency.setValueAtTime(6000, t); lf.frequency.exponentialRampToValueAtTime(300, t + 0.9); lg.gain.setValueAtTime(0.32, t); lg.gain.exponentialRampToValueAtTime(0.0001, t + 1);
+      lead.connect(lw); l2.connect(lw); lw.connect(lf).connect(lg).connect(uit); lead.start(t); l2.start(t); lead.stop(t + 1.05); l2.stop(t + 1.05);
+    },
     ding: () => { if (!ctx) return; for (let i = 0; i < 3; i++) toon(1320, 0.28, i * 0.42, 0.15); },
     // kleine drumcomputer: per stand het geluid van dat genre, live gemaakt (geen opnames)
     beat(aan) {
@@ -63,7 +99,8 @@ const geluid = (() => {
       // eigen uitgang met een limiter, zodat het hard klinkt maar nooit kraakt
       bus = c.createGain(); bus.gain.value = 0.5;
       const lim = c.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.12;
-      bus.connect(lim).connect(c.destination);
+      spanning = c.createBiquadFilter(); spanning.type = 'lowpass'; spanning.frequency.value = 18000; spanning.Q.value = 1;
+      bus.connect(spanning).connect(lim).connect(c.destination);
       const ruis = (() => { const b = c.createBuffer(1, c.sampleRate * 0.5, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })();
       const vervorm = k => { const n = 2048, curve = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / n * 2 - 1; curve[i] = (1 + k) * x / (1 + k * Math.abs(x)); } const w = c.createWaveShaper(); w.curve = curve; w.oversample = '4x'; return w; };
       const env = (g, t, piek, aanval, uit) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(piek, t + aanval); g.gain.exponentialRampToValueAtTime(0.0001, t + uit); };
@@ -290,7 +327,7 @@ let led = () => {};
   schaduw.rotation.x = -Math.PI / 2; magnetron.add(schaduw);
   // sticker bovenop
   const sticker = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.38), new THREE.MeshStandardMaterial({ map: doekTex(640, 160, (c, b, h) => { c.fillStyle = '#ff4a1c'; c.beginPath(); c.roundRect(4, 4, b - 8, h - 8, 18); c.fill(); c.fillStyle = '#160500'; c.font = '900 76px "Big Shoulders Display", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('TURN ON THE MICROWAVE', b / 2, h / 2 + 4); }), transparent: true, roughness: 0.85 }));
-  sticker.rotation.set(-Math.PI / 2, 0, Math.PI + 0.08); sticker.position.set(-0.55, H / 2 + 0.003, 0.35); magnetron.add(sticker);
+  sticker.rotation.set(-Math.PI / 2, 0, 0.08); sticker.position.set(-0.55, H / 2 + 0.003, 0.35); magnetron.add(sticker);
   magnetron.rotation.set(0.04, -0.55, 0);
 
   // klikken op de 3D-knoppen
@@ -305,7 +342,7 @@ let led = () => {};
   new ResizeObserver(maat).observe(vak); maat();
   await document.fonts.load('64px DSEG7').catch(() => {}); meld();
 
-  let zichtbaar = false, draai = 0, licht = 0;
+  let zichtbaar = false, draai = 0, licht = 0, deurV = 0;
   new IntersectionObserver(x => { zichtbaar = x[0].isIntersecting; }).observe(vak);
   const klokje = new THREE.Clock();
   r.setAnimationLoop(() => {
@@ -317,7 +354,16 @@ let led = () => {};
     binnenLicht.color.setHex(mw.loopt ? kleur : 0xfff0dc); binnenLicht.intensity = licht * 7;
     raam.material.opacity = licht * 0.5;               // het gaatjesraster licht op als de oven aan is
     raam.material.color.setHex(mw.loopt ? 0xffc89a : 0xf4efe6);
-    scharnier.rotation.y += ((mw.deurOpen ? -1.2 : 0) - scharnier.rotation.y) * Math.min(1, dt * 8);
+    const sindsKlap = mw.klapOp ? (performance.now() - mw.klapOp) / 1000 : 9, klapt = sindsKlap < 1.2 && !rustig;
+    if (klapt) {
+      // deur knalt open: harde veer met een beetje terugslag
+      deurV = (deurV ?? 0) + ((-1.35 - scharnier.rotation.y) * 260 - deurV * 9) * dt; scharnier.rotation.y = Math.max(-1.55, scharnier.rotation.y + deurV * dt);
+      const schok = Math.exp(-sindsKlap * 5); magnetron.position.set((Math.random() - 0.5) * 0.12 * schok, (Math.random() - 0.5) * 0.08 * schok, 0);
+      plaat.position.y = 0.05 + Math.max(0, Math.sin(Math.min(1, sindsKlap / 0.45) * Math.PI)) * 0.35;
+    } else {
+      deurV = 0; magnetron.position.set(0, 0, 0); plaat.position.y = 0.05;
+      scharnier.rotation.y += ((mw.deurOpen ? -1.2 : 0) - scharnier.rotation.y) * Math.min(1, dt * 8);
+    }
     const interval = 60000 / bpm, fase = mw.loopt && !rustig ? ((performance.now() - (mw.beatStart || 0)) % interval) / interval : 1, pomp = mw.loopt && !rustig ? Math.exp(-fase * 7) : 0;
     grill.scale.setScalar(1 + pomp * 0.05); grill.position.z = pomp * 0.03;
     puntjes.forEach((p, i) => p.material.color.setHex(i <= mw.stand ? 0xff2a1a : 0x3a1010));
