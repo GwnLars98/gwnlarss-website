@@ -3,8 +3,10 @@
 // Zonder WebGL blijft de knoppenrij gewoon werken, alleen zonder 3D.
 const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mini = document.getElementById('mini'), plaatje = document.getElementById('plaatje'), melding = document.getElementById('mw-melding');
-// [naam, draaisnelheid plaat, kleur binnenlicht, bpm]
-const STANDEN = [['Uptempo', 2.4, 0xff8a4a, 200], ['Microwave', 3.6, 0xff4a1c, 180], ['Zaag', 5.2, 0xffc13a, 220]];
+// [naam, draaisnelheid plaat, kleur binnenlicht, bpm, grondtoon in Hz]
+// tempo en toon gemeten in zijn eigen nummers: uptempo (WHIPLASH, Bound By Noise, SLOW MUSIC) rond 195 BPM in F,
+// TURN ON THE MICROWAVE rond 150 BPM in E, Bouncezaag rond 165 BPM in G
+const STANDEN = [['Uptempo', 2.4, 0xff8a4a, 195, 43.65], ['Microwave', 3.6, 0xff4a1c, 150, 41.2], ['Zaag', 5.2, 0xffc13a, 165, 49]];
 
 // ---------- de magnetron zelf: tijd, stand, deur ----------
 const mw = { tijd: 0, loopt: false, deurOpen: rustig, stand: 1, geluid: true, intro: false };
@@ -46,31 +48,110 @@ function doe(actie) { geluid.piep(); ACTIES[actie](); }
 
 // ---------- geluid: alleen na een klik, en altijd uit te zetten ----------
 const geluid = (() => {
-  let ctx = null, beatKlok = null;
+  let ctx = null, beatKlok = null, bus = null; const blijvend = [];
   const zeker = () => { ctx ??= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; };
   const toon = (freq, duur, wanneer = 0, vol = 0.12) => { if (!mw.geluid) return; const c = zeker(), o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = freq; g.gain.setValueAtTime(vol, c.currentTime + wanneer); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + wanneer + duur); o.connect(g).connect(c.destination); o.start(c.currentTime + wanneer); o.stop(c.currentTime + wanneer + duur + 0.02); };
   return {
     piep: () => toon(1760, 0.07),
     ding: () => { if (!ctx) return; for (let i = 0; i < 3; i++) toon(1320, 0.28, i * 0.42, 0.15); },
-    // punchless sub-beat: geen klap, alleen een zware sub die omlaag glijdt; bij Zaag komt er een zaag-synth bij
+    // kleine drumcomputer: per stand het geluid van dat genre, live gemaakt (geen opnames)
     beat(aan) {
       clearInterval(beatKlok); beatKlok = null;
+      if (bus) { const b = bus, vast = blijvend.splice(0); b.gain.setTargetAtTime(0, ctx.currentTime, 0.03); setTimeout(() => { vast.forEach(o => { try { o.stop(); } catch {} }); b.disconnect(); }, 400); bus = null; }
       if (!aan || !mw.geluid || !ctx) return;
-      let tel = 0;
-      const sub = () => {
-        const c = ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
-        o.type = 'sine'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.22);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.025); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
-        o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.45);
-        if (STANDEN[mw.stand][0] === 'Zaag' && tel % 2) {
-          const z = c.createOscillator(), f = c.createBiquadFilter(), zg = c.createGain();
-          z.type = 'sawtooth'; z.frequency.setValueAtTime(170, t + 0.08); z.frequency.exponentialRampToValueAtTime(85, t + 0.26);
-          f.type = 'lowpass'; f.frequency.value = 1500; zg.gain.setValueAtTime(0.06, t + 0.08); zg.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
-          z.connect(f).connect(zg).connect(c.destination); z.start(t + 0.08); z.stop(t + 0.3);
-        }
-        tel++;
+      const c = ctx, [stijl, , , bpm, grond] = STANDEN[mw.stand], stap = 60 / bpm / 4;
+      // eigen uitgang met een limiter, zodat het hard klinkt maar nooit kraakt
+      bus = c.createGain(); bus.gain.value = 0.5;
+      const lim = c.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.12;
+      bus.connect(lim).connect(c.destination);
+      const ruis = (() => { const b = c.createBuffer(1, c.sampleRate * 0.5, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })();
+      const vervorm = k => { const n = 2048, curve = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / n * 2 - 1; curve[i] = (1 + k) * x / (1 + k * Math.abs(x)); } const w = c.createWaveShaper(); w.curve = curve; w.oversample = '4x'; return w; };
+      const env = (g, t, piek, aanval, uit) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(piek, t + aanval); g.gain.exponentialRampToValueAtTime(0.0001, t + uit); };
+
+      // harde uptempo-kick: klik, pitch die omlaag duikt, flink vervormd
+      const kick = (t, hard = 1) => {
+        const o = c.createOscillator(), g = c.createGain(), w = vervorm(60 * hard), f = c.createBiquadFilter();
+        o.type = 'sine'; o.frequency.setValueAtTime(330, t); o.frequency.exponentialRampToValueAtTime(grond * 1.25, t + 0.06); o.frequency.exponentialRampToValueAtTime(grond, t + 0.25);
+        f.type = 'lowpass'; f.frequency.value = 3200; env(g, t, 0.9 * hard, 0.002, 0.26);
+        o.connect(w).connect(f).connect(g).connect(bus); o.start(t); o.stop(t + 0.3);
+        const n = c.createBufferSource(), ng = c.createGain(), hp = c.createBiquadFilter(); n.buffer = ruis; hp.type = 'highpass'; hp.frequency.value = 2500; env(ng, t, 0.35 * hard, 0.001, 0.02);
+        n.connect(hp).connect(ng).connect(bus); n.start(t); n.stop(t + 0.03);
       };
-      sub(); beatKlok = setInterval(sub, 60000 / STANDEN[mw.stand][3]);
+      // microwave: één doorlopende sub op de grondtoon die per tel aanzwelt (geen kick, zoals in TURN ON THE MICROWAVE)
+      let subGain = null;
+      if (stijl === 'Microwave') {
+        const o = c.createOscillator(), o2 = c.createOscillator(), w = vervorm(4), lp = c.createBiquadFilter(); subGain = c.createGain(); subGain.gain.value = 0.0001;
+        o.type = 'sine'; o.frequency.value = grond; o2.type = 'triangle'; o2.frequency.value = grond * 2; const g2 = c.createGain(); g2.gain.value = 0.25;
+        lp.type = 'lowpass'; lp.frequency.value = 180; o.connect(w); o2.connect(g2).connect(w); w.connect(lp).connect(subGain).connect(bus); o.start(); o2.start(); blijvend.push(o, o2);
+      }
+      const zwel = t => { const g = subGain.gain; g.setTargetAtTime(0.04, t, 0.008); g.setTargetAtTime(0.32, t + stap * 0.6, stap * 0.9); };
+      // u-screech: buigt omlaag en weer omhoog
+      const uScreech = (t, lang) => {
+        const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), w = vervorm(25);
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(grond * 32, t); o.frequency.exponentialRampToValueAtTime(grond * 12, t + lang * 0.5); o.frequency.exponentialRampToValueAtTime(grond * 32, t + lang);
+        f.type = 'bandpass'; f.Q.value = 7; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(900, t + lang * 0.5); f.frequency.exponentialRampToValueAtTime(2600, t + lang);
+        env(g, t, 0.13, 0.03, lang); o.connect(w).connect(f).connect(g).connect(bus); o.start(t); o.stop(t + lang + 0.02);
+      };
+      // zaag: lead die op en neer glijdt, als zagen (de schuine strepen in Bouncezaag)
+      const zaagHaal = (t, lang, omhoog) => {
+        const o = c.createOscillator(), o2 = c.createOscillator(), w = vervorm(300), f = c.createBiquadFilter(), g = c.createGain(), [a, b] = omhoog ? [grond * 6, grond * 14] : [grond * 14, grond * 6];
+        o.type = o2.type = 'sawtooth'; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + lang); o2.frequency.setValueAtTime(a * 1.01, t); o2.frequency.exponentialRampToValueAtTime(b * 1.01, t + lang);
+        f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(a * 3, t); f.frequency.exponentialRampToValueAtTime(b * 3, t + lang);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.17, t + 0.01); g.gain.setValueAtTime(0.17, t + lang * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + lang);
+        o.connect(w); o2.connect(w); w.connect(f).connect(g).connect(bus); o.start(t); o2.start(t); o.stop(t + lang + 0.01); o2.stop(t + lang + 0.01);
+      };
+      const sub = t => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(41, t + 0.2); env(g, t, 0.85, 0.03, stap * 3.6); o.connect(g).connect(bus); o.start(t); o.stop(t + stap * 4); };
+      // brullende bas: twee ontstemde saws, vervormd, filter dat open en dicht gaat
+      const roar = (t, lang, toon = 55) => {
+        const g = c.createGain(), f = c.createBiquadFilter(), w = vervorm(30);
+        f.type = 'lowpass'; f.Q.value = 6; f.frequency.setValueAtTime(260, t); f.frequency.exponentialRampToValueAtTime(1900, t + lang * 0.45); f.frequency.exponentialRampToValueAtTime(320, t + lang);
+        env(g, t, 0.28, 0.01, lang);
+        for (const d of [0, 7]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = toon; o.detune.value = d * 3; o.connect(w); o.start(t); o.stop(t + lang + 0.02); }
+        w.connect(f).connect(g).connect(bus);
+      };
+      // screech: hoge, krijsende lead die omhoog en omlaag buigt
+      const screech = (t, lang) => {
+        const o = c.createOscillator(), lfo = c.createOscillator(), diepte = c.createGain(), f = c.createBiquadFilter(), g = c.createGain(), w = vervorm(20);
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(660, t); o.frequency.exponentialRampToValueAtTime(1480, t + lang * 0.6); o.frequency.exponentialRampToValueAtTime(880, t + lang);
+        lfo.frequency.value = 9; diepte.gain.value = 40; lfo.connect(diepte).connect(o.frequency);
+        f.type = 'bandpass'; f.Q.value = 9; f.frequency.setValueAtTime(1200, t); f.frequency.exponentialRampToValueAtTime(3200, t + lang);
+        env(g, t, 0.16, 0.02, lang); o.connect(w).connect(f).connect(g).connect(bus);
+        o.start(t); lfo.start(t); o.stop(t + lang + 0.02); lfo.stop(t + lang + 0.02);
+      };
+      // zaag: extreem vervormde saw-bas, kort afgekapt, als een kettingzaag
+      const zaag = (t, toon, lang) => {
+        const o = c.createOscillator(), o2 = c.createOscillator(), w = vervorm(400), f = c.createBiquadFilter(), g = c.createGain();
+        o.type = o2.type = 'sawtooth'; o.frequency.setValueAtTime(toon * 1.5, t); o.frequency.exponentialRampToValueAtTime(toon, t + 0.03); o2.frequency.value = toon * 1.01;
+        f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(1400, t + lang);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.004); g.gain.setValueAtTime(0.22, t + lang * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + lang);
+        o.connect(w); o2.connect(w); w.connect(f).connect(g).connect(bus); o.start(t); o2.start(t); o.stop(t + lang + 0.01); o2.stop(t + lang + 0.01);
+      };
+      const hat = (t, vol = 0.12) => { const n = c.createBufferSource(), g = c.createGain(), hp = c.createBiquadFilter(); n.buffer = ruis; hp.type = 'highpass'; hp.frequency.value = 8000; env(g, t, vol, 0.001, 0.04); n.connect(hp).connect(g).connect(bus); n.start(t, Math.random() * 0.3); n.stop(t + 0.05); };
+
+      // patronen per stap (16 stappen per maat)
+      const speel = (s, t) => {
+        const maat = Math.floor(s / 16), i = s % 16;
+        if (stijl === 'Uptempo') {
+          if (i % 4 === 0) kick(t, 1);
+          if (i % 4 === 2) hat(t, 0.14);
+          if (i % 2 === 1) hat(t, 0.05);
+          if (maat % 2 === 1 && i === 8) screech(t, stap * 6);
+          if (i % 4 === 2) roar(t, stap * 1.2, grond * 2);
+        } else if (stijl === 'Microwave') {
+          if (i % 4 === 0) zwel(t);
+          if (i % 4 === 2) hat(t, 0.05);
+          if (maat % 2 === 1 && i === 0) uScreech(t, stap * 8);
+          if (maat % 4 === 3 && i === 8) uScreech(t, stap * 6);
+        } else {
+          if (i % 4 === 0) kick(t, 0.8);
+          if (i % 2 === 0) zaagHaal(t + stap * 0.05, stap * 1.9, (i / 2) % 2 === 0);
+          if (i % 4 === 2) hat(t, 0.09);
+        }
+      };
+      // planner met vooruitkijken, zodat de maat strak blijft
+      let volgende = c.currentTime + 0.05, s = 0;
+      mw.beatStart = performance.now() + 50;
+      beatKlok = setInterval(() => { while (volgende < c.currentTime + 0.12) { speel(s, volgende); volgende += stap; s++; } }, 25);
     },
   };
 })();
