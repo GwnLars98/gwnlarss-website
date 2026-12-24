@@ -14,7 +14,10 @@ const STANDEN = [
   ['Microwave', 3.6, 0xff4a1c, { titel: 'TURN ON THE MICROWAVE', wie: 'Opgekonkerd, EQUAL2 & Invaderz', sc: SCURL + 'turn-on-the-microwave', drop: 49.65, duur: 158.446, golf: 'https://wave.sndcdn.com/cz1IIiHusEn5_m.json',
     reserve: { titel: 'TURN ON THE MICROWAVE', wie: 'Opgekonkerd, EQUAL2 & Invaderz', mp3: SPOT + '9ce574735d39f66250ab25e397977fdcef928ef0', drop: 9.97, link: 'https://open.spotify.com/track/5viyUZt4ff4M0UGjEV7OXI' } }],
   // Bouncezaag staat niet volledig op SoundCloud, dus hier het fragment van Spotify (de drop valt ook op 0:00)
-  ['Zaag', 5.2, 0xffc13a, { titel: 'Bouncezaag', wie: 'Opgekonkerd, Invaderz & Gezellige Uptempo',
+  ['Bouncezaag', 5.2, 0xffc13a, { titel: 'Bouncezaag', wie: 'Opgekonkerd, Invaderz & Gezellige Uptempo',
+    reserve: { titel: 'Bouncezaag', wie: 'Opgekonkerd, Invaderz & Gezellige Uptempo', mp3: SPOT + '550cfcc493a8400260a10a2135c6f2033bd7629d', drop: 10.3, link: 'https://open.spotify.com/track/6ZsbW6hPDufPTKIQMEK2Tp' } }],
+  // de snelste stand: Technozaag, volledig via SoundCloud (reserve: het Bouncezaag-fragment)
+  ['Technozaag', 6.6, 0xf2ead8, { titel: 'Techno Bass (Techno Zaag Edit)', wie: 'Sparkz, Invaderz & Inswennity', sc: SCURL + 'sparkz-techno-bass-invaderz-x-inswennity-techno-zaag-edit-inswennity-2024-live-edit-new-wave-2025-re-edit', drop: 29.97, duur: 94.546, golf: 'https://wave.sndcdn.com/RSQaJngnF0Zf_m.json',
     reserve: { titel: 'Bouncezaag', wie: 'Opgekonkerd, Invaderz & Gezellige Uptempo', mp3: SPOT + '550cfcc493a8400260a10a2135c6f2033bd7629d', drop: 10.3, link: 'https://open.spotify.com/track/6ZsbW6hPDufPTKIQMEK2Tp' } }],
 ];
 
@@ -58,7 +61,7 @@ const ACTIES = {
   stop, start: () => { if (mw.loopt) { mw.intro = false; mw.tijd = Math.min(599, mw.tijd + 30); meld(); } else { mw.intro = false; start(); } },
   deur: () => { if (mw.loopt) stop(); mw.deurOpen = !mw.deurOpen; mw.naDrop = false; meld(); },
 };
-function doe(actie) { geluid.piep(); ACTIES[actie](); }
+function doe(actie) { geluid.piep(actie === 'deur'); ACTIES[actie](); }   // de deurknop piept niet, die klikt de deur open
 
 // ---------- geluid: alleen na een klik, en altijd uit te zetten ----------
 // Muziek = het volledige nummer via de SoundCloud-speler onder de magnetron. Is de tijd langer dan het stuk voor de drop,
@@ -67,10 +70,26 @@ const geluid = (() => {
   let ctx = null, brom = null, wacht = null, fade = null;
   const zeker = () => { if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { ctx = null; } } if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; };
   const toon = (freq, duur, wanneer = 0, vol = 0.12) => { if (!mw.geluid) return; const c = zeker(); if (!c) return; const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = freq; g.gain.setValueAtTime(vol, c.currentTime + wanneer); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + wanneer + duur); o.connect(g).connect(c.destination); o.start(c.currentTime + wanneer); o.stop(c.currentTime + wanneer + duur + 0.02); };
-  const ding = () => { for (let i = 0; i < 3; i++) toon(1320, 0.28, i * 0.42, 0.15); };
-  // het gewone brommen van een magnetron die aan staat: netbrom en een ventilator
+  // echte opnames van een magnetron (Freesound, CC0: 503571 van nickmaysoundmusic, de knop uit 668982 van vestibule-door): knop, deur open, deur dicht, klaar-piepen en het brommen.
+  // Ze worden meteen klaargezet (zonder geluid te maken), zodat ook de eerste klik al de echte piep geeft.
+  const buf = {};
+  try {
+    const los = new OfflineAudioContext(1, 1, 44100);
+    ['knop', 'deur-open', 'deur-dicht', 'klaar', 'brom'].forEach(n => fetch(new URL(`geluid/${n}.mp3`, import.meta.url)).then(r => r.arrayBuffer()).then(a => new Promise((ok, nee) => los.decodeAudioData(a, ok, nee))).then(b => { buf[n] = b; }).catch(() => {}));
+  } catch {}
+  const opname = (naam, vol) => {
+    if (!mw.geluid || !buf[naam]) return null; const c = zeker(); if (!c) return null;
+    const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf[naam]; g.gain.value = vol; s.connect(g).connect(c.destination); s.start(); return { s, g };
+  };
+  const ding = () => { if (!opname('klaar', 0.5)) for (let i = 0; i < 3; i++) toon(1320, 0.28, i * 0.42, 0.15); };
+  // het brommen van een magnetron die aan staat: de echte opname in een lus, anders zelf gemaakt
   const bromAan = aan => {
-    if (aan && !brom && ctx) {
+    if (aan && !brom && ctx && buf.brom) {
+      const c = ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = buf.brom; s.loop = true;
+      g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(0.7, c.currentTime + 0.25);
+      s.connect(g).connect(c.destination); s.start();
+      brom = { stop: () => { const t = c.currentTime; g.gain.setTargetAtTime(0.0001, t, 0.08); s.stop(t + 0.5); } };
+    } else if (aan && !brom && ctx) {
       const c = ctx, g = c.createGain(), o = c.createOscillator(), lp = c.createBiquadFilter(), n = c.createBufferSource(), nf = c.createBiquadFilter(), ng = c.createGain();
       const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       o.type = 'sawtooth'; o.frequency.value = 100; lp.type = 'lowpass'; lp.frequency.value = 260; n.buffer = b; n.loop = true; nf.type = 'bandpass'; nf.frequency.value = 700; nf.Q.value = 0.7; ng.gain.value = 0.25;
@@ -83,7 +102,7 @@ const geluid = (() => {
 
   // --- speler 1: SoundCloud, het volledige nummer ---
   const sc = (() => {
-    let widget = null, frame = null, klaar = null, huidig = '', speelt = false, mislukt = false, pos0 = 0, t0 = 0, gecorrigeerd = 0, golf = {}, wilSpelen = false, startTimer = null;
+    let widget = null, frame = null, klaar = null, huidig = '', speelt = false, mislukt = false, pos0 = 0, t0 = 0, gecorrigeerd = 0, sindsStart = 0, bijgesteld = false, golf = {}, wilSpelen = false, startTimer = null;
     const api = () => window.SC?.Widget ? Promise.resolve() : new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'https://w.soundcloud.com/player/api.js'; s.onload = ok; s.onerror = nee; document.head.append(s); });
     const maak = url => {
       if (klaar) return klaar;
@@ -94,11 +113,12 @@ const geluid = (() => {
         widget = window.SC.Widget(frame);
         const E = window.SC.Widget.Events;
         widget.bind(E.READY, () => ok());
-        widget.bind(E.PLAY, () => { speelt = true; clearTimeout(startTimer); });
+        widget.bind(E.PLAY, () => { if (!speelt) { sindsStart = performance.now(); bijgesteld = false; } speelt = true; clearTimeout(startTimer); });
         widget.bind(E.PAUSE, () => { speelt = false; });
         widget.bind(E.FINISH, () => { speelt = false; einde(); });
-        // houdt de klok en het nummer gelijk: wijkt het meer dan 0,2 s af, dan even bijzetten
-        widget.bind(E.PLAY_PROGRESS, p => { const echt = p.currentPosition / 1000, moet = pos0 + (performance.now() - t0) / 1000; if (wilSpelen && !mw.naDrop && Math.abs(echt - moet) > 0.2 && performance.now() - gecorrigeerd > 1500) { gecorrigeerd = performance.now(); widget.seekTo((moet + 0.12) * 1000); } });
+        // houdt de klok en het nummer gelijk. Het starten kost SoundCloud een paar tienden: dat wordt één keer bijgezet, 0,6 s na de start,
+        // als het nummer nog bijna stil is (zo hoor je geen sprong). Daarna alleen nog als hij echt hapert (meer dan 0,6 s ernaast).
+        widget.bind(E.PLAY_PROGRESS, p => { const echt = p.currentPosition / 1000, moet = pos0 + (performance.now() - t0) / 1000; if (wilSpelen && !mw.naDrop && performance.now() - sindsStart > 600 && (bijgesteld ? Math.abs(echt - moet) > 0.6 && performance.now() - gecorrigeerd > 5000 : (bijgesteld = true, Math.abs(echt - moet) > 0.12))) { gecorrigeerd = performance.now(); widget.seekTo((moet + 0.12) * 1000); } });
       })).catch(() => { mislukt = true; });
       return klaar;
     };
@@ -162,15 +182,17 @@ const geluid = (() => {
   })();
 
   const stil = () => { clearTimeout(wacht); sc.pauze(); fragment.pauze(); bromAan(false); };
-  let eersteKlik = true;
+  let eersteKlik = true, vorigeDeur = mw.deurOpen;
   return {
-    piep: () => { toon(1760, 0.07); if (eersteKlik && mw.geluid) { eersteKlik = false; fragment.ontgrendel(); } },
+    piep: (stil = false) => { if (!stil && !opname('knop', 0.45)) toon(1760, 0.07); if (eersteKlik && mw.geluid) { eersteKlik = false; fragment.ontgrendel(); } },
     ding: () => { if (ctx) ding(); },
     speelt: () => sc.speelt || fragment.speelt,
     niveau: () => sc.mislukt || !STANDEN[mw.stand][3].sc ? fragment.niveau() : sc.niveau(STANDEN[mw.stand][3]),
     // zet het geluid goed bij de stand van de magnetron
     zet() {
       const nr = STANDEN[mw.stand][3];
+      // de deur: klik open of dicht, alleen na een eerste klik (dan bestaat het geluid al)
+      if (mw.deurOpen !== vorigeDeur) { vorigeDeur = mw.deurOpen; if (ctx) opname(mw.deurOpen ? 'deur-open' : 'deur-dicht', 0.6); }
       if (!mw.geluid) { stil(); toonNu(null); return; }
       if (mw.naDrop) { bromAan(false); return; }       // na de drop: het nummer speelt helemaal uit
       if (!mw.loopt || mw.intro) { stil(); toonNu(null); return; }
@@ -309,8 +331,8 @@ let led = () => {};
   magnetron.add(zet(rond(0.5, 0.26, 0.03, 0.02, ZWART_GLAS), px, 0.74, F + 0.005));
   magnetron.add(zet(new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.19), new THREE.MeshBasicMaterial({ map: ledTex, transparent: true })), px, 0.74, F + 0.022));
   led = tekst => { const c = ledDoek.getContext('2d'); c.clearRect(0, 0, 256, 112); c.font = '64px DSEG7, monospace'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillStyle = '#ff2a1a'; c.fillText(tekst, 236, 58); ledTex.needsUpdate = true; };
-  // drie led-puntjes voor de stand
-  const puntjes = [0, 1, 2].map(i => zet(new THREE.Mesh(new THREE.CircleGeometry(0.016, 12), new THREE.MeshBasicMaterial({ color: 0x3a1010 })), px - 0.18 + i * 0.04, 0.6, F + 0.024));
+  // vier led-puntjes voor de stand
+  const puntjes = [0, 1, 2, 3].map(i => zet(new THREE.Mesh(new THREE.CircleGeometry(0.016, 12), new THREE.MeshBasicMaterial({ color: 0x3a1010 })), px - 0.18 + i * 0.04, 0.6, F + 0.024));
   puntjes.forEach(p => magnetron.add(p));
 
   const klikbaar = [];
