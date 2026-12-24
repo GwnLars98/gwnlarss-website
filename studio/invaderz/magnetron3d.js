@@ -255,22 +255,32 @@ let led = () => {};
   let r;
   try { r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { vak.remove(); return; }
   r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.outputColorSpace = THREE.SRGBColorSpace;
-  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.25;
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
   vak.append(r.domElement);
 
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
   cam.position.set(0.5, 1.9, 9); cam.lookAt(0, -0.15, 0);
   // weerspiegelingen van een neutrale kamer, zodat rvs en glas echt ogen
-  const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x3d2a55, 0.7));
-  const zon = new THREE.DirectionalLight(0xffffff, 1.6); zon.position.set(-3, 5, 5); scene.add(zon);
+  // plus twee lichtbakken (rechts en boven), zodat ook de zijkant en de bovenkant licht spiegelen
+  const kamer = new RoomEnvironment(), bak = (b, h, x, y, z, kracht) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.material.color.setScalar(kracht); m.position.set(x, y, z); m.lookAt(0, 0, 0); kamer.add(m); };
+  bak(6, 5, 9, 1.5, 3, 6); bak(8, 4, -1, 9, 1, 3);
+  const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(kamer, 0.04).texture;
+  // licht als in een fotostudio: één hoofdlamp met een echte schaduw, zacht vullicht en een randlicht van achteren
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x2a1d3d, 0.22));
+  const zon = new THREE.DirectionalLight(0xfff6ea, 2.4); zon.position.set(-4, 6, 5); zon.castShadow = true;
+  zon.shadow.mapSize.set(2048, 2048); zon.shadow.radius = 6; zon.shadow.bias = -0.0004; zon.shadow.normalBias = 0.02;
+  Object.assign(zon.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 }); scene.add(zon);
+  const rand = new THREE.DirectionalLight(0xdfe8ff, 1.1); rand.position.set(5, 3, -5); scene.add(rand);
 
   const doekTex = (b, h, teken, kleur = true) => { const d = Object.assign(document.createElement('canvas'), { width: b, height: h }); teken(d.getContext('2d'), b, h); const t = new THREE.CanvasTexture(d); if (kleur) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   // geborsteld staal: fijne horizontale streepjes
   const streep = doekTex(512, 512, (c, b, h) => { c.fillStyle = '#d4d7dc'; c.fillRect(0, 0, b, h); for (let i = 0; i < 2600; i++) { const y = Math.random() * h, l = 40 + Math.random() * 220, v = 190 + Math.random() * 50; c.fillStyle = `rgba(${v},${v + 2},${v + 6},.35)`; c.fillRect(Math.random() * b - 40, y, l, 1); } });
   streep.wrapS = streep.wrapT = THREE.RepeatWrapping; streep.repeat.set(2, 2);
-  const RVS = new THREE.MeshStandardMaterial({ color: 0xeef0f3, map: streep, metalness: 0.62, roughness: 0.3, envMapIntensity: 1.4 });
-  const RVS_DONKER = new THREE.MeshStandardMaterial({ color: 0xc4c8ce, map: streep, metalness: 0.6, roughness: 0.4, envMapIntensity: 1.2 });
+  const ruw = doekTex(512, 512, (c, b, h) => { c.fillStyle = '#6a6a6a'; c.fillRect(0, 0, b, h); for (let i = 0; i < 3200; i++) { const v = 70 + Math.random() * 90; c.fillStyle = `rgba(${v},${v},${v},.5)`; c.fillRect(Math.random() * b - 40, Math.random() * h, 40 + Math.random() * 260, 1); } }, false);
+  ruw.wrapS = ruw.wrapT = THREE.RepeatWrapping; ruw.repeat.set(2, 2);
+  const RVS = new THREE.MeshPhysicalMaterial({ color: 0xe6e8ec, map: streep, roughnessMap: ruw, metalness: 0.88, roughness: 0.5, anisotropy: 0.6, envMapIntensity: 2.6 });
+  const RVS_DONKER = new THREE.MeshPhysicalMaterial({ color: 0xc2c6cc, map: streep, roughnessMap: ruw, metalness: 0.85, roughness: 0.6, anisotropy: 0.4, envMapIntensity: 2.2 });
   const ZWART_GLAS = new THREE.MeshPhysicalMaterial({ color: 0x060607, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08 });
   const ZWART = new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: 0.6 });
   const BINNEN = new THREE.MeshStandardMaterial({ color: 0xb9b7b2, roughness: 0.75, metalness: 0.1, side: THREE.DoubleSide });
@@ -289,6 +299,11 @@ let led = () => {};
   magnetron.add(zet(new THREE.Mesh(new THREE.BoxGeometry(OVEN - 0.3, 0.02, D - 0.3), BINNEN), ox + 0.03, -H / 2 + 0.14, 0));
   magnetron.add(zet(new THREE.Mesh(new THREE.BoxGeometry(OVEN - 0.3, 0.02, D - 0.3), BINNEN), ox + 0.03, H / 2 - 0.14, 0));
   magnetron.add(zet(new THREE.Mesh(new THREE.BoxGeometry(0.02, H - 0.3, D - 0.3), BINNEN), -W / 2 + 0.14, 0, 0));
+  // voorlijst achter de deur: dicht rond de ovenopening, zodat je langs de deur niet naar binnen kijkt
+  { const lijst = new THREE.Shape(), open = new THREE.Path(), b = OVEN + 0.04, h = H - 0.02, ob = OVEN - 0.62, oh = H - 0.5;
+    lijst.moveTo(-b / 2, -h / 2); lijst.lineTo(b / 2, -h / 2); lijst.lineTo(b / 2, h / 2); lijst.lineTo(-b / 2, h / 2); lijst.lineTo(-b / 2, -h / 2);
+    open.moveTo(-ob / 2 - 0.1, -oh / 2); open.lineTo(-ob / 2 - 0.1, oh / 2); open.lineTo(ob / 2 - 0.1, oh / 2); open.lineTo(ob / 2 - 0.1, -oh / 2); open.lineTo(-ob / 2 - 0.1, -oh / 2); lijst.holes.push(open);
+    magnetron.add(zet(new THREE.Mesh(new THREE.ExtrudeGeometry(lijst, { depth: 0.03, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.7 })), ox + 0.02, 0, F - 0.045)); }
   const binnenLicht = new THREE.PointLight(0xffb070, 0, 5, 1.3); binnenLicht.position.set(ox, 0.5, 0.3); magnetron.add(binnenLicht);
 
   // draaiplateau van glas met een plaat erop
@@ -307,12 +322,20 @@ let led = () => {};
   // deur: zwart glas met gaatjesraster, rvs-greep op twee pootjes
   const scharnier = zet(new THREE.Group(), -W / 2 + 0.02, 0, F + 0.05); magnetron.add(scharnier);
   const deur = zet(new THREE.Group(), OVEN / 2, 0, 0); scharnier.add(deur);
-  deur.add(rond(OVEN - 0.04, H - 0.04, 0.09, 0.04, ZWART_GLAS));
+  const DB = OVEN - 0.04, DH = H - 0.04, RB = OVEN - 0.95, RH = H - 0.62, rx = -0.12, rY = 0.04;
+  const vorm = new THREE.Shape(), gat = new THREE.Path(), hoek = (p, x0, y0, b, h, rr) => { p.moveTo(x0 + rr, y0); p.lineTo(x0 + b - rr, y0); p.quadraticCurveTo(x0 + b, y0, x0 + b, y0 + rr); p.lineTo(x0 + b, y0 + h - rr); p.quadraticCurveTo(x0 + b, y0 + h, x0 + b - rr, y0 + h); p.lineTo(x0 + rr, y0 + h); p.quadraticCurveTo(x0, y0 + h, x0, y0 + h - rr); p.lineTo(x0, y0 + rr); p.quadraticCurveTo(x0, y0, x0 + rr, y0); };
+  hoek(vorm, -DB / 2, -DH / 2, DB, DH, 0.05); hoek(gat, rx - RB / 2, rY - RH / 2, RB, RH, 0.04); vorm.holes.push(gat);
+  const deurlijst = new THREE.Mesh(new THREE.ExtrudeGeometry(vorm, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3, curveSegments: 8 }), ZWART_GLAS);
+  deurlijst.position.z = -0.045; deurlijst.castShadow = true; deur.add(deurlijst);
+  // het raam: getint glas voor, het metalen gaatjesrooster erachter
+  deur.add(zet(new THREE.Mesh(new THREE.PlaneGeometry(RB + 0.02, RH + 0.02), new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: 0.04, metalness: 0, clearcoat: 1, transparent: true, opacity: 0.55, depthWrite: false })), rx, rY, 0.03));
   const gaatjes = doekTex(512, 384, (c, b, h) => { c.fillStyle = '#000'; c.fillRect(0, 0, b, h); c.fillStyle = '#fff'; for (let y = 4; y < h; y += 7) for (let x = (y / 7) % 2 ? 7 : 3.5; x < b; x += 7) { c.beginPath(); c.arc(x, y, 1.8, 0, Math.PI * 2); c.fill(); } }, false);
-  const raam = zet(new THREE.Mesh(new THREE.PlaneGeometry(OVEN - 0.95, H - 0.62), new THREE.MeshBasicMaterial({ color: 0xffffff, alphaMap: gaatjes, transparent: true, opacity: 0.0, depthWrite: false })), -0.12, 0.04, 0.047); deur.add(raam);
-  const raamrand = zet(new THREE.Mesh(new THREE.PlaneGeometry(OVEN - 0.9, H - 0.57), new THREE.MeshBasicMaterial({ color: 0x1c1c1f, transparent: true, opacity: 0.55 })), -0.12, 0.04, 0.046); deur.add(raamrand);
+  // gaatjes = wit in de textuur; omgedraaid zodat het rooster dicht is en de gaatjes doorzichtig
+  gaatjes.image.getContext('2d').globalCompositeOperation = 'difference'; { const c = gaatjes.image.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, 512, 384); } gaatjes.needsUpdate = true;
+  const raam = zet(new THREE.Mesh(new THREE.PlaneGeometry(RB + 0.02, RH + 0.02), new THREE.MeshStandardMaterial({ color: 0x1a1b1e, metalness: 0.6, roughness: 0.5, alphaMap: gaatjes, transparent: true, alphaTest: 0.4 })), rx, rY, -0.01); deur.add(raam);
+  
   const merk = doekTex(512, 64, (c, b, h) => { c.fillStyle = '#e9e9ec'; c.font = '600 30px Barlow, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '3px'; c.fillText('INVADERZ', b / 2, h / 2); });
-  deur.add(zet(new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.11), new THREE.MeshBasicMaterial({ map: merk, transparent: true })), -0.12, -H / 2 + 0.19, 0.048));
+  deur.add(zet(new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.11), new THREE.MeshBasicMaterial({ map: merk, transparent: true })), -0.12, -H / 2 + 0.19, 0.04));
   const greepX = OVEN / 2 - 0.36, staaf = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.45, 24), RVS);
   deur.add(zet(staaf, greepX, 0.02, 0.2));
   for (const y of [0.62, -0.58]) { const poot = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.17, 16), RVS); poot.rotation.x = Math.PI / 2; deur.add(zet(poot, greepX, y, 0.12)); }
@@ -353,18 +376,19 @@ let led = () => {};
   deur.traverse(m => { if (m.isMesh) { m.userData.actie = 'deur'; klikbaar.push(m); } });
 
   // zijkant: ingeperst ventilatievak zoals op een echte magnetron, met een geperforeerde speaker die meepompt
-  const zijvak = zet(rond(0.03, H - 0.55, D - 0.7, 0.012, RVS_DONKER), W / 2 + 0.002, 0, 0); magnetron.add(zijvak);
+  // ingeperste ventilatiesleuven achteraan, zoals bij een echte magnetron
+  const SLEUF = new THREE.MeshStandardMaterial({ color: 0x0d0d0f, roughness: 0.9 });
+  for (let i = 0; i < 11; i++) magnetron.add(zet(rond(0.02, 0.045, 0.62, 0.02, SLEUF), W / 2 + 0.001, 0.72 - i * 0.13, -0.92));
   const perfo = doekTex(256, 256, (c, b) => { c.fillStyle = '#0b0b0c'; c.beginPath(); c.arc(b / 2, b / 2, b / 2, 0, Math.PI * 2); c.fill(); c.fillStyle = '#5b5e64'; for (let y = 8; y < b; y += 10) for (let x = 8; x < b; x += 10) { if ((x - b / 2) ** 2 + (y - b / 2) ** 2 < (b / 2 - 10) ** 2) { c.beginPath(); c.arc(x, y, 2.6, 0, Math.PI * 2); c.fill(); } } });
   const speaker = zet(new THREE.Group(), W / 2 + 0.022, -0.08, 0.1); speaker.rotation.y = Math.PI / 2; magnetron.add(speaker);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.035, 12, 64), RVS); speaker.add(ring);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.022, 12, 64), RVS_DONKER); speaker.add(ring);
   const grill = new THREE.Mesh(new THREE.CircleGeometry(0.46, 64), new THREE.MeshStandardMaterial({ map: perfo, metalness: 0.6, roughness: 0.5 })); speaker.add(grill);
   // pootjes en een zachte schaduw
   for (const x of [-1.5, 1.5]) for (const z of [-1, 1]) magnetron.add(zet(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.07, 20), ZWART), x, -H / 2 - 0.035, z));
   const schaduw = zet(new THREE.Mesh(new THREE.PlaneGeometry(W * 1.6, D * 1.6), new THREE.MeshBasicMaterial({ map: doekTex(256, 256, (c, b) => { const g = c.createRadialGradient(b / 2, b / 2, 10, b / 2, b / 2, b / 2); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, b, b); }), transparent: true, depthWrite: false })), 0, -H / 2 - 0.07, 0);
   schaduw.rotation.x = -Math.PI / 2; magnetron.add(schaduw);
-  // sticker bovenop
-  const sticker = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.38), new THREE.MeshStandardMaterial({ map: doekTex(640, 160, (c, b, h) => { c.fillStyle = '#ff4a1c'; c.beginPath(); c.roundRect(4, 4, b - 8, h - 8, 18); c.fill(); c.fillStyle = '#160500'; c.font = '900 76px "Big Shoulders Display", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('TURN ON THE MICROWAVE', b / 2, h / 2 + 4); }), transparent: true, roughness: 0.85 }));
-  sticker.rotation.set(-Math.PI / 2, 0, 0.08); sticker.position.set(-0.55, H / 2 + 0.003, 0.35); magnetron.add(sticker);
+  const vloer = zet(new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.32 })), 0, -H / 2 - 0.071, 0); vloer.rotation.x = -Math.PI / 2; vloer.receiveShadow = true; magnetron.add(vloer);
+  magnetron.traverse(m => { if (m.isMesh && m !== vloer && m !== schaduw && !m.material.transparent) { m.castShadow = true; m.receiveShadow = true; } });
   magnetron.rotation.set(0.04, -0.55, 0);
 
   // klikken op de 3D-knoppen
@@ -413,8 +437,6 @@ let led = () => {};
     plaat.rotation.y += draai * dt;
     licht += (((mw.loopt || mw.deurOpen) ? 1 : 0) - licht) * Math.min(1, dt * 6);
     binnenLicht.color.setHex(mw.loopt ? kleur : 0xfff0dc); binnenLicht.intensity = licht * 7;
-    raam.material.opacity = licht * 0.5;               // het gaatjesraster licht op als de oven aan is
-    raam.material.color.setHex(mw.loopt ? 0xffc89a : 0xf4efe6);
     // deur open: magnetron schuift opzij en de camera gaat wat terug, zodat de deur niet uit beeld valt
     const deurUit = Math.min(1, Math.max(0, -scharnier.rotation.y / 1.2)); opzij += (deurUit * 0.85 - opzij) * Math.min(1, dt * 6);
     camBasis.set(0.5, 1.9, 9 + deurUit * 1.1);
