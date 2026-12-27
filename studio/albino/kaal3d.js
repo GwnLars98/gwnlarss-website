@@ -121,7 +121,15 @@ function toonDeel(d) { st.deel = d; teller.textContent = `${Math.round(d * 100)}
 
   // ---------- haar ----------
   const MAX = 1500, POOL = 420, Y = new THREE.Vector3(0, 1, 0), nul = new THREE.Matrix4().makeScale(0, 0, 0);
-  const lok = new THREE.ConeGeometry(1, 1, 7, 1).translate(0, 0.5, 0), krul = new THREE.IcosahedronGeometry(0.5, 2).translate(0, 0.35, 0);
+  const lok = new THREE.ConeGeometry(1, 1, 7, 1).translate(0, 0.5, 0);
+  // kurkentrekkerkrul: een buis langs een spiraal, die naar de punt toe smaller wordt. De inktlijn is dezelfde krul met een dikkere buis
+  const spiraal = new (class extends THREE.Curve { getPoint(t, uit = new THREE.Vector3()) { const a = t * Math.PI * 2 * 2.6, r = 0.34 * (1 - 0.45 * t) * Math.min(1, 0.3 + t * 4); return uit.set(Math.cos(a) * r, t, Math.sin(a) * r); } })();
+  const maakKrul = (dikte, rand) => {
+    const g = new THREE.TubeGeometry(spiraal, 40, 1, 6), p = g.attributes.position, m = new THREE.Vector3(), w = new THREE.Vector3();
+    for (let i = 0; i <= 40; i++) { spiraal.getPointAt(i / 40, m); const d = dikte * Math.sqrt(Math.max(0, Math.min(1, (1 - i / 40) * 4))) + rand * (i === 40 ? 0 : 1); for (let j = 0; j <= 6; j++) { const k = i * 7 + j; w.fromBufferAttribute(p, k).sub(m).multiplyScalar(d).add(m); p.setXYZ(k, w.x, w.y, w.z); } }
+    return g;
+  };
+  const krul = maakKrul(0.155, 0), krulInkt = maakKrul(0.155, 0.055);
   const inst = (geo, n, mat) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; for (let i = 0; i < n; i++) m.setMatrixAt(i, nul); return m; };
   const HAARMAT = toon(0xffffff), haar = inst(lok, MAX, HAARMAT), haarInkt = inst(lok, MAX, INKT), val = inst(lok, POOL, HAARMAT), valInkt = inst(lok, POOL, INKT); kop.add(haar, haarInkt); scene.add(val, valInkt);
   haar.setColorAt(0, new THREE.Color()); val.setColorAt(0, new THREE.Color());
@@ -131,14 +139,15 @@ function toonDeel(d) { st.deel = d; teller.textContent = `${Math.round(d * 100)}
   const STIJL = {
     mullet: { geo: lok, n: 900, kleur: [0x7d4a1e, 0x8f5826, 0x6a3c16], maak(d, n) { const voor = d.y > 0.3 && d.z > -0.25; if (voor) return { richt: n.clone().multiplyScalar(0.55).add(new THREE.Vector3(d.x * 0.3, 0.12, -0.75)), len: 0.5 + toeval() * 0.12, dik: 0.13 }; return { richt: n.clone().multiplyScalar(0.42).add(new THREE.Vector3(0, -0.95, -0.1)), len: (d.z < 0.1 ? 0.95 : 0.4) + toeval() * 0.2, dik: 0.12 }; } },
     mohawk: { geo: lok, n: 2300, kleur: [0xe0261b, 0xf0402f, 0xc01c14], maak(d, n) { if (Math.abs(d.x) < 0.17) return { richt: n.clone().add(new THREE.Vector3(d.x * 0.3, 0.25, 0)), len: 0.8 + toeval() * 0.2, dik: 0.13 }; return toeval() < 0.62 ? { richt: n.clone().add(new THREE.Vector3(0, -0.3, -0.3)), len: 0.13, dik: 0.045, kleur: 0x5a3a22 } : null; } },
-    curls: { geo: krul, n: 620, kleur: [0xf28a1c, 0xf79a34, 0xdf7610], maak(d, n) { const s = 0.4 + toeval() * 0.16; return { richt: n.clone(), len: s, dik: s, uit: toeval() * 0.16 }; } },
+    curls: { geo: krul, geoInkt: krulInkt, n: 640, kleur: [0xc8561a, 0xdb6a24, 0xb04812], maak(d, n) { const laag = THREE.MathUtils.clamp(0.75 - d.y, 0, 1); return { richt: n.clone().add(new THREE.Vector3((toeval() - 0.5) * 0.6, 0.15 - laag * 0.95, (toeval() - 0.5) * 0.6)), len: 0.5 + toeval() * 0.16 + laag * 0.12, dik: 0.3 + toeval() * 0.06, rol: toeval() * Math.PI * 2 }; } },
   };
   let lokken = [], vallend = [], groei = 0, valNr = 0;
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = new THREE.Vector3(), kl = new THREE.Color();
-  const zet = (i, h, f) => { q.setFromUnitVectors(Y, h.richt); haar.setMatrixAt(i, m4.compose(h.voet, q, s3.set(h.dik * f, h.len * f, h.dik * f))); haarInkt.setMatrixAt(i, m4.compose(h.voet, q, s3.set(h.dik * f + 0.05 * f, h.len * f + 0.05 * f, h.dik * f + 0.05 * f))); };
+  let rand = 0.05; const rolQ = new THREE.Quaternion(), stand = h => { q.setFromUnitVectors(Y, h.richt); if (h.rol) q.multiply(rolQ.setFromAxisAngle(Y, h.rol)); return q; };
+  const zet = (i, h, f) => { stand(h); haar.setMatrixAt(i, m4.compose(h.voet, q, s3.set(h.dik * f, h.len * f, h.dik * f))); haarInkt.setMatrixAt(i, m4.compose(h.voet, q, s3.set((h.dik + rand) * f, (h.len + rand) * f, (h.dik + rand) * f))); };
   const vuil = () => { haar.instanceMatrix.needsUpdate = haarInkt.instanceMatrix.needsUpdate = true; };
   function kapsel(naam) {
-    st.kapsel = naam; zaad = 5; const S = STIJL[naam]; [haar, haarInkt, val, valInkt].forEach(m => { m.geometry = S.geo; }); lokken = [];
+    st.kapsel = naam; zaad = 5; const S = STIJL[naam]; haar.geometry = val.geometry = S.geo; haarInkt.geometry = valInkt.geometry = S.geoInkt || S.geo; rand = S.geoInkt ? 0 : 0.05; for (let i = 0; i < POOL; i++) { val.setMatrixAt(i, nul); valInkt.setMatrixAt(i, nul); } vallend = []; val.instanceMatrix.needsUpdate = valInkt.instanceMatrix.needsUpdate = true; lokken = [];
     for (let i = 0; i < S.n && lokken.length < MAX; i++) {
       const y = 1 - 2 * (i + 0.5) / S.n, straal = Math.sqrt(1 - y * y), a = i * 2.399963, d = new THREE.Vector3(Math.cos(a) * straal, y, Math.sin(a) * straal);
       if (y < haarlijn(d.z) || (Math.abs(d.x) > 0.8 && y < 0.2 && d.z > -0.3)) continue;
@@ -153,7 +162,7 @@ function toonDeel(d) { st.deel = d; teller.textContent = `${Math.round(d * 100)}
   function knip(i, duw) {
     const h = lokken[i]; if (h.weg) return; h.weg = true;
     if (!rustig) {
-      const v = valNr++ % POOL; q.setFromUnitVectors(Y, h.richt); wereld.compose(h.voet, q, s3.set(h.dik, h.len, h.dik)).premultiply(kop.matrixWorld);
+      const v = valNr++ % POOL; stand(h); wereld.compose(h.voet, q, s3.set(h.dik, h.len, h.dik)).premultiply(kop.matrixWorld);
       const p = new THREE.Vector3(), rot = new THREE.Quaternion(), sch = new THREE.Vector3(); wereld.decompose(p, rot, sch); val.setColorAt(v, kl.setHex(h.kleur)); val.instanceColor.needsUpdate = true;
       vallend = vallend.filter(x => x.v !== v); vallend.push({ v, p, rot, sch, t: 0, s: new THREE.Vector3(p.x * duw + (Math.random() - 0.5) * 1.4, 1 + Math.random() * 1.6 * duw, p.z * duw * 0.8 + Math.random()), as: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), w: 3 + Math.random() * 6 });
     }
@@ -218,7 +227,7 @@ function toonDeel(d) { st.deel = d; teller.textContent = `${Math.round(d * 100)}
     glim.material.opacity = THREE.MathUtils.clamp((st.deel - 0.8) * 5, 0, 1); glim.visible = glim.material.opacity > 0.01;
     const bons = feest ? Math.abs(Math.sin(t * Math.PI * 1.65)) : 0; kop.rotation.set(0.02 + my * 0.12 + bons * 0.2, draai, feest ? Math.sin(t * Math.PI * 1.65) * 0.05 : 0); kop.position.y = -bons * 0.07; lijf.position.y = bons * 0.05 - 0.05; glim.position.y = 0.9 - bons * 0.1;
     // vallend haar
-    if (vallend.length) { vallend = vallend.filter(h => { h.t += dt; if (h.t > 1.7) { val.setMatrixAt(h.v, nul); valInkt.setMatrixAt(h.v, nul); return false; } h.s.y -= 9.5 * dt; h.p.addScaledVector(h.s, dt); q.setFromAxisAngle(h.as, h.w * dt); h.rot.premultiply(q); val.setMatrixAt(h.v, m4.compose(h.p, h.rot, h.sch)); valInkt.setMatrixAt(h.v, m4.compose(h.p, h.rot, s3.copy(h.sch).addScalar(0.05))); return true; }); val.instanceMatrix.needsUpdate = valInkt.instanceMatrix.needsUpdate = true; }
+    if (vallend.length) { vallend = vallend.filter(h => { h.t += dt; if (h.t > 1.7) { val.setMatrixAt(h.v, nul); valInkt.setMatrixAt(h.v, nul); return false; } h.s.y -= 9.5 * dt; h.p.addScaledVector(h.s, dt); q.setFromAxisAngle(h.as, h.w * dt); h.rot.premultiply(q); val.setMatrixAt(h.v, m4.compose(h.p, h.rot, h.sch)); valInkt.setMatrixAt(h.v, m4.compose(h.p, h.rot, s3.copy(h.sch).addScalar(rand))); return true; }); val.instanceMatrix.needsUpdate = valInkt.instanceMatrix.needsUpdate = true; }
     r.render(scene, cam);
   };
   r.setAnimationLoop(() => { const dt = Math.min(klok.getDelta(), 0.05); if (zicht) stap(dt); });
