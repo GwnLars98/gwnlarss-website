@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALBINO | Brutal, bold, bald uptempo</title>
+<meta name="description" content="ALBINO is a Dutch uptempo producer, DJ and visual artist, and the creator of The Bald Show. Bookings via Limitless Agency.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0c0c0a">
+<link rel="icon" href="img/icoon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ALBINO: his own artwork leads. Paper with torn edges, ink, and the yellow of his lettering. */
+:root { --inkt: #0c0c0a; --geel: #e9ee1f; --papier: #f0ebe2; --rood: #d8231a; --groen: #39ff14; --kop: 'Londrina Solid', 'Arial Narrow', sans-serif; --tekst: 'Hanken Grotesk', system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--inkt); color: var(--papier); font: 400 18px/1.6 var(--tekst); }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--kop); font-weight: 900; text-transform: uppercase; line-height: .88; margin: 0; }
+p { margin: 0 0 1em; max-width: 58ch; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.knop { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; border: 0; border-radius: 3px; background: var(--geel); color: var(--inkt); font: 700 1rem/1 var(--tekst); text-decoration: none; cursor: pointer; transition: background .15s, color .15s; }
+.knop:hover { background: #fff; }
+.knop.inkt { background: var(--inkt); color: var(--geel); }
+.knop.inkt:hover { background: #33332c; }
+.knop.rand { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+.knop.rand:hover { background: rgba(127, 127, 110, .25); }
+.rij { display: flex; flex-wrap: wrap; gap: 12px; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+.binnen { width: min(1360px, 100% - 2 * clamp(18px, 4vw, 56px)); margin-inline: auto; }
+section { position: relative; padding-block: clamp(76px, 9vw, 132px); }
+.scheur { margin-top: -10px; clip-path: polygon(0.0% 0.0px,2.2% 2.8px,4.3% 7.7px,6.5% 4.7px,8.7% 4.3px,10.9% 2.0px,13.0% 1.3px,15.2% 5.3px,17.4% 3.4px,19.6% 2.0px,21.7% 5.3px,23.9% 4.3px,26.1% 2.8px,28.3% 0.1px,30.4% 5.2px,32.6% 0.1px,34.8% 8.0px,37.0% 0.9px,39.1% 8.6px,41.3% 8.1px,43.5% 6.5px,45.7% 8.5px,47.8% 1.5px,50.0% 8.5px,52.2% 9.0px,54.3% 3.9px,56.5% 5.5px,58.7% 8.6px,60.9% 3.2px,63.0% 0.0px,65.2% 8.6px,67.4% 6.1px,69.6% 7.7px,71.7% 8.3px,73.9% 3.8px,76.1% 4.6px,78.3% 0.4px,80.4% 7.4px,82.6% 3.2px,84.8% 3.4px,87.0% 1.0px,89.1% 1.6px,91.3% 5.0px,93.5% 0.9px,95.7% 8.9px,97.8% 5.1px,100.0% 7.8px,100.0% calc(100% - 5.8px),97.8% calc(100% - 3.3px),95.7% calc(100% - 7.0px),93.5% calc(100% - 8.8px),91.3% calc(100% - 8.3px),89.1% calc(100% - 5.2px),87.0% calc(100% - 3.4px),84.8% calc(100% - 4.3px),82.6% calc(100% - 5.0px),80.4% calc(100% - 1.0px),78.3% calc(100% - 0.5px),76.1% calc(100% - 2.0px),73.9% calc(100% - 7.3px),71.7% calc(100% - 9.0px),69.6% calc(100% - 3.9px),67.4% calc(100% - 4.6px),65.2% calc(100% - 4.9px),63.0% calc(100% - 6.0px),60.9% calc(100% - 7.9px),58.7% calc(100% - 7.5px),56.5% calc(100% - 0.2px),54.3% calc(100% - 2.3px),52.2% calc(100% - 7.2px),50.0% calc(100% - 6.6px),47.8% calc(100% - 7.2px),45.7% calc(100% - 2.6px),43.5% calc(100% - 7.3px),41.3% calc(100% - 0.2px),39.1% calc(100% - 2.9px),37.0% calc(100% - 5.5px),34.8% calc(100% - 4.7px),32.6% calc(100% - 3.5px),30.4% calc(100% - 6.4px),28.3% calc(100% - 1.7px),26.1% calc(100% - 7.2px),23.9% calc(100% - 2.1px),21.7% calc(100% - 5.0px),19.6% calc(100% - 6.6px),17.4% calc(100% - 0.8px),15.2% calc(100% - 7.4px),13.0% calc(100% - 3.4px),10.9% calc(100% - 6.4px),8.7% calc(100% - 2.5px),6.5% calc(100% - 4.2px),4.3% calc(100% - 3.7px),2.2% calc(100% - 0.4px),0.0% calc(100% - 4.0px)); }
+.scheur.b { clip-path: polygon(0.0% 4.5px,2.2% 4.8px,4.3% 8.7px,6.5% 8.2px,8.7% 1.4px,10.9% 6.2px,13.0% 7.4px,15.2% 7.9px,17.4% 4.6px,19.6% 0.9px,21.7% 7.9px,23.9% 6.8px,26.1% 7.8px,28.3% 0.0px,30.4% 0.3px,32.6% 2.7px,34.8% 2.9px,37.0% 8.9px,39.1% 6.8px,41.3% 5.9px,43.5% 2.2px,45.7% 4.5px,47.8% 4.1px,50.0% 4.4px,52.2% 1.1px,54.3% 7.3px,56.5% 5.0px,58.7% 7.0px,60.9% 0.9px,63.0% 3.5px,65.2% 4.6px,67.4% 3.5px,69.6% 7.5px,71.7% 6.5px,73.9% 2.5px,76.1% 2.8px,78.3% 6.2px,80.4% 3.8px,82.6% 4.0px,84.8% 0.1px,87.0% 7.0px,89.1% 7.1px,91.3% 5.5px,93.5% 7.6px,95.7% 8.1px,97.8% 1.5px,100.0% 4.3px,100.0% calc(100% - 9.0px),97.8% calc(100% - 3.3px),95.7% calc(100% - 2.2px),93.5% calc(100% - 8.8px),91.3% calc(100% - 0.1px),89.1% calc(100% - 4.4px),87.0% calc(100% - 0.2px),84.8% calc(100% - 7.1px),82.6% calc(100% - 6.7px),80.4% calc(100% - 4.6px),78.3% calc(100% - 5.1px),76.1% calc(100% - 8.3px),73.9% calc(100% - 2.1px),71.7% calc(100% - 2.2px),69.6% calc(100% - 7.5px),67.4% calc(100% - 1.5px),65.2% calc(100% - 8.3px),63.0% calc(100% - 1.8px),60.9% calc(100% - 5.1px),58.7% calc(100% - 3.4px),56.5% calc(100% - 1.9px),54.3% calc(100% - 4.5px),52.2% calc(100% - 5.7px),50.0% calc(100% - 4.6px),47.8% calc(100% - 2.7px),45.7% calc(100% - 5.6px),43.5% calc(100% - 2.4px),41.3% calc(100% - 4.5px),39.1% calc(100% - 1.6px),37.0% calc(100% - 4.4px),34.8% calc(100% - 5.8px),32.6% calc(100% - 7.3px),30.4% calc(100% - 5.0px),28.3% calc(100% - 0.2px),26.1% calc(100% - 3.9px),23.9% calc(100% - 3.1px),21.7% calc(100% - 2.4px),19.6% calc(100% - 7.2px),17.4% calc(100% - 2.1px),15.2% calc(100% - 4.3px),13.0% calc(100% - 3.3px),10.9% calc(100% - 2.6px),8.7% calc(100% - 8.7px),6.5% calc(100% - 1.3px),4.3% calc(100% - 5.1px),2.2% calc(100% - 2.3px),0.0% calc(100% - 2.8px)); }
+.verstopt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* menu */
+.top { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; gap: 24px; height: 64px; padding: 0 clamp(18px, 4vw, 56px); background: var(--inkt); }
+.top > a img { height: 38px; width: auto; }
+.top nav { display: flex; gap: 6px; margin-left: auto; }
+.top nav a { padding: 7px 11px 6px; text-decoration: none; font: 400 1.3rem/1 var(--kop); text-transform: uppercase; }
+.top nav a:hover { color: var(--geel); }
+.top nav a[aria-current=true] { background: var(--papier); color: var(--inkt); rotate: -2deg; }
+.top .knop { min-height: 42px; padding: 0 18px; font-size: .92rem; }
+.menuknop { display: none; min-height: 42px; padding: 0 14px; border: 2px solid var(--papier); border-radius: 3px; background: none; color: var(--papier); font: 400 1.2rem/1 var(--kop); text-transform: uppercase; cursor: pointer; }
+@media (max-width: 960px) {
+  .menuknop { display: block; margin-left: auto; }
+  .top { gap: 12px; }
+  .top nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; margin: 0; padding: 8px clamp(18px, 4vw, 56px) 22px; background: var(--inkt); }
+  .top nav.open { display: flex; }
+  .top nav a { padding: 12px 8px; font-size: 2rem; }
+}
+
+/* held: de foto vult alles, logo groot eroverheen */
+.held { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; padding: 0 0 clamp(36px, 5vw, 64px); overflow: hidden; }
+.held picture { position: absolute; inset: 0; }
+.held picture img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; }
+.held::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(12, 8, 8, .92)); }
+.held .binnen { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px 48px; align-items: end; }
+.held h1 img { width: min(720px, 100%); }
+.held .zin { margin: 22px 0 0; font: 400 clamp(1.6rem, 2.8vw, 2.5rem)/1.05 var(--kop); max-width: 26ch; }
+.kaartje { display: block; width: 310px; padding: 18px 20px 16px; background: var(--papier); color: var(--inkt); text-decoration: none; rotate: 1.5deg; clip-path: polygon(0.0% 3.7px,2.2% 0.9px,4.3% 3.0px,6.5% 1.5px,8.7% 2.3px,10.9% 4.1px,13.0% 2.9px,15.2% 4.2px,17.4% 1.8px,19.6% 4.5px,21.7% 0.7px,23.9% 1.7px,26.1% 4.2px,28.3% 2.8px,30.4% 4.0px,32.6% 0.8px,34.8% 3.7px,37.0% 0.5px,39.1% 4.2px,41.3% 1.7px,43.5% 1.0px,45.7% 2.6px,47.8% 4.9px,50.0% 4.7px,52.2% 1.8px,54.3% 2.4px,56.5% 3.5px,58.7% 0.7px,60.9% 0.1px,63.0% 4.9px,65.2% 4.6px,67.4% 0.1px,69.6% 2.5px,71.7% 2.5px,73.9% 2.5px,76.1% 1.3px,78.3% 4.0px,80.4% 0.2px,82.6% 2.0px,84.8% 1.8px,87.0% 4.4px,89.1% 2.4px,91.3% 1.4px,93.5% 3.0px,95.7% 2.7px,97.8% 3.2px,100.0% 0.7px,100.0% calc(100% - 0.6px),97.8% calc(100% - 0.5px),95.7% calc(100% - 3.1px),93.5% calc(100% - 0.6px),91.3% calc(100% - 4.8px),89.1% calc(100% - 2.1px),87.0% calc(100% - 1.4px),84.8% calc(100% - 1.7px),82.6% calc(100% - 4.6px),80.4% calc(100% - 4.5px),78.3% calc(100% - 0.6px),76.1% calc(100% - 1.0px),73.9% calc(100% - 2.4px),71.7% calc(100% - 3.0px),69.6% calc(100% - 0.0px),67.4% calc(100% - 0.1px),65.2% calc(100% - 3.9px),63.0% calc(100% - 3.4px),60.9% calc(100% - 1.6px),58.7% calc(100% - 4.3px),56.5% calc(100% - 4.1px),54.3% calc(100% - 3.3px),52.2% calc(100% - 4.5px),50.0% calc(100% - 4.3px),47.8% calc(100% - 2.6px),45.7% calc(100% - 3.9px),43.5% calc(100% - 0.4px),41.3% calc(100% - 2.5px),39.1% calc(100% - 1.9px),37.0% calc(100% - 3.6px),34.8% calc(100% - 3.9px),32.6% calc(100% - 1.0px),30.4% calc(100% - 3.8px),28.3% calc(100% - 4.3px),26.1% calc(100% - 0.1px),23.9% calc(100% - 3.2px),21.7% calc(100% - 2.8px),19.6% calc(100% - 3.2px),17.4% calc(100% - 0.9px),15.2% calc(100% - 2.5px),13.0% calc(100% - 3.6px),10.9% calc(100% - 0.3px),8.7% calc(100% - 4.7px),6.5% calc(100% - 0.4px),4.3% calc(100% - 4.9px),2.2% calc(100% - 2.8px),0.0% calc(100% - 2.3px)); transition: rotate .2s; }
+.kaartje:hover { rotate: 0deg; }
+.kaartje b { display: block; font: 900 2.5rem/.9 var(--kop); text-transform: uppercase; margin: 2px 0 6px; }
+.kaartje span { display: block; font-size: .98rem; line-height: 1.4; }
+.kaartje .tel { margin-top: 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) { .held .binnen { grid-template-columns: minmax(0, 1fr); } .kaartje { width: min(310px, 100%); } .held picture { bottom: 34%; } .held picture img { object-position: 38% 50%; } .held::after { inset: 34% 0 34%; background: linear-gradient(transparent, #0c0c0a); } }
+@media (max-width: 480px) { .top > a img { height: 30px; } .top .knop, .menuknop { padding: 0 11px; } }
+
+/* scheren */
+.scheren { background: var(--geel); color: var(--inkt); padding-block: clamp(52px, 4.6vw, 76px) clamp(64px, 7vw, 100px); }
+.scheren .binnen { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 24px clamp(24px, 4vw, 64px); grid-template-areas: 'kop stoel' 'knoppen stoel'; align-items: start; }
+.sch-kop { grid-area: kop; } .sch-knoppen { grid-area: knoppen; } .sch-stoel { grid-area: stoel; align-self: center; }
+.scheren h2 { font-size: clamp(4.2rem, min(8vw, 12.2svh), 8.6rem); line-height: .84; }
+.scheren h2 span { display: block; width: fit-content; padding: .02em .1em 0; margin-left: -.1em; }
+.scheren h2 .nu { background: var(--inkt); color: var(--geel); rotate: -2deg; }
+.scheren .uitleg { margin: 20px 0 0; font-size: 1.15rem; max-width: 40ch; }
+.stoel { position: relative; aspect-ratio: 1 / 1; max-height: calc(100svh - 150px); width: 100%; }
+.stoel canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.stoel.zonder { aspect-ratio: auto; min-height: 90px; }
+.teller { position: absolute; right: 0; top: 4%; z-index: 2; font: 900 clamp(1.8rem, 3.6vw, 3rem)/1 var(--kop); text-transform: uppercase; pointer-events: none; font-variant-numeric: tabular-nums; }
+.hint { margin: 0; font-weight: 700; min-height: 1.6em; }
+.kapsels { border: 0; padding: 0; margin: 0 0 18px; display: grid; gap: 0; max-width: 460px; }
+.kapsels legend { padding: 0 0 6px; font-weight: 700; }
+.kapsels label { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; min-height: 48px; border-top: 2px solid var(--inkt); cursor: pointer; }
+.kapsels label:last-child { border-bottom: 2px solid var(--inkt); }
+.kapsels input { appearance: none; width: 18px; height: 18px; margin: 0; border: 2px solid var(--inkt); border-radius: 50%; }
+.kapsels input:checked { background: var(--inkt); box-shadow: inset 0 0 0 3px var(--geel); }
+.kapsels b { font: 900 1.6rem/1 var(--kop); text-transform: uppercase; }
+.kapsels label:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.kapsels span { font-size: .95rem; }
+.nu-speelt { margin-top: 18px; max-width: 460px; }
+.nu-speelt p { margin: 6px 0 0; font-size: .95rem; }
+.nu-speelt iframe { display: block; width: 100%; height: 20px; border: 0; }
+@media (max-width: 900px) { .scheren .binnen { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'kop' 'stoel' 'knoppen'; } .scheren h2 { font-size: clamp(3.2rem, 15.4vw, 6.4rem); } .scheren h2 span { display: inline-block; margin-left: 0; padding-inline: .06em; } }
+
+/* the bald show */
+.show { padding-top: clamp(64px, 7vw, 100px); }
+.show h2 { color: var(--geel); font-size: clamp(3.8rem, 8.4vw, 8rem); margin-bottom: 24px; }
+.show .speler { position: relative; aspect-ratio: 16 / 9; background: #000; }
+.show .onder { align-items: end; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 32px clamp(32px, 6vw, 96px); margin-top: clamp(36px, 5vw, 64px); }
+.show .groot { font-size: 1.3rem; line-height: 1.45; }
+.speler button { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.speler img { width: 100%; height: 100%; object-fit: cover; }
+.speler iframe, .beeld iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.speel { position: absolute; left: 50%; top: 50%; width: clamp(56px, 8vw, 104px); aspect-ratio: 1; translate: -50% -50%; display: grid; place-items: center; border-radius: 50%; background: var(--geel); color: var(--inkt); border: 4px solid var(--inkt); transition: scale .15s; }
+.speel svg { width: 38%; margin-left: 6%; }
+button:hover .speel { scale: 1.08; }
+.gespeeld { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--papier); }
+.gespeeld li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 18px; padding: 12px 0; border-bottom: 1px solid #45443e; }
+.gespeeld b { font: 400 1.5rem/1.1 var(--kop); text-transform: uppercase; }
+.gespeeld span { color: #bdb8ae; }
+@media (max-width: 860px) { .show .onder { grid-template-columns: minmax(0, 1fr); } }
+
+/* artwork: zijn hoezen hebben zelf een papieren rand, dus ze liggen zo op het papier */
+.kunst { background: var(--papier); color: var(--inkt); }
+.kopregel { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 18px 32px; margin-bottom: clamp(28px, 4vw, 52px); }
+.kunst h2, .boeken h2 { font-size: clamp(3.8rem, 9.4vw, 9rem); }
+.platen { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(28px, 3.4vw, 48px) clamp(16px, 2vw, 30px); }
+.plaat { grid-column: span 4; }
+.plaat:nth-child(1) { grid-column: span 7; } .plaat:nth-child(2) { grid-column: span 5; align-self: end; }
+.plaat:nth-child(6) { grid-column: span 5; } .plaat:nth-child(7) { grid-column: span 7; }
+.plaat > button { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.beeld { position: relative; display: block; aspect-ratio: 16 / 9; }
+.beeld img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+.beeld .speel { width: 58px; opacity: 0; transition: opacity .15s, scale .15s; }
+.plaat button:hover .speel, .plaat button:focus-visible .speel { opacity: 1; }
+@media (hover: none) { .beeld .speel { opacity: 1; width: 50px; left: auto; right: 14px; top: auto; bottom: 14px; translate: none; } }
+.plaat b { display: block; margin-top: 10px; font: 900 1.75rem/1 var(--kop); text-transform: uppercase; }
+.plaat .wie { display: block; margin-top: 4px; font-size: .95rem; color: #54514a; }
+@media (max-width: 760px) { .plaat, .plaat:nth-child(n) { grid-column: span 12; } }
+.luister { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(32px, 5vw, 80px); margin-top: clamp(72px, 9vw, 120px); align-items: start; }
+.luister h3 { font-size: 2.8rem; margin-bottom: 18px; }
+.sc { list-style: none; margin: 0 0 24px; padding: 0; border-top: 3px solid var(--inkt); }
+.sc li { border-bottom: 2px solid var(--inkt); }
+.sc button, .sc a { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; min-height: 74px; padding: 10px 6px; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.sc button:hover, .sc a:hover { background: var(--geel); }
+.sc b { display: block; font: 900 1.6rem/1 var(--kop); text-transform: uppercase; }
+.sc small { display: block; margin-top: 4px; font-size: .92rem; color: #54514a; }
+.sc button:hover small, .sc a:hover small { color: var(--inkt); }
+.sc i { flex: none; font-style: normal; font-weight: 700; font-size: .95rem; text-decoration: underline; text-underline-offset: 4px; }
+.sc iframe { display: block; width: 100%; height: 120px; border: 0; margin: 0 0 12px; }
+.spotify { background: var(--inkt); color: var(--papier); border-radius: 12px; overflow: hidden; }
+.spotify button { display: block; width: 100%; padding: 30px 28px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.spotify svg { width: 52px; margin-bottom: 20px; }
+.spotify b { display: block; font: 900 2.2rem/1 var(--kop); text-transform: uppercase; }
+.spotify button > span { display: block; margin: 8px 0 20px; color: #bdb8ae; font-size: .98rem; }
+.spotify i { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 99px; background: #1ed760; color: #04170a; font-style: normal; font-weight: 700; }
+.spotify iframe { display: block; width: 100%; height: 480px; border: 0; }
+@media (max-width: 900px) { .luister { grid-template-columns: minmax(0, 1fr); } }
+
+/* friction: hun eigen groen, met de foto uit de booth */
+.friction { background: #050605; overflow: hidden; }
+.friction .achter { position: absolute; inset: 0; }
+.friction .achter img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.friction .achter::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5, 6, 5, .94) 20%, rgba(5, 6, 5, .5) 75%); }
+.friction .binnen { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .6fr); gap: clamp(32px, 6vw, 96px); align-items: center; min-height: 60svh; }
+.friction h2 { color: var(--groen); font-size: clamp(4rem, 11vw, 10.5rem); margin-bottom: 20px; }
+.edities { list-style: none; margin: 28px 0 32px; padding: 0; max-width: 640px; border-top: 2px solid var(--groen); }
+.edities li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 18px; padding: 12px 0; border-bottom: 1px solid #3a4238; }
+.edities b { display: block; font: 400 1.6rem/1.1 var(--kop); text-transform: uppercase; }
+.edities span { color: #c2cabd; font-size: .96rem; }
+.edities em { font-style: normal; font-weight: 700; }
+.edities .nu em { color: var(--groen); }
+.friction .knop { background: var(--groen); color: #050605; }
+.friction .knop:hover { background: #fff; }
+.friction .knop.rand { background: none; color: var(--papier); }
+.friction .poster img { width: 100%; max-width: 360px; rotate: 2deg; transition: rotate .2s; }
+.friction .poster:hover img { rotate: 0deg; }
+@media (max-width: 860px) { .friction .binnen { grid-template-columns: minmax(0, 1fr); } .friction .poster { max-width: 260px; } .friction .achter::after { background: rgba(5, 6, 5, .8); } }
+
+/* over */
+.over { background: #b50f76; color: #fff; }
+.over .binnen { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.over h2 { font-size: clamp(3.6rem, 8.4vw, 8rem); margin-bottom: 28px; }
+.over p { font-size: 1.14rem; }
+.over .foto { width: 100%; max-width: 500px; padding: 12px; background: var(--papier); rotate: -2.5deg; }
+@media (max-width: 860px) { .over .binnen { grid-template-columns: minmax(0, 1fr); } .over .foto { max-width: 340px; } }
+
+/* boeken */
+.zaal { padding: 0; margin-top: -10px; }
+.zaal img { width: 100%; height: clamp(300px, 62vw, 860px); object-fit: cover; object-position: 50% 62%; }
+.boeken { background: var(--geel); color: var(--inkt); }
+.boeken .binnen { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(32px, 6vw, 96px); align-items: end; }
+.boeken h2 { font-size: clamp(4.4rem, 12vw, 12rem); margin-bottom: 26px; }
+.boeken address { font-style: normal; border-top: 3px solid var(--inkt); padding-top: 16px; }
+.boeken address b { display: block; font: 900 2.4rem/1 var(--kop); text-transform: uppercase; margin-bottom: 8px; }
+.boeken address a { display: block; width: fit-content; padding: 4px 0; font-weight: 700; overflow-wrap: anywhere; }
+@media (max-width: 860px) { .boeken .binnen { grid-template-columns: minmax(0, 1fr); } }
+
+footer { padding: 40px 0 52px; font-size: .95rem; color: #bdb8ae; }
+footer .binnen { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; }
+footer img { height: 46px; width: auto; }
+footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-left: auto; }
+footer nav a, .koekjeknop { padding: 4px 0; border: 0; background: none; color: var(--papier); font: 600 .95rem var(--tekst); text-decoration: none; cursor: pointer; }
+footer nav a:hover, .koekjeknop:hover { color: var(--geel); }
+.koekje { position: fixed; left: 16px; bottom: 16px; z-index: 30; width: min(430px, calc(100% - 32px)); padding: 18px 20px; background: var(--papier); color: var(--inkt); border: 3px solid var(--inkt); font-size: .95rem; line-height: 1.45; }
+.koekje p { margin: 0 0 14px; }
+.koekje .knop { min-height: 44px; padding: 0 16px; font-size: .92rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a href="#top" aria-label="ALBINO, back to top"><img src="img/logo.svg" alt="ALBINO" width="120" height="38"></a>
+  <button type="button" class="menuknop" id="menuknop" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav aria-label="Main" id="menu">
+    <a href="#shave">Shave</a>
+    <a href="#show">The Bald Show</a>
+    <a href="#music">Music</a>
+    <a href="#friction">Friction</a>
+    <a href="#about">About</a>
+  </nav>
+  <a class="knop" href="#bookings">Book ALBINO</a>
+</header>
+
+<main id="top">
+  <section class="held">
+    <picture><source media="(max-width: 860px)" srcset="img/hero-smal.webp"><img src="img/hero.webp" alt="ALBINO on stage with his arms wide, sunglasses on and his head shining in red light" width="2200" height="1467" fetchpriority="high"></picture>
+    <div class="binnen">
+      <div>
+        <h1><img src="img/logo.svg" alt="ALBINO" width="720" height="228"></h1>
+        <p class="zin">Brutal, bold, bald. Uptempo with a shiny head and a whole world drawn around it.</p>
+      </div>
+      <a class="kaartje" href="https://www.frictionevent.nl/#tickets"><span>Next up</span><b>Friction</b><span>5 February 2027<br>Now &amp; Wow, Rotterdam</span><span class="tel" id="tel"></span></a>
+    </div>
+  </section>
+
+  <section class="scheren scheur" id="shave">
+    <div class="binnen">
+      <div class="sch-kop">
+        <h2><span data-fase="eat">Eat</span> <span data-fase="sleep">Sleep</span> <span data-fase="shave">Shave</span> <span data-fase="repeat">Repeat</span></h2>
+        <p class="uitleg">Hair is in the way. Shave it off, and the drop lands the second he's bald.</p>
+      </div>
+      <div class="sch-knoppen">
+        <fieldset class="kapsels">
+          <legend>Pick a haircut</legend>
+          <label><input type="radio" name="kapsel" value="mullet" checked><b>Mullet</b><span>Rije Moat</span></label>
+          <label><input type="radio" name="kapsel" value="mohawk"><b>Mohawk</b><span>Pick Up The Phone</span></label>
+          <label><input type="radio" name="kapsel" value="curls"><b>Curls</b><span>Bound By Noise</span></label>
+        </fieldset>
+        <div class="rij"><button type="button" class="knop inkt" id="scheer-auto">Shave it for me</button><button type="button" class="knop rand" id="scheer-geluid" aria-pressed="true">Sound on</button></div>
+        <div class="nu-speelt" id="nu" hidden><div id="sc-speler"></div><p>In the chair: <a id="nu-link" href="https://soundcloud.com/albino_music/rije-moat-1"><b id="nu-titel">RIJE MOAT</b></a></p></div>
+        <p class="verstopt" id="melding" role="status" aria-live="polite"></p>
+      </div>
+      <div class="sch-stoel">
+        <div class="stoel" id="stoel"><span class="teller" id="teller" aria-hidden="true">0% bald</span></div>
+        <p class="hint" id="hint">Press and hold on the hair to shave.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="show" id="show">
+    <div class="binnen">
+      <div class="speler" data-yt="-ewoAVQdTxg"><button type="button" aria-label="Play The Bald Show at Friction, full set"><img src="img/art/-ewoAVQdTxg.webp" alt="" width="1280" height="720" loading="lazy"><span class="speel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span></button></div>
+      <div class="onder">
+        <div>
+          <h2>Tons of<br>bald heads</h2>
+          <p class="groot">The Bald Show is his live concept: radiant animations, gritty kicks and tons of bald heads. No two shows are the same.</p>
+          <div class="rij"><a class="knop" href="#bookings">Book the show</a><a class="knop rand" href="https://www.youtube.com/watch?v=9bpHPGUvczI">Watch the PI PI PI recap</a></div>
+        </div>
+        <ul class="gespeeld">
+          <li><b>Friction: Against The Grain</b><span>Nijmegen, 2 May 2026</span></li>
+          <li><b>Dominator, Firestation</b><span>Eersel, 17 July 2026</span></li>
+          <li><b>PI PI PI</b><span>Recap on YouTube</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="kunst scheur b" id="music">
+    <div class="binnen">
+      <div class="kopregel"><h2>Drawn loud,<br>played louder</h2><a class="knop inkt" href="https://www.youtube.com/@ALBINO.MUSIC.OFFICIAL">YouTube channel</a></div>
+      <ul class="platen">
+        <li class="plaat" data-yt="xFlcOX9r60o"><button type="button" aria-label="Play Gabber Cowboy"><span class="beeld"><img src="img/art/xFlcOX9r60o.webp" alt="Artwork of Gabber Cowboy" width="1280" height="720" loading="lazy"><span class="speel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span></span><b>Gabber Cowboy</b><span class="wie">Lil Texas &amp; ALBINO, music video</span></button></li>
+        <li class="plaat" data-yt="fm8BFaXDfLI"><button type="button" aria-label="Play Zwabbers"><span class="beeld"><img src="img/art/fm8BFaXDfLI.webp" alt="Artwork of Zwabbers" width="1280" height="720" loading="lazy"><span class="speel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span></span><b>Zwabbers</b><span class="wie">ALBINO, Cryogenic &amp; Invaderz, music video</span></button></li>
+        <li class="plaat" data-yt="fuMjhgElKqY"><button type="button" aria-label="Play Rije Moat"><span class="beeld"><img src="img/art/fuMjhgElKqY.webp" alt="Artwork of Rije Moat" width="1280" height="720" loading="lazy"><span class="speel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span></span><b>Rije Moat</b><span class="wie">ALBINO &amp; Qriminal, music video</span></button></li>
+        <li class="plaat" data-yt="1klTGhf-G4o"><button type="button" aria-label="Play Pick Up The Phone"><span class="beeld"><img src="img/art/1klTGhf-G4o.webp" alt="Artwork of Pick Up The Phone" width="1280" height="720" loading="lazy"><span class="speel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span></span><b>Pick Up The Phone</b><span class="wie">ALBINO, music video</span></button></li>
+        <li class="plaat" data-yt="tt7_x1TGWuA"><button type="button" aria-label="Play Eat, Sleep, Shave, Repeat"><span class="beeld"><img src="img/art/tt7_x1TGWuA.webp" alt="Artwork of Eat, Sleep, Shave, Repeat" width="1280" height="720" loading="lazy"><span class="speel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span></span><b>Eat, Sleep, Shave, Repeat</b><span class="wie">ALBINO, music video</span></button></li>
+        <li class="plaat" data-yt="OPnNyor_gDg"><button type="button" aria-label="Play Go Hard"><span class="beeld"><img src="img/art/OPnNyor_gDg.webp" alt="Artwork of Go Hard" width="1280" height="720" loading="lazy"><span class="speel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span></span><b>Go Hard</b><span class="wie">KEMAL, Invaderz &amp; ALBINO, visualiser</span></button></li>
+        <li class="plaat" data-yt="cgs-cSn6Q5Q"><button type="button" aria-label="Play Hold The Beat Back"><span class="beeld"><img src="img/art/cgs-cSn6Q5Q.webp" alt="Artwork of Hold The Beat Back" width="1280" height="720" loading="lazy"><span class="speel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z" fill="currentColor"/></svg></span></span><b>Hold The Beat Back</b><span class="wie">ALBINO, short movie</span></button></li>
+      </ul>
+      <div class="luister">
+        <div>
+          <h3>Fresh on SoundCloud</h3>
+          <ul class="sc">
+            <li><button type="button" data-sc="https://soundcloud.com/albino_music/bound-by-noise-official"><span><b>Bound By Noise</b><small>Official Friction OST, November 2026</small></span><i>Play</i></button></li>
+            <li><a href="https://soundcloud.com/albino_music/albino-pres-the-bald-show"><span><b>The Bald Show @ Friction</b><small>Full set, October 2026</small></span><i>Open on SoundCloud</i></a></li>
+            <li><a href="https://soundcloud.com/albino_music/zwabbers-1"><span><b>Zwabbers</b><small>August 2026</small></span><i>Open on SoundCloud</i></a></li>
+            <li><button type="button" data-sc="https://soundcloud.com/albino_music/rije-moat-1"><span><b>Rije Moat</b><small>July 2026</small></span><i>Play</i></button></li>
+            <li><button type="button" data-sc="https://soundcloud.com/albino_music/albino-pick-up-the-phone"><span><b>Pick Up The Phone</b><small>June 2026</small></span><i>Play</i></button></li>
+          </ul>
+          <a class="knop inkt" href="https://soundcloud.com/albino_music">All tracks on SoundCloud</a>
+        </div>
+        <div class="spotify" id="spotify"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1ed760"/><path d="M6.5 9.2c3.7-1.1 7.8-.7 11 1.1M7.2 12.3c3-.8 6.3-.5 8.9 1M7.9 15.2c2.4-.6 4.8-.4 6.8.7" fill="none" stroke="#04170a" stroke-width="1.7" stroke-linecap="round"/></svg><b>Top tracks</b><span>Gabber Cowboy, Revenge Of The Nerds 2, Pick Up The Phone and more. The player can set its own cookies, so it only loads when you want it.</span><i>Show the Spotify player</i></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="friction" id="friction">
+    <div class="achter"><img src="img/friction-booth.webp" alt="" width="2000" height="1333" loading="lazy"></div>
+    <div class="binnen">
+      <div>
+        <h2>Friction</h2>
+        <p>The first big zaag uptempo event of the Netherlands, started by ALBINO and Invaderz. The first edition sold out Doornroosje across two rooms.</p>
+        <ul class="edities">
+          <li class="nu"><div><b>The Odyssey</b><span>5 February 2027, Now &amp; Wow Rotterdam, 23:30 to 06:00, 18+</span></div><em>Up next</em></li>
+          <li><div><b>Bound By Noise</b><span>28 November 2026, Doornroosje Nijmegen</span></div><em>Sold out</em></li>
+          <li><div><b>Against The Grain</b><span>2 May 2026, Doornroosje Nijmegen</span></div><em>Sold out</em></li>
+        </ul>
+        <div class="rij"><a class="knop" href="https://www.frictionevent.nl/#tickets">Get tickets</a><a class="knop rand" href="https://www.frictionevent.nl/previous-events">Previous editions</a></div>
+      </div>
+      <a class="poster" href="https://www.frictionevent.nl/#tickets"><img src="img/friction-poster.webp" alt="Poster of Friction: The Odyssey, with the full line-up. Opens the ticket page" width="1080" height="1440" loading="lazy"></a>
+    </div>
+  </section>
+
+  <section class="over scheur" id="about">
+    <div class="binnen">
+      <img class="foto" src="img/scheren.webp" alt="ALBINO shaving his own head, sunglasses on" width="500" height="500" loading="lazy">
+      <div>
+        <h2>The baldest rising star</h2>
+        <p>ALBINO is a producer, DJ and visual artist with his own spin on uptempo, infused with old-school gabber. He covers all tempos and pulls in drum and bass, dubstep and techno along the way.</p>
+        <p>The visuals are hand-crafted, the clothing is customised and the artwork is his own. Together they make one universe: a shiny head and a bright flurry of colours.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="zaal"><img src="img/ravechurch.webp" alt="ALBINO behind the decks at Ravechurch, fists in the air in front of the crowd" width="1900" height="1266" loading="lazy"></section>
+
+  <section class="boeken scheur b" id="bookings">
+    <div class="binnen">
+      <div>
+        <h2>Go bald</h2>
+        <p>Want ALBINO or The Bald Show at your event? Bookings go through his agency.</p>
+        <div class="rij"><a class="knop inkt" href="mailto:bookings@limitless-agency.com?subject=Booking%20ALBINO">Send a booking request</a><a class="knop rand" href="https://limitless-agency.com/artist/albino/">Agency page and press kit</a></div>
+      </div>
+      <address><b>Limitless Agency</b><a href="mailto:bookings@limitless-agency.com">bookings@limitless-agency.com</a><a href="tel:+31772086208">+31 77 208 6208</a></address>
+    </div>
+  </section>
+</main>
+
+<div class="koekje" id="koekje" role="region" aria-label="Cookies" hidden>
+  <p><b>No tracking here.</b> The players from Spotify, SoundCloud and YouTube can set cookies, so they only load when you use them. <a href="cookies.html">How it works</a></p>
+  <div class="rij"><button type="button" class="knop inkt" data-keus="ja">Load Spotify right away</button><button type="button" class="knop rand" data-keus="nee">Only when I press play</button></div>
+</div>
+
+<footer>
+  <div class="binnen">
+    <img src="img/logo.svg" alt="" width="145" height="46">
+    <span>© 2026 ALBINO. Photos by Jort Brummel, @jilkuhl and others.<br>Voorbeeld van GwnLarss Studio's</span>
+    <nav aria-label="Socials">
+      <a href="https://www.instagram.com/albino.music/">Instagram</a>
+      <a href="https://www.tiktok.com/@albino.music">TikTok</a>
+      <a href="https://open.spotify.com/artist/0ZEaOlMqKyqXsHuLl3Su9b">Spotify</a>
+      <a href="https://soundcloud.com/albino_music">SoundCloud</a>
+      <a href="https://www.youtube.com/@ALBINO.MUSIC.OFFICIAL">YouTube</a>
+      <a href="cookies.html">Cookies</a>
+      <button type="button" class="koekjeknop" id="koekjeknop">Cookie settings</button>
+    </nav>
+  </div>
+</footer>
+
+<script>
+// dagen tot de volgende show
+{ const d = Math.ceil((new Date('2027-02-05T23:30:00+01:00') - Date.now()) / 864e5); document.getElementById('tel').textContent = d > 1 ? d + ' days to go' : d === 1 ? 'Tonight or tomorrow' : 'Get the latest dates'; }
+const menu = document.getElementById('menu'), menuknop = document.getElementById('menuknop');
+const menuDicht = () => { menu.classList.remove('open'); menuknop.setAttribute('aria-expanded', 'false'); menuknop.textContent = 'Menu'; };
+menuknop.addEventListener('click', () => { const open = menu.classList.toggle('open'); menuknop.setAttribute('aria-expanded', String(open)); menuknop.textContent = open ? 'Close' : 'Menu'; });
+menu.addEventListener('click', e => { if (e.target.closest('a')) menuDicht(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { menuDicht(); menuknop.focus(); } });
+const blokken = [...menu.querySelectorAll('a')].map(a => [a, document.querySelector(a.getAttribute('href'))]);
+const waar = () => { let nu = null; for (const [a, b] of blokken) if (b.getBoundingClientRect().top < innerHeight * .4) nu = a; if (document.getElementById('bookings').getBoundingClientRect().top < innerHeight * .4) nu = null; for (const [a] of blokken) a === nu ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); };
+addEventListener('scroll', waar, { passive: true }); waar();
+// spelers laden pas na een klik
+const laad = (bak, src, titel) => { const f = document.createElement('iframe'); f.src = src; f.title = titel; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true; bak.replaceChildren(f); return f; };
+document.querySelectorAll('[data-yt]').forEach(v => { const k = v.querySelector('button'); k.addEventListener('click', () => {
+  const src = 'https://www.youtube-nocookie.com/embed/' + v.dataset.yt + '?autoplay=1&rel=0', titel = k.getAttribute('aria-label').replace('Play ', ''), beeld = v.querySelector('.beeld');
+  if (!beeld) return laad(v, src, titel);
+  const d = document.createElement('div'); d.className = 'beeld'; const b = k.querySelector('b'), w = k.querySelector('.wie'); k.replaceWith(d, b, w); laad(d, src, titel);
+}); });
+document.querySelectorAll('[data-sc]').forEach(k => k.addEventListener('click', () => { document.querySelectorAll('.sc iframe').forEach(f => f.remove()); const f = document.createElement('iframe'); f.title = k.querySelector('b').textContent + ' on SoundCloud'; f.allow = 'autoplay'; f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(k.dataset.sc) + '&color=%230c0c0a&auto_play=true&show_comments=false&show_teaser=false&visual=false'; k.after(f); }));
+// cookies: de keuze blijft in deze browser
+const sp = document.getElementById('spotify'), koekje = document.getElementById('koekje');
+const keus = () => { try { return localStorage.getItem('albino-cookies'); } catch { return null; } };
+const spotifyAan = () => { if (!sp.querySelector('iframe')) laad(sp, 'https://open.spotify.com/embed/artist/0ZEaOlMqKyqXsHuLl3Su9b?utm_source=generator&theme=0', 'ALBINO on Spotify').loading = 'lazy'; };
+sp.querySelector('button').addEventListener('click', spotifyAan);
+if (keus() === 'ja') spotifyAan();
+koekje.hidden = Boolean(keus());
+koekje.addEventListener('click', e => { const k = e.target.closest('[data-keus]')?.dataset.keus; if (!k) return; try { localStorage.setItem('albino-cookies', k); } catch {} koekje.hidden = true; if (k === 'ja') spotifyAan(); });
+document.getElementById('koekjeknop').addEventListener('click', () => { koekje.hidden = false; koekje.querySelector('.knop').focus(); });
+</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script type="module" src="kaal3d.js?v=1"></script>
+</body>
+</html>

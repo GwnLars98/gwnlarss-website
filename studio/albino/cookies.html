@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookies | ALBINO</title>
+<meta name="description" content="Which cookies this site uses, and how to change your choice.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0c0c0a">
+<link rel="icon" href="img/icoon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --inkt: #0c0c0a; --geel: #e9ee1f; --papier: #f0ebe2; --rood: #d8231a; --groen: #39ff14; --kop: 'Londrina Solid', 'Arial Narrow', sans-serif; --tekst: 'Hanken Grotesk', system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--inkt); color: var(--papier); font: 400 18px/1.6 var(--tekst); }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--kop); font-weight: 900; text-transform: uppercase; line-height: .88; margin: 0; }
+p { margin: 0 0 1em; max-width: 58ch; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.knop { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; border: 0; border-radius: 3px; background: var(--geel); color: var(--inkt); font: 700 1rem/1 var(--tekst); text-decoration: none; cursor: pointer; transition: background .15s, color .15s; }
+.knop:hover { background: #fff; }
+.knop.inkt { background: var(--inkt); color: var(--geel); }
+.knop.inkt:hover { background: #33332c; }
+.knop.rand { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+.knop.rand:hover { background: rgba(127, 127, 110, .25); }
+.rij { display: flex; flex-wrap: wrap; gap: 12px; }
+body { background: var(--papier); color: var(--inkt); }
+.top { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 clamp(18px, 4vw, 56px); background: var(--inkt); color: var(--papier); }
+.top img { height: 38px; width: auto; }
+.top a { font-weight: 600; }
+main { width: min(760px, 100% - 36px); margin: 0 auto; padding: clamp(48px, 8vw, 90px) 0 96px; }
+h1 { font-size: clamp(4rem, 11vw, 8rem); margin-bottom: 24px; }
+h2 { font-size: 2.2rem; margin: 46px 0 12px; }
+dl { margin: 0; border-top: 3px solid var(--inkt); }
+dl div { padding: 14px 0; border-bottom: 2px solid var(--inkt); }
+dt { font-weight: 700; } dd { margin: 2px 0 0; }
+</style>
+</head>
+<body>
+<header class="top"><a href="index.html" aria-label="ALBINO, home"><img src="img/logo.svg" alt="ALBINO" width="120" height="38"></a><a href="index.html">Back to the site</a></header>
+<main>
+  <h1>Cookies</h1>
+  <p>Short version: this site does not track you. No analytics, no ads, no tracking pixels. Only the music and video players come from other companies, and those can set their own cookies once they load.</p>
+  <h2>What this site remembers</h2>
+  <p>One thing: your choice in the cookie bar. It stays in your own browser (local storage) and is not sent anywhere.</p>
+  <h2>Players from other companies</h2>
+  <dl>
+    <div><dt>SoundCloud</dt><dd>The tracks in the music section, and the drop after shaving. That player loads as soon as you start shaving with the sound on. <a href="https://soundcloud.com/pages/cookies">SoundCloud cookies</a></dd></div>
+    <div><dt>YouTube</dt><dd>The music videos and The Bald Show, in privacy-enhanced mode (youtube-nocookie.com). They load when you press play. <a href="https://policies.google.com/technologies/cookies">Google cookies</a></dd></div>
+    <div><dt>Spotify</dt><dd>The top tracks player. It loads when you ask for it, or right away if you chose that. <a href="https://www.spotify.com/legal/cookies-policy/">Spotify cookies</a></dd></div>
+  </dl>
+  <h2>Fonts and 3D</h2>
+  <p>The fonts come from Google Fonts and the 3D code from jsDelivr. They don't set cookies, but like any website they see your IP address when a file is downloaded.</p>
+  <h2>Change your choice</h2>
+  <p id="stand" role="status"></p>
+  <button class="knop inkt" type="button" id="wissel">Change my choice</button>
+  <p style="margin-top:46px">Last updated: 28 December 2026.</p>
+</main>
+<script>
+const stand = document.getElementById('stand'), lees = () => { try { return localStorage.getItem('albino-cookies'); } catch { return null; } };
+const toon = () => { stand.textContent = lees() === 'ja' ? 'Now: the Spotify player loads right away.' : 'Now: players only load when you use them.'; };
+document.getElementById('wissel').addEventListener('click', () => { try { localStorage.setItem('albino-cookies', lees() === 'ja' ? 'nee' : 'ja'); } catch {} toon(); }); toon();
+</script>
+</body>
+</html>
