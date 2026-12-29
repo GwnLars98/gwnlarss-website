@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qriminal | The Rule Breaker of raw hardstyle</title>
+<meta name="description" content="Qriminal is a Dutch raw hardstyle DJ and producer, known for Run From The Police and Maren-Kessel Tunnelrave. Bookings via Hardlane Agency.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ff7a2a">
+<link rel="icon" href="img/icoon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Qriminal: de site is een snelweg bij zonsondergang. Alles wat je leest staat op een verkeersbord. */
+:root { --blauw: #164fc4; --wit: #fff; --oranje: #ff5a0a; --geel: #ffc21a; --bruin: #6b3515; --inkt: #14100e; --staal: #8f8a85; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #ff7a2a; color: var(--wit); font: 500 18px/1.55 Overpass, Arial, sans-serif; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; } p { margin: 0 0 1em; max-width: 56ch; }
+h1, h2, h3 { font-weight: 900; line-height: 1.04; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 4.2vw, 3.5rem); }
+:focus-visible { outline: 4px solid var(--geel); outline-offset: 3px; }
+.rij { display: flex; flex-wrap: wrap; gap: 12px; }
+.knop { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 4px 22px 0; border: 0; border-radius: 9px; background: var(--wit); color: var(--inkt); font: 700 1.05rem/1.1 Overpass, Arial, sans-serif; text-decoration: none; cursor: pointer; transition: background .15s, color .15s; }
+.knop:hover { background: var(--geel); }
+.knop.rand { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; } .knop.rand:hover { background: rgba(255, 255, 255, .16); }
+.bord { position: relative; background: var(--blauw); color: var(--wit); border-radius: 18px; padding: 34px 38px; box-shadow: inset 0 0 0 6px var(--blauw), inset 0 0 0 10px var(--wit); }
+#jacht { position: fixed; inset: 0; z-index: 0; user-select: none; -webkit-user-select: none; outline: none; } #jacht canvas { display: block; width: 100%; height: 100%; }
+#pagina { position: relative; z-index: 1; transition: opacity .35s, visibility .35s; }
+body:not([data-fase=wacht])[data-fase] { overflow: hidden; } body:not([data-fase=wacht])[data-fase] #pagina { opacity: 0; visibility: hidden; }
+
+/* portaal boven de weg: het menu */
+.portaal { position: relative; padding: 0 28px; display: flex; justify-content: center; align-items: flex-start; gap: 18px; }
+.portaal::before { content: ''; z-index: -1; position: absolute; left: 0; right: 0; top: 30px; height: 40px; background: repeating-linear-gradient(115deg, transparent 0 34px, #57504b 34px 40px), linear-gradient(#57504b 0 7px, transparent 7px 33px, #57504b 33px); }
+.portaal > * { position: relative; margin-top: 14px; }
+.hangt { display: flex; align-items: center; gap: 14px; min-height: 88px; padding: 18px 26px; border-radius: 12px; background: var(--blauw); color: var(--wit); box-shadow: inset 0 0 0 4px var(--blauw), inset 0 0 0 7px var(--wit); font: 700 1.35rem/1.1 Overpass, Arial, sans-serif; text-decoration: none; border: 0; cursor: pointer; text-align: left; transition: background .15s; transform-origin: 50% -30px; } .hangt:hover { animation: zwaai .7s ease-out; } @keyframes zwaai { 25% { transform: rotate(1.6deg); } 55% { transform: rotate(-1deg); } 80% { transform: rotate(.4deg); } }
+.hangt:hover { background: #0d3a98; box-shadow: inset 0 0 0 4px #0d3a98, inset 0 0 0 7px var(--wit); }
+.hangt.groot { min-height: 128px; padding: 22px 34px; font-size: 2.1rem; font-weight: 900; } .hangt.groot svg { width: 52px; height: 52px; } .hangt small { display: block; font-size: 1.05rem; font-weight: 700; margin-top: 8px; }
+.hangt.geel { background: var(--geel); color: var(--inkt); box-shadow: inset 0 0 0 4px var(--geel), inset 0 0 0 7px var(--inkt); } .hangt.geel:hover { background: #ffd75e; box-shadow: inset 0 0 0 4px #ffd75e, inset 0 0 0 7px var(--inkt); }
+.start { min-height: 100svh; display: flex; flex-direction: column; } .naam { margin: auto 0 0; padding: 0 6vw 7vh; } .naam h1 img { width: min(820px, 88vw); margin-left: -12px; }
+.naam .onderbord { display: inline-block; background: var(--wit); color: var(--inkt); border-radius: 9px; box-shadow: inset 0 0 0 3px var(--wit), inset 0 0 0 5px var(--inkt); padding: 14px 20px 10px; font-weight: 900; font-size: clamp(1.1rem, 1.9vw, 1.5rem); line-height: 1.15; margin: 2px 0 0; } .start .naam { margin-top: 4vh; margin-bottom: auto; }
+
+section.halte { position: relative; max-width: 1240px; margin: 0 auto; padding: 0 28px 34vh; }
+.poten::after { content: ''; position: absolute; z-index: -1; left: 16%; right: 16%; top: 100%; height: 34vh; border: solid #57504b; border-width: 0 16px; pointer-events: none; }
+/* reclamebord met zijn persfoto */
+.reclame { display: grid; grid-template-columns: 1.1fr 1fr; align-items: end; } .reclame .paneel { position: relative; border: 14px solid #2a2320; background: #2a2320; } .reclame .paneel img { width: 100%; }
+.reclame .bord { margin: 0 0 60px -70px; z-index: 1; } .reclame .bord p:last-child { margin: 0; } .bord h2 + p, .bord h2 + .rij { margin-top: 18px; }
+/* afstandsbord: nummers links, jaartal rechts */
+.afstand { max-width: 940px; margin-right: 0; margin-left: auto; padding: 44px 50px 36px; } .afstand h2 { margin-bottom: 18px; }
+.afstand ul { list-style: none; margin: 0 0 26px; padding: 0; } .afstand li a { display: grid; grid-template-columns: 60px 1fr auto; gap: 20px; align-items: center; padding: 7px 0; text-decoration: none; font-weight: 700; font-size: clamp(1.35rem, 2.9vw, 2.15rem); line-height: 1.1; } .afstand li img { width: 60px; border-radius: 6px; } .afstand li small { font-size: 1.05rem; font-weight: 500; margin-left: 10px; white-space: nowrap; } .afstand li em { font-style: normal; font-variant-numeric: tabular-nums; } .afstand li a:hover span b, .afstand li a:hover em { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 3px; } .afstand b { font-weight: 900; }
+.scherm { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; } .scherm button { all: unset; box-sizing: border-box; display: block; position: relative; width: 100%; height: 100%; cursor: pointer; } .scherm button:focus-visible { outline: 5px solid var(--geel); outline-offset: -5px; } .scherm img { width: 100%; height: 100%; object-fit: cover; } .scherm span { position: absolute; left: 16px; bottom: 16px; padding: 12px 18px 9px; border-radius: 8px; background: var(--wit); color: var(--inkt); font-weight: 700; line-height: 1.1; } .scherm button:hover span { background: var(--geel); } .scherm iframe { width: 100%; height: 100%; border: 0; display: block; }
+.live { max-width: 860px; margin-left: 0; } .live p { margin: 18px 0 0; font-weight: 700; font-size: 1.2rem; }
+/* bruin toeristenbord */
+.bruin { background: var(--bruin); box-shadow: inset 0 0 0 6px var(--bruin), inset 0 0 0 10px var(--wit); display: grid; grid-template-columns: 1fr 1.25fr; gap: 26px 44px; align-items: center; padding: 48px; } .bruin svg.tun { width: 150px; margin-bottom: 20px; } .bruin p:last-child { margin: 0; }
+/* geel omleidingsbord */
+.geel { background: var(--geel); color: var(--inkt); box-shadow: inset 0 0 0 6px var(--geel), inset 0 0 0 10px var(--inkt); } .omleiding { max-width: 700px; margin: 0 0 0 auto; } .geel .knop { background: var(--inkt); color: var(--wit); } .geel .knop:hover { background: #473a32; } .omleiding iframe { display: block; width: 100%; height: 166px; border: 0; margin-top: 20px; } .omleiding .kopje { display: flex; gap: 22px; align-items: center; } .omleiding .kopje svg { width: 74px; height: 74px; flex: none; }
+.afslag { padding: 54px 58px 50px; } .afslag h2 { font-size: clamp(2.6rem, 7vw, 5.6rem); } .afslag p { font-size: 1.25rem; margin: 18px 0 14px; } .afslag .mail { display: inline-block; font-weight: 900; font-size: clamp(1.15rem, 3.4vw, 2.3rem); line-height: 1.2; margin-bottom: 28px; text-underline-offset: 7px; text-decoration-thickness: 3px; overflow-wrap: anywhere; } .afslag > svg { position: absolute; right: 52px; top: 50px; width: 110px; height: 110px; }
+section.halte.laatste { padding-bottom: 20vh; } .laatste .poten::after { height: 20vh; }
+footer { position: relative; background: var(--inkt); padding: 30px 28px 36px; font-size: 1rem; } footer > div { max-width: 1184px; margin: auto; display: flex; flex-wrap: wrap; gap: 16px 40px; justify-content: space-between; align-items: center; } footer nav { display: flex; flex-wrap: wrap; gap: 4px 22px; } footer nav a { padding: 8px 0; }
+
+/* dashboard: het spel */
+#cockpit { position: fixed; inset: 0; z-index: 2; visibility: hidden; display: flex; flex-direction: column; pointer-events: none; } body:not([data-fase=wacht])[data-fase] #cockpit { visibility: visible; } body:not([data-fase=wacht])[data-fase] #jacht { bottom: 224px; touch-action: none; }
+.ruit { position: relative; flex: 1; min-height: 0; } .teller { position: absolute; left: 20px; top: 20px; } .teller .hangt { min-height: 0; padding: 14px 20px 11px; font-size: 1.05rem; pointer-events: none; } .teller b { display: block; font-size: 1.9rem; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.prints { position: absolute; right: 22px; top: 20px; display: flex; gap: 10px; } .prints i { width: 48px; height: 64px; background: rgba(20, 16, 14, .28); -webkit-mask: url(img/vinger.webp) center / contain no-repeat; mask: url(img/vinger.webp) center / contain no-repeat; } .prints i.raak { background: var(--inkt); } [data-fase=tunnel] .prints, [data-fase=tunnel] .teller, [data-fase=gepakt] .teller { visibility: hidden; }
+#spiegel { position: absolute; top: 14px; left: 50%; width: 360px; height: 108px; margin-left: -180px; border: 7px solid var(--inkt); border-radius: 18px; visibility: hidden; } [data-fase=start] #spiegel, [data-fase=rijden] #spiegel { visibility: visible; }
+.uitslag { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); display: none; width: max-content; max-width: 90%; padding: 34px 48px 26px; font-weight: 900; font-size: clamp(2.6rem, 8vw, 6rem); line-height: 1; letter-spacing: -.03em; text-align: center; } [data-fase=gepakt] .uitslag.a, [data-fase=tunnel] .uitslag.b { display: block; } [data-fase=tunnel] .uitslag.b { animation: weg .8s 3s forwards; } @keyframes weg { to { opacity: 0; visibility: hidden; } }
+#zweef b { position: absolute; transform: translate(-50%, -100%); font-weight: 900; font-size: 1.7rem; line-height: 1; white-space: nowrap; padding: 10px 14px 6px; border-radius: 8px; background: var(--wit); color: var(--inkt); animation: op .95s cubic-bezier(.2, .9, .3, 1) forwards; } #zweef b.fout { background: var(--geel); font-size: 2.1rem; } @keyframes op { 0% { transform: translate(-50%, -60%) scale(.5); } 18% { transform: translate(-50%, -115%) scale(1.12); } 30% { transform: translate(-50%, -110%) scale(1); } 75% { opacity: 1; } 100% { transform: translate(-50%, -210%) scale(1); opacity: 0; } }
+.uitslag small { display: block; font-size: 1.4rem; letter-spacing: 0; margin-top: 14px; } .uitslag small:empty { display: none; } [data-fase=gepakt] .uitslag.a { animation: valt .5s cubic-bezier(.2, 1.5, .4, 1) both; } @keyframes valt { from { transform: translate(-50%, -90%) rotate(-7deg); } to { transform: translate(-50%, 0) rotate(0); } }
+.prints i { transition: transform .2s; } .prints i.raak { animation: stempel .35s cubic-bezier(.2, 1.6, .4, 1); } @keyframes stempel { from { transform: scale(2.4) rotate(-20deg); opacity: 0; } } #cockpit .dash { transform: translateY(100%); transition: transform .35s cubic-bezier(.2, .9, .3, 1); } body:not([data-fase=wacht])[data-fase] #cockpit .dash { transform: none; }
+#jacht::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 58%, rgba(20, 10, 4, .34)); } #jacht.klap canvas { animation: flits .16s; } @keyframes flits { from { filter: brightness(1.5) contrast(1.15); } }
+.dash { height: 224px; background: var(--inkt); border-top: 6px solid #38302b; display: flex; gap: 30px; padding: 6px 28px; align-items: center; justify-content: center; pointer-events: auto; } #radio { width: 356px; height: 200px; flex: none; background: #000; border-radius: 8px; overflow: hidden; } #radio[hidden] { display: none; } #scherm, #scherm > div, #scherm iframe { display: block; width: 100%; height: 100%; border: 0; }
+.dash > div:last-child { max-width: 560px; } #jacht-hint { font-weight: 700; font-size: 1.3rem; line-height: 1.25; margin: 0 0 18px; min-height: 2.5em; display: flex; align-items: center; } #opnieuw { display: none; } [data-fase=gepakt] #opnieuw, [data-fase=tunnel] #opnieuw { display: inline-flex; background: var(--geel); } #jacht-zelf[aria-pressed=true] { background: var(--wit); color: var(--inkt); } [data-fase=gepakt] #jacht-zelf, [data-fase=tunnel] #jacht-zelf { display: none; }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; } .cd legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .cd { margin-top: 16px; width: max-content; max-width: 100%; padding: 8px; border-radius: 14px; background: var(--inkt); } .cd label { display: flex; align-items: center; min-height: 48px; padding: 4px 18px 0; border-radius: 9px; font-weight: 700; cursor: pointer; } .cd label:hover { background: #3a302a; } .cd input { position: absolute; opacity: 0; } .cd label:has(:checked) { background: var(--wit); color: var(--inkt); } .cd label:has(:focus-visible) { outline: 4px solid var(--geel); outline-offset: 3px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.zonder #jacht-start, .zonder .cd { display: none; }
+
+@media (max-width: 860px) {
+  .portaal { flex-wrap: wrap; gap: 10px; padding: 0 14px; } .portaal::before { top: 22px; } .hangt.groot { order: -1; flex: 1 1 100%; min-height: 104px; font-size: 1.6rem; padding: 18px 22px; } .hangt { flex: 1; justify-content: center; min-height: 58px; padding: 14px 10px 11px; font-size: 1.05rem; margin-top: 0; } .hangt svg { display: none; } .hangt.groot svg { display: block; } .hangt.groot { justify-content: flex-start; }
+  .naam { padding: 0 20px 24px; } .start .naam { margin-top: 5vh; } .naam h1 img { width: 100%; margin: 0; } .cd { margin-top: 18px; } .cd { flex-wrap: nowrap; gap: 2px; padding: 6px; } .cd label { min-height: 46px; padding: 3px 10px 0; font-size: .92rem; white-space: nowrap; }
+  section.halte { padding: 0 14px 22vh; } .poten::after { height: 22vh; border-width: 0 10px; } .bord, .afstand, .afslag { padding: 30px 26px; border-radius: 14px; } .reclame { display: block; } .reclame .paneel { border-width: 9px; } .reclame .bord { margin: -40px 10px 0; }
+  .afstand li a { grid-template-columns: 48px 1fr auto; gap: 14px; } .afstand li img { width: 48px; } .afstand li small { display: block; margin: 3px 0 0; font-size: .95rem; } .bruin { grid-template-columns: 1fr; padding: 32px 26px; } .bruin svg.tun { width: 104px; } .afslag > svg { display: none; } .omleiding .kopje svg { width: 52px; height: 52px; }
+  #spiegel { top: 92px; width: 220px; height: 66px; margin-left: -110px; border-width: 5px; } .prints { right: 14px; top: 16px; gap: 6px; } .prints i { width: 36px; height: 48px; } .teller { left: 12px; top: 12px; } .teller b { font-size: 1.5rem; }
+  .dash { gap: 14px; padding: 6px 12px; justify-content: flex-start; } #radio { width: 200px; } .dash > div:last-child { flex: 1; } #jacht-hint { font-size: 1rem; margin-bottom: 8px; min-height: 0; } .dash .rij { flex-direction: column; gap: 6px; } .dash .knop { min-height: 40px; padding: 3px 10px 0; font-size: .95rem; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body data-fase="wacht">
+<div id="jacht" tabindex="-1" role="group" aria-label="Car chase game"></div>
+
+<div id="pagina">
+<main id="top">
+  <div class="start">
+    <nav class="portaal" aria-label="Main">
+      <button type="button" class="hangt groot" id="jacht-start"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" style="transform:rotate(0deg)"><path fill="currentColor" d="M20 3 34 20h-9v17H15V20H6z"/></svg><span>Run from the police<small>Reach the tunnel before the drop</small></span></button>
+      <a class="hangt" href="#music"><span>Music</span><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" style="transform:rotate(45deg)"><path fill="currentColor" d="M20 3 34 20h-9v17H15V20H6z"/></svg></a>
+      <a class="hangt" href="#story"><span>Story</span><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" style="transform:rotate(45deg)"><path fill="currentColor" d="M20 3 34 20h-9v17H15V20H6z"/></svg></a>
+      <a class="hangt geel" href="#bookings"><span>Book him</span><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" style="transform:rotate(45deg)"><path fill="currentColor" d="M20 3 34 20h-9v17H15V20H6z"/></svg></a>
+    </nav>
+    <div class="naam">
+      <h1><img src="img/logo.webp" alt="Qriminal" width="1500" height="456" fetchpriority="high"></h1>
+      <p class="onderbord">The Rule Breaker of raw hardstyle</p>
+      <fieldset class="cd"><legend>On the car radio</legend>
+        <label><input type="radio" name="nummer" value="police" checked>Run From The Police</label>
+        <label><input type="radio" name="nummer" value="gerro">Gerro Rmx</label>
+        <label><input type="radio" name="nummer" value="tunnel">Tunnelrave</label>
+      </fieldset>
+    </div>
+  </div>
+
+  <section class="halte reclame">
+    <div class="paneel poten"><img src="img/qriminal.webp" alt="Qriminal in a ripped black denim jacket over an orange shirt, against an orange wall" width="1300" height="1300" loading="lazy"></div>
+    <div class="bord"><h2>Have you seen this man?</h2><p>Last heard playing raw hardstyle with underground beats, unexpected transitions and a sense of humour.</p><p>He makes the harder styles, and he does not stick to their rules.</p></div>
+  </section>
+
+  <section class="halte" id="music">
+    <div class="bord afstand poten"><h2>Latest tracks</h2>
+      <ul>
+        <li><a href="https://soundcloud.com/djqriminal/sets/qriminal-ramon-super-naughty"><img src="img/hoes/naughty.webp" alt="" width="600" height="600" loading="lazy"><span><b>Super Naughty</b><small>with RAMØN</small></span><em>2026</em></a></li>
+        <li><a href="https://open.spotify.com/track/3PLwDdfsvca1H3BPdZp0MB"><img src="img/hoes/gerro.webp" alt="" width="600" height="600" loading="lazy"><span><b>Run From The Police</b><small>Gerro Rmx</small></span><em>2026</em></a></li>
+        <li><a href="https://idm.fm/rije-moat"><img src="img/hoes/moat.webp" alt="" width="600" height="600" loading="lazy"><span><b>Rije Moat</b><small>with ALBINO</small></span><em>2026</em></a></li>
+        <li><a href="https://open.spotify.com/track/0ZwF0Gt5VgqqnASS1Mf4m8"><img src="img/hoes/habits.webp" alt="" width="600" height="600" loading="lazy"><span><b>Bad Habits</b><small>with EVΔDE</small></span><em>2026</em></a></li>
+        <li><a href="https://open.spotify.com/track/6TsMPFxhMxSAXHCr2syN9I"><img src="img/hoes/knocked.webp" alt="" width="600" height="600" loading="lazy"><span><b>Knocked Out</b></span><em>2025</em></a></li>
+        <li><a href="https://open.spotify.com/artist/2sTHvEmfr75UDmlFFsdRot"><img src="img/hoes/runaway.webp" alt="" width="600" height="600" loading="lazy"><span><b>Run Away</b><small>with Incult</small></span><em>2024</em></a></li>
+      </ul>
+      <div class="rij"><a class="knop" href="https://open.spotify.com/artist/2sTHvEmfr75UDmlFFsdRot">Follow on Spotify</a><a class="knop rand" href="https://soundcloud.com/djqriminal/sets/qriminal-rule-breaking">Rule Breaking Bootlegs</a></div>
+    </div>
+  </section>
+
+  <section class="halte">
+    <div class="bord live poten"><div class="scherm" data-yt="QBFiErip9ao"><button type="button" aria-label="Play Super Naughty live at Intents Festival 2026"><img src="img/QBFiErip9ao.webp" alt="" width="1100" height="619" loading="lazy"><span>Play video</span></button></div><p>Super Naughty with RAMØN, live at Intents Festival 2026</p></div>
+  </section>
+
+  <section class="halte" id="story">
+    <div class="bord bruin poten">
+      <div><svg class="tun" viewBox="0 0 120 84" aria-hidden="true"><path fill="#fff" d="M4 80V52a56 50 0 0 1 112 0v28H98V54a38 34 0 0 0-76 0v26z"/><path fill="#fff" d="M44 80l10-30h12l10 30h-12l-2-10h-4l-2 10z"/></svg>
+        <h2>Maren-Kessel Tunnelrave</h2><p>In 2018 a tunnel between Maren and Kessel got its own anthem. For a lot of fans it was their very first hardstyle record.</p><p>Two years earlier Run From The Police had put him on the map. It has passed 10 million streams since.</p></div>
+      <div class="scherm" data-yt="JKzKwJmnXp4"><button type="button" aria-label="Play the Maren-Kessel Tunnelrave origin story"><img src="img/JKzKwJmnXp4.webp" alt="Two men in orange high-visibility vests, one of them Qriminal" width="1100" height="619" loading="lazy"><span>Play the origin story</span></button></div>
+    </div>
+  </section>
+
+  <section class="halte">
+    <div class="bord geel omleiding poten"><div class="kopje"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" style="transform:rotate(90deg)"><path fill="currentColor" d="M20 3 34 20h-9v17H15V20H6z"/></svg><div><h2>Detour via Bootshaus</h2></div></div><p style="margin-top:14px">His full set at Mayhem in Cologne, 13 August 2022.</p><button type="button" class="knop" id="setknop">Play the set</button><div id="set"></div></div>
+  </section>
+
+  <section class="halte laatste" id="bookings">
+    <div class="bord afslag poten"><h2>Exit to bookings</h2><p>Bookings go through Hardlane Agency.<br>Photos and logos are in the press kit.</p><a class="mail" href="mailto:info@hardlane-agency.com?subject=Booking%20Qriminal">info@hardlane-agency.com</a><div class="rij"><a class="knop" href="mailto:info@hardlane-agency.com?subject=Booking%20Qriminal">Send a booking request</a><a class="knop rand" href="https://hardlane-agency.com/bookings/qriminal">Agency page and press kit</a></div><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" style="transform:rotate(45deg)"><path fill="currentColor" d="M20 3 34 20h-9v17H15V20H6z"/></svg></div>
+  </section>
+</main>
+<footer><div><span>© 2026 Qriminal. Photos and logos from his press kit.<br>Voorbeeld van GwnLarss Studio's</span><nav aria-label="Socials"><a href="https://www.instagram.com/djqriminal">Instagram</a><a href="https://www.tiktok.com/@djqriminal">TikTok</a><a href="https://open.spotify.com/artist/2sTHvEmfr75UDmlFFsdRot">Spotify</a><a href="https://soundcloud.com/djqriminal">SoundCloud</a><a href="https://www.youtube.com/@qriminal">YouTube</a><a href="cookies.html">Cookies</a></nav></div></footer>
+</div>
+
+<div id="cockpit" inert>
+  <div class="ruit">
+    <div class="teller"><div class="hangt"><span>Tunnel<b id="afstand">1200 m</b></span></div></div>
+    <div id="spiegel" aria-hidden="true"></div>
+    <span class="prints" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div id="zweef" aria-hidden="true"></div>
+    <div class="uitslag bord a" aria-hidden="true">Busted</div><div class="uitslag bord b" aria-hidden="true">You got away<small id="score"></small></div>
+  </div>
+  <div class="dash">
+    <div id="radio" hidden><div id="scherm"></div></div>
+    <div><p id="jacht-hint"></p><div class="rij"><button type="button" class="knop" id="opnieuw">Try again</button><button type="button" class="knop rand" id="jacht-zelf" aria-pressed="false">Let Qriminal drive</button><button type="button" class="knop rand" id="jacht-geluid" aria-pressed="true">Sound on</button><button type="button" class="knop rand" id="jacht-stop">Back to the site</button></div><p class="vh" id="jacht-meld" role="status"></p></div>
+  </div>
+</div>
+
+<script>
+// spelers van YouTube en SoundCloud laden pas na een klik
+const speler = (bak, src, titel) => { const f = document.createElement('iframe'); f.src = src; f.title = titel; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true; bak.replaceChildren(f); f.focus(); };
+document.querySelectorAll('[data-yt]').forEach(v => v.querySelector('button').addEventListener('click', e => speler(v, 'https://www.youtube-nocookie.com/embed/' + v.dataset.yt + '?autoplay=1&rel=0', e.currentTarget.getAttribute('aria-label').replace('Play ', ''))));
+document.getElementById('setknop').addEventListener('click', e => { speler(document.getElementById('set'), 'https://w.soundcloud.com/player/?url=' + encodeURIComponent('https://soundcloud.com/djqriminal/qriminal-liveset-mayhem-bootshaus-13082022') + '&color=%2314100e&auto_play=true&show_comments=false&show_teaser=false', 'Qriminal at Bootshaus on SoundCloud'); e.currentTarget.hidden = true; });
+</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="module" src="jacht3d.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cookies | Qriminal</title>
+<meta name="description" content="Which cookies this site uses.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ff7a2a">
+<link rel="icon" href="img/icoon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Qriminal: de site is een snelweg bij zonsondergang. Alles wat je leest staat op een verkeersbord. */
+:root { --blauw: #164fc4; --wit: #fff; --oranje: #ff5a0a; --geel: #ffc21a; --bruin: #6b3515; --inkt: #14100e; --staal: #8f8a85; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #ff7a2a; color: var(--wit); font: 500 18px/1.55 Overpass, Arial, sans-serif; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; } p { margin: 0 0 1em; max-width: 56ch; }
+h1, h2, h3 { font-weight: 900; line-height: 1.04; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 4.2vw, 3.5rem); }
+:focus-visible { outline: 4px solid var(--geel); outline-offset: 3px; }
+.rij { display: flex; flex-wrap: wrap; gap: 12px; }
+.knop { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 4px 22px 0; border: 0; border-radius: 9px; background: var(--wit); color: var(--inkt); font: 700 1.05rem/1.1 Overpass, Arial, sans-serif; text-decoration: none; cursor: pointer; transition: background .15s, color .15s; }
+.knop:hover { background: var(--geel); }
+.knop.rand { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; } .knop.rand:hover { background: rgba(255, 255, 255, .16); }
+.bord { position: relative; background: var(--blauw); color: var(--wit); border-radius: 18px; padding: 34px 38px; box-shadow: inset 0 0 0 6px var(--blauw), inset 0 0 0 10px var(--wit); }
+main { max-width: 860px; margin: 0 auto; padding: 34px 18px 80px; } main > a img { width: 280px; margin-bottom: 22px; } h1 { font-size: clamp(2.6rem, 7vw, 4.4rem); margin-bottom: 20px; } .bord h2 { font-size: 1.6rem; margin: 28px 0 8px; } .bord h2 + p { margin-top: 0; }
+</style>
+</head>
+<body>
+<main>
+  <a href="./" aria-label="Back to the Qriminal home page"><img src="img/logo.webp" alt="Qriminal" width="1500" height="456"></a>
+  <div class="bord"><h1>Cookies</h1>
+  <p>This site sets no cookies of its own and does not track you. There are no statistics and no ads.</p>
+  <h2>YouTube and SoundCloud</h2>
+  <p>The chase plays its music from YouTube, and the videos and the full set come from YouTube and SoundCloud. These players only load when you press start or play. From then on those companies can set cookies and see your IP address, under their own privacy rules.</p>
+  <h2>Fonts and 3D</h2>
+  <p>The fonts come from Google Fonts and the 3D code from jsDelivr. They receive your IP address to send you the files, but set no cookies here.</p>
+  <p><a class="knop" href="./">Back to the site</a></p></div>
+</main>
+</body>
+</html>
