@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Websites van GwnLarss Studio's. Klik er een aan en gebruik hem meteen, midden op de pagina.">
+<meta name="theme-color" content="#06050c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Websites van GwnLarss Studio's</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/stijl.css">
+<style>
+  /* Eén scherm met alle sites erop. De kamer eromheen krijgt de kleur van de site die je bekijkt. */
+  body { --kamer: #100c1e; background: var(--nacht); }
+  .kamer { background: linear-gradient(var(--kamer) 62%, var(--nacht)); transition: --kamer .5s; padding-bottom: 72px; }
+  @property --kamer { syntax: '<color>'; inherits: true; initial-value: #100c1e; }
+  body { transition: --kamer .5s; }
+  nav.top { position: static; background: none; }
+  .breed { width: min(1180px, 100%); margin-inline: auto; }
+  .kop { display: flex; align-items: end; justify-content: space-between; gap: 20px 48px; flex-wrap: wrap; padding-block: 34px 34px; }
+  h1 { font-size: clamp(2.5rem, 6vw, 4.4rem); margin: 0; }
+  .kop p { margin: 0 0 6px; max-width: 25rem; color: #cfcbe0; }
+
+  .podium { perspective: 1900px; }
+  @media (min-width: 761px) { .podium .toestel { width: clamp(min(100%, 700px), calc((100svh - 250px) * 1.6), 100%); margin-inline: auto; } }
+  .toestel { position: relative; background: #262332; border-radius: 22px; padding: 12px 12px 0; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s cubic-bezier(.2, 1, .3, 1); }
+  .toestel::after { content: ''; position: absolute; left: 50%; top: 100%; width: 200px; height: 46px; margin-left: -100px; background: #1b1925; clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%); }
+  .voet { width: 340px; max-width: 70%; height: 10px; margin: 46px auto 0; border-radius: 6px; background: #262332; }
+  .scherm { position: relative; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: #0a0912; }
+  .balk { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 8px 4px; }
+  .balk button, .balk a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #3a3649; color: var(--tekst); font: 600 .95rem var(--body); text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .balk button:hover, .balk a:hover { background: #4a455c; }
+  .balk .pijl { padding: 0; }
+  .balk [hidden] { display: none; }
+  .adres { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-inline: 10px; color: #bdb8d0; font-size: .95rem; }
+  .maat { display: flex; background: #3a3649; border-radius: 10px; }
+  .maat button { background: none; } .maat button[aria-pressed=true] { background: var(--tekst); color: #14111d; }
+
+  .overzicht { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 10px; padding: 10px; margin: 0; list-style: none; }
+  .overzicht li { min-width: 0; min-height: 0; } .overzicht .twee { grid-column: span 2; }
+  .tegel { position: relative; display: block; width: 100%; height: 100%; border-radius: 8px; overflow: hidden; text-decoration: none; background: #1a1826; }
+  .tegel img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s ease-out; }
+  .tegel span { position: absolute; left: 8px; bottom: 8px; padding: 4px 12px; border-radius: 7px; background: #0b0a12; color: #fff; font: 600 .95rem/1.4 var(--body); }
+  .tegel:hover img { transform: scale(1.04); }
+  .tegel:focus-visible { outline: 3px solid var(--goud); outline-offset: 2px; border-radius: 8px; }
+  .open .overzicht { visibility: hidden; transition: visibility 0s .3s; }
+
+  .venster { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background: #0a0912; transform-origin: 0 0; }
+  .venster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .venster iframe { position: absolute; border: 0; transform-origin: 0 0; background: #fff; opacity: 0; transition: opacity .25s; } .venster iframe.klaar { opacity: 1; }
+  .venster.tel { background: #211e2c; } .venster.tel img { display: none; } .venster.tel iframe { border-radius: 34px; outline: 10px solid #08070d; }
+  .laadt { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 8px 16px; border-radius: 9px; background: #0b0a12; color: #fff; font-weight: 600; font-size: .95rem; }
+
+  .lijst { padding-block: 64px 20px; }
+  .lijst h2, .contact h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); }
+  .lijst ul { list-style: none; margin: 0; padding: 0; }
+  .lijst li { display: grid; grid-template-columns: 15rem 7.5rem minmax(0, 1fr) auto; gap: 6px 28px; align-items: baseline; padding: 20px 0; border-top: 1px solid var(--lijn); }
+  .lijst b { font: 800 1.35rem/1.2 var(--display); } .lijst p { margin: 0; color: #c9c5da; max-width: 60ch; } .lijst .soort { color: var(--dim); }
+  .lijst button { min-height: 44px; padding: 0 18px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 10px; background: none; color: var(--tekst); font: 600 .95rem var(--body); cursor: pointer; } .lijst button:hover { background: var(--tekst); color: #14111d; }
+  .noot { color: var(--dim); font-size: .95rem; max-width: 60ch; margin: 18px 0 0; }
+  .contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; padding-block: 56px; border-top: 1px solid var(--lijn); margin-top: 40px; } .contact h2 { margin: 0 0 6px; } .contact p { margin: 0; color: #c9c5da; }
+  .mail { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: 12px; background: #7a2ff0; color: #fff; font: 600 1.05rem var(--body); text-decoration: none; } .mail:hover { background: #8d47fb; }
+  footer { letter-spacing: 0; font-family: var(--body); font-size: .95rem; padding-block: 10px 50px; }
+  .stil { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  @media (max-width: 900px) { .lijst li { grid-template-columns: minmax(0, 1fr) auto; } .lijst p { grid-column: 1; } .lijst .soort { grid-column: 2; grid-row: 1; } .lijst button { grid-column: 2; align-self: end; } }
+  @media (max-width: 760px) {
+    .kop { padding-block: 14px 24px; }
+    .toestel { max-width: 430px; margin-inline: auto; padding: 9px 9px 0; border-radius: 30px; } .toestel::after, .voet { display: none; }
+    .scherm { aspect-ratio: auto; height: min(74svh, 700px); border-radius: 22px; } .maat { display: none; } .open .adres { visibility: hidden; }
+    .overzicht { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); } .overzicht .twee { grid-column: auto; } .overzicht li:first-child { grid-column: span 2; }
+    .tegel span { font-size: .88rem; left: 6px; bottom: 6px; padding: 3px 9px; } #los span { display: none; }
+    .lijst li { grid-template-columns: 1fr; } .lijst .soort, .lijst p, .lijst button { grid-column: 1; grid-row: auto; } .lijst button { justify-self: start; margin-top: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, body { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="kamer">
+  <nav class="top" aria-label="Hoofdmenu"><a class="merk" href="/">GwnLarss<span>.</span></a><a href="mailto:gwnlarssinfo@gmail.com">Mail me</a></nav>
+  <main class="laag">
+    <header class="kop breed"><h1>Websites die ik maak</h1><p>Kies een site op het scherm. Hij gaat open en je kunt hem meteen gebruiken.</p></header>
+    <section class="podium breed" aria-label="Scherm met alle websites">
+      <div class="toestel" id="toestel">
+        <div class="scherm" id="scherm">
+          <ul class="overzicht" id="overzicht">
+            <li class="twee"><a class="tegel" href="/studio/qriminal/" data-id="qriminal"><img src="beeld/qriminal-720.webp" srcset="beeld/qriminal-720.webp 720w, beeld/qriminal.webp 1440w" sizes="(max-width: 760px) 50vw, 760px" alt="" width="720" height="450"><span>Qriminal</span></a></li>
+            <li><a class="tegel" href="/studio/albino/" data-id="albino"><img src="beeld/albino-720.webp" srcset="beeld/albino-720.webp 720w, beeld/albino.webp 1440w" sizes="(max-width: 760px) 50vw, 380px" alt="" width="720" height="450"><span>ALBINO</span></a></li>
+            <li><a class="tegel" href="/studio/invaderz/" data-id="invaderz"><img src="beeld/invaderz-720.webp" srcset="beeld/invaderz-720.webp 720w, beeld/invaderz.webp 1440w" sizes="(max-width: 760px) 50vw, 380px" alt="" width="720" height="450"><span>Invaderz</span></a></li>
+            <li><a class="tegel" href="/blackflagmc-home.html" data-id="blackflagmc"><img src="beeld/blackflagmc-720.webp" srcset="beeld/blackflagmc-720.webp 720w, beeld/blackflagmc.webp 1440w" sizes="(max-width: 760px) 50vw, 380px" alt="" width="720" height="450"><span>BlackFlagMC</span></a></li>
+            <li><a class="tegel" href="https://spawnpunt.nl/" data-id="spawnpunt"><img src="beeld/spawnpunt-720.webp" srcset="beeld/spawnpunt-720.webp 720w, beeld/spawnpunt.webp 1440w" sizes="(max-width: 760px) 50vw, 380px" alt="" width="720" height="450"><span>Spawnpunt</span></a></li>
+            <li><a class="tegel" href="https://streamersmeteenhart.nl/" data-id="hart"><img src="beeld/hart-720.webp" srcset="beeld/hart-720.webp 720w, beeld/hart.webp 1440w" sizes="(max-width: 760px) 50vw, 380px" alt="" width="720" height="450" loading="lazy"><span>Streamers met een Hart</span></a></li>
+            <li class="twee"><a class="tegel" href="https://gwnlarss.nl/" data-id="gwnlarss"><img src="beeld/gwnlarss-720.webp" srcset="beeld/gwnlarss-720.webp 720w, beeld/gwnlarss.webp 1440w" sizes="(max-width: 760px) 50vw, 760px" alt="" width="720" height="450" loading="lazy"><span>GwnLarss</span></a></li>
+          </ul>
+        </div>
+        <div class="balk">
+          <button type="button" id="terug" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Overzicht</span></button>
+          <span class="adres" id="adres">7 websites</span>
+          <div class="maat" role="group" aria-label="Schermmaat" id="maat" hidden><button type="button" data-m="pc" aria-pressed="true">Computer</button><button type="button" data-m="tel" aria-pressed="false">Telefoon</button></div>
+          <a id="los" href="#" target="_blank" rel="noopener" hidden aria-label="Open deze site in een nieuw tabblad"><span>Nieuw tabblad</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h10v10M19 5 6 18"/></svg></a>
+          <button type="button" class="pijl" id="vorige" aria-label="Vorige website"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="pijl" id="volgende" aria-label="Volgende website"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div class="voet"></div>
+      <p class="stil" role="status" id="meld"></p>
+    </section>
+  </main>
+</div>
+<div class="laag">
+  <section class="lijst breed">
+    <h2>Alle websites</h2>
+    <ul>
+      <li><b>Qriminal</b><span class="soort">Dj, voorbeeld</span><p>Voor een hardstyle-dj. De hele site ligt langs een snelweg en je kunt op zijn eigen nummer de politie ontvluchten. De tunnel komt precies op de drop.</p><button type="button" data-open="qriminal" aria-label="Bekijk Qriminal op het scherm">Bekijk</button></li>
+      <li><b>ALBINO</b><span class="soort">Dj, voorbeeld</span><p>Voor een uptempo-dj die bekendstaat om zijn kale hoofd. Je scheert hem zelf kaal en op de drop valt het laatste haar.</p><button type="button" data-open="albino" aria-label="Bekijk ALBINO op het scherm">Bekijk</button></li>
+      <li><b>Invaderz</b><span class="soort">Dj, voorbeeld</span><p>Voor de dj achter Microwave. Met een magnetron, een klok die aftelt naar zijn volgende optreden en al zijn muziek.</p><button type="button" data-open="invaderz" aria-label="Bekijk Invaderz op het scherm">Bekijk</button></li>
+      <li><b>BlackFlagMC</b><span class="soort">Game</span><p>De site bij mijn Minecraft-server vol eilanden en piraten, met een logboek, statistieken en alle deelnemers.</p><button type="button" data-open="blackflagmc" aria-label="Bekijk BlackFlagMC op het scherm">Bekijk</button></li>
+      <li><b>Spawnpunt</b><span class="soort">Bedrijf</span><p>Voor beginnende content creators. Met uitleg, een aanmeldformulier en een maker voor je eigen mediakit.</p><button type="button" data-open="spawnpunt" aria-label="Bekijk Spawnpunt op het scherm">Bekijk</button></li>
+      <li><b>Streamers met een Hart</b><span class="soort">Goed doel, afgerond</span><p>Voor een inzameling van streamers voor Stichting Opkikker, met een teller die live meeliep.</p><button type="button" data-open="hart" aria-label="Bekijk Streamers met een Hart op het scherm">Bekijk</button></li>
+      <li><b>GwnLarss</b><span class="soort">Streamer</span><p>Mijn eigen site, met de livestream, gratis tools voor streamers en alles wat ik verder maak.</p><button type="button" data-open="gwnlarss" aria-label="Bekijk GwnLarss op het scherm">Bekijk</button></li>
+    </ul>
+    <p class="noot">Bij een voorbeeld laat ik zien hoe een site voor die artiest eruit kan zien. Het is niet hun officiële site.</p>
+  </section>
+  <section class="contact breed"><div><h2>Ook een website?</h2><p>Vertel wie je bent en wat je doet, dan denk ik met je mee.</p></div><a class="mail" href="mailto:gwnlarssinfo@gmail.com?subject=Website">gwnlarssinfo@gmail.com</a></section>
+  <footer>GwnLarss Studio's</footer>
+</div>
+<script type="module">
+const SITES = [{"id":"qriminal","n":"Qriminal","u":"/studio/qriminal/","adres":"gwnlarss.nl/studio/qriminal","k":"#3a1c12"},{"id":"albino","n":"ALBINO","u":"/studio/albino/","adres":"gwnlarss.nl/studio/albino","k":"#2b0c0a"},{"id":"invaderz","n":"Invaderz","u":"/studio/invaderz/","adres":"gwnlarss.nl/studio/invaderz","k":"#1d1030"},{"id":"blackflagmc","n":"BlackFlagMC","u":"/blackflagmc-home.html","adres":"gwnlarss.nl/blackflagmc-home.html","k":"#16263a"},{"id":"spawnpunt","n":"Spawnpunt","u":"https://spawnpunt.nl/","adres":"spawnpunt.nl","k":"#22163f"},{"id":"hart","n":"Streamers met een Hart","u":"https://streamersmeteenhart.nl/","adres":"streamersmeteenhart.nl","k":"#0c2c1f"},{"id":"gwnlarss","n":"GwnLarss","u":"https://gwnlarss.nl/","adres":"gwnlarss.nl","k":"#1b1036"}];
+const $ = id => document.getElementById(id), scherm = $('scherm'), toestel = $('toestel'), rustig = matchMedia('(prefers-reduced-motion: reduce)').matches, klein = matchMedia('(max-width: 760px)');
+let nu = null, maat = 'pc', venster = null, frame = null;
+const tegel = id => document.querySelector('.tegel[data-id=' + id + ']'), kamer = k => document.body.style.setProperty('--kamer', k || '#100c1e');
+
+// de site draait op ware grootte en wordt verkleind tot hij op het scherm past
+function pas() {
+  if (!frame) return; const W = scherm.clientWidth, H = scherm.clientHeight, tel = maat === 'tel' && !klein.matches; let w, h, s, x = 0, y = 0;
+  if (tel) { w = 390; h = 800; s = (H - 44) / h; x = (W - w * s) / 2; y = 22; } else { w = klein.matches ? 390 : 1440; s = W / w; h = Math.ceil(H / s); }
+  Object.assign(frame.style, { width: w + 'px', height: h + 'px', transform: `translate(${x}px,${y}px) scale(${s})` });
+}
+function laad(site) {
+  frame?.remove(); venster.querySelector('.laadt')?.remove(); const wacht = Object.assign(document.createElement('div'), { className: 'laadt', textContent: site.n + ' wordt geladen' }); const f = frame = document.createElement('iframe');
+  f.title = 'Website van ' + site.n; f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture'; f.src = site.u; pas(); venster.classList.toggle('tel', maat === 'tel' && !klein.matches);
+  f.addEventListener('load', () => { f.classList.add('klaar'); wacht.remove(); try { f.contentDocument.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (a && /^http/.test(a.href) && a.origin !== location.origin) a.target = '_blank'; }, true); f.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape' && f.contentDocument.body.dataset.fase in { undefined: 1, wacht: 1 }) naar(null); }, true); } catch { /* andere website: daar kunnen we niet bij */ } });
+  venster.append(f, wacht);
+}
+function toon(id) {
+  const site = SITES.find(s => s.id === id) ?? null; if (site === nu) return; const was = nu; nu = site;
+  $('terug').hidden = $('los').hidden = $('maat').hidden = !site; toestel.classList.toggle('open', !!site); kamer(site?.k); $('adres').textContent = site ? site.adres : SITES.length + ' websites'; $('meld').textContent = site ? site.n + ' staat op het scherm.' : 'Overzicht van alle websites.'; $('overzicht').inert = !!site;
+  const a = scherm.getBoundingClientRect(), klem = t => { const b = t.getBoundingClientRect(); return { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width},${b.height / a.height})` }; };
+  if (!site) { const v = venster; frame = venster = null; const t = tegel(was.id); toestel.style.removeProperty('--rx'); if (rustig) v.remove(); else v.animate([{ transform: 'none' }, klem(t)], { duration: 240, easing: 'cubic-bezier(.4,0,.2,1)' }).finished.then(() => v.remove()); t.focus({ preventScroll: true }); return; }
+  toestel.style.setProperty('--rx', '0deg'); toestel.style.setProperty('--ry', '0deg'); $('los').href = site.u;
+  if (!venster) { venster = document.createElement('div'); venster.className = 'venster'; scherm.append(venster); if (!rustig) venster.animate([klem(tegel(id)), { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+  venster.replaceChildren(Object.assign(new Image(), { src: 'beeld/' + id + '.webp', alt: '' })); laad(site);
+}
+function naar(id, focus) { const h = id ? '#' + id : location.pathname; if ((id ?? '') !== location.hash.slice(1)) history.pushState(null, '', h); toon(id); if (id && focus) $('terug').focus({ preventScroll: true }); }
+const inBeeld = () => toestel.scrollIntoView({ behavior: rustig ? 'auto' : 'smooth', block: 'center' });
+
+document.querySelectorAll('.tegel').forEach(t => { const k = SITES.find(s => s.id === t.dataset.id).k; t.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); naar(t.dataset.id, true); inBeeld(); });
+  for (const n of ['pointerenter', 'focus']) t.addEventListener(n, () => { if (!nu) kamer(k); }); for (const n of ['pointerleave', 'blur']) t.addEventListener(n, () => { if (!nu) kamer(); }); });
+document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { naar(b.dataset.open, true); inBeeld(); }));
+$('terug').addEventListener('click', () => naar(null));
+const stap = d => { const i = nu ? SITES.indexOf(nu) : d > 0 ? -1 : 0; naar(SITES[(i + d + SITES.length) % SITES.length].id); }; $('vorige').addEventListener('click', () => stap(-1)); $('volgende').addEventListener('click', () => stap(1));
+$('maat').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.m === maat) return; maat = b.dataset.m; $('maat').querySelectorAll('button').forEach(k => k.setAttribute('aria-pressed', String(k === b))); if (nu) laad(nu); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && nu) naar(null); }); addEventListener('popstate', () => toon(location.hash.slice(1) || null)); addEventListener('hashchange', () => toon(location.hash.slice(1) || null));
+new ResizeObserver(pas).observe(scherm);
+// het scherm kantelt mee met de muis zolang het overzicht open is
+if (!rustig && matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { if (nu) return; toestel.style.setProperty('--ry', (e.clientX / innerWidth - .5) * 7 + 'deg'); toestel.style.setProperty('--rx', (.5 - e.clientY / innerHeight) * 5 + 'deg'); }, { passive: true });
+if (location.hash) toon(location.hash.slice(1));
+</script>
+</body>
+</html>
