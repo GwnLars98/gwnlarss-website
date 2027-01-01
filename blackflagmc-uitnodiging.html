@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- uitnodiging om te delen (2-1-2027): niet in zoekmachines en nergens op de site gelinkt -->
+<meta name="robots" content="noindex, nofollow">
+<title>Kom varen op BlackFlagMC</title>
+<meta name="description" content="BlackFlagMC: een Minecraft-server met een verhaal. Twee steden, twee teams en de schat van Kapitein BlackFlag.">
+<meta name="theme-color" content="#b98d47">
+<meta property="og:site_name" content="BlackFlagMC">
+<meta property="og:title" content="Kom varen op BlackFlagMC">
+<meta property="og:description" content="Een Minecraft-server met een verhaal. Twee steden, twee teams en de schat van Kapitein BlackFlag.">
+<meta property="og:image" content="https://gwnlarss.nl/minecraft/blackflagmc-logo.webp">
+<link rel="icon" href="minecraft/blackflagmc-icoon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cc.css?v=11">
+<style>
+    /* Een uitnodiging om te delen: wat BlackFlagMC is, wat het doel is, en voorbeelden op het prikbord uit de havens. */
+    .kop .merk { visibility: hidden; }
+    .top { display: grid; justify-items: center; gap: 18px; text-align: center; padding-block: 56px 0; }
+    .top h1 { margin: 0; } .top h1 img { width: min(760px, 90vw); height: auto; }
+    .top p { margin: 0; font-size: clamp(21px, 2.2vw, 26px); line-height: 1.45; max-width: 32em; text-wrap: balance; }
+    .knoppen { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 6px; }
+    .knoppen .knop { text-decoration: none; padding: 12px 24px; font-size: 20px; display: inline-flex; align-items: center; gap: 10px; border-radius: 0; border: 3px solid var(--goud); background: url(minecraft/hout.png) 0 0 / 384px 192px; image-rendering: pixelated; color: var(--perkament2); }
+    .knoppen .knop:hover, .knoppen .knop:focus-visible { border-color: var(--goud2); color: #fff; }
+    .knoppen svg { width: 22px; height: 22px; fill: currentColor; }
+
+    .deel { margin-top: clamp(72px, 9vw, 120px); }
+    .deel > h2 { margin: 0 0 22px; text-align: center; font: 400 clamp(40px, 5vw, 58px)/1 var(--kop); color: var(--perkament2); }
+    .tekst { max-width: 36em; margin: 0 auto; font-size: 20px; line-height: 1.55; text-align: center; text-wrap: pretty; }
+    .tekst + .tekst { margin-top: 16px; }
+
+    .teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px clamp(30px, 7vw, 100px); margin-top: 34px; }
+    .team { display: grid; justify-items: center; text-align: center; color: inherit; font: inherit; font-size: 18px; letter-spacing: 0; text-transform: none; }
+    .team img { height: clamp(140px, 18vw, 210px); width: auto; }
+    .team h3 { margin: 14px 0 4px; font: 400 clamp(34px, 4.2vw, 48px)/1 var(--kop); } .team.s h3 { color: #a5c6ee; } .team.z h3 { color: #f1bd78; }
+    .team p { margin: 0; color: #cfdcdc; font-size: 18px; max-width: 24em; }
+
+    .zegels { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 26px; margin: 30px 0 30px; padding: 0; list-style: none; }
+    .zegels li { display: grid; justify-items: center; gap: 6px; font-size: 16px; color: var(--perkament); }
+    .zegels img { height: 74px; width: auto; }
+
+    .prikbord { padding: clamp(24px, 4vw, 48px); background: url(minecraft/hout.png) 0 0 / 768px 384px; image-rendering: pixelated; border: 14px solid #2b2018; outline: 3px solid var(--goud); outline-offset: -9px; display: flex; flex-wrap: wrap; justify-content: center; gap: 34px 38px; }
+    .briefje { position: relative; flex: 0 1 360px; background: var(--perkament); color: var(--inkt); padding: 34px 26px 24px; display: grid; gap: 8px; align-content: start; image-rendering: auto; box-shadow: 6px 7px 0 rgba(14, 9, 5, 0.45); }
+    .briefje:nth-child(odd) { rotate: -1.3deg; } .briefje:nth-child(even) { rotate: 1deg; }
+    .briefje::before { content: ''; position: absolute; top: 9px; left: 50%; width: 16px; height: 16px; margin-left: -8px; background: #b5392c; box-shadow: inset 4px 4px 0 #d9695c, 3px 4px 0 rgba(58, 40, 20, 0.35); }
+    .briefje:nth-child(3n+2)::before { background: #3f6da3; box-shadow: inset 4px 4px 0 #7ea5d2, 3px 4px 0 rgba(58, 40, 20, 0.35); }
+    .briefje h3 { margin: 0; font: 400 30px/1.05 var(--kop); text-wrap: balance; } .briefje p { margin: 0; font-size: 18px; line-height: 1.45; }
+
+    .stappen { max-width: 34em; margin: 0 auto; padding: 0; list-style: none; counter-reset: stap; font-size: 20px; line-height: 1.5; }
+    .stappen li { counter-increment: stap; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-bottom: 1px solid rgba(207, 220, 220, 0.18); }
+    .stappen li:last-child { border: 0; }
+    .stappen li::before { content: counter(stap); font: 400 34px/1 var(--kop); color: var(--goud2); }
+    .klein { margin: 18px auto 0; text-align: center; color: #a9bcc0; font-size: 17px; max-width: 34em; }
+
+    .slot { margin-top: clamp(72px, 9vw, 120px); background: #0b1319; padding-block: 26px 30px; }
+    .slot .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 30px; color: #a9bcc0; }
+    .slot p { margin: 0; } .slot img { display: block; height: 58px; width: auto; }
+
+    @media (max-width: 760px) {
+        .teams { grid-template-columns: 1fr; }
+        .briefje { flex-basis: 100%; rotate: 0deg !important; }
+    }
+    @media (prefers-reduced-motion: reduce) { .briefje { rotate: 0deg !important; } }
+</style>
+</head>
+<body>
+<header class="wrap kop" id="kop"></header>
+<main class="wrap">
+    <section class="top">
+        <h1><img src="minecraft/blackflagmc-logo.webp" alt="BlackFlagMC" width="1200" height="280"></h1>
+        <p>Een Minecraft-server met een verhaal. Gratis, voor iedereen, en je speelt samen met je team.</p>
+        <div class="knoppen">
+            <a class="knop" href="https://discord.gg/nmu3Gt7WuE" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9-.3 13.6.1 18.1A19.9 19.9 0 0 0 6.2 21l1.3-2.1a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.5-13.6ZM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>Meld je aan in de Discord</a>
+        </div>
+    </section>
+
+    <section class="deel" aria-labelledby="wat">
+        <h2 id="wat">Wat is het?</h2>
+        <p class="tekst">Lang geleden verstopte Kapitein BlackFlag zijn schat en zette er zegels op. Sinds die dag hangt de mist over de zee. Nu wonen er twee volken op de eilanden, elk in een eigen havenstad, en ze praten niet veel met elkaar.</p>
+        <div class="teams">
+            <div class="team s">
+                <img src="minecraft/schild-stormhaven.webp" alt="" width="240" height="280">
+                <h3>Stormhaven</h3>
+                <p>Woont in Scandives, een Hanzestad aan het koude water in het noorden. Een kade met een vismarkt, een markt met een put en een staafkerk boven de stad.</p>
+            </div>
+            <div class="team z">
+                <img src="minecraft/schild-sunspire.webp" alt="" width="240" height="280">
+                <h3>Sunspire</h3>
+                <p>Woont in Zahrane, een woestijnstad rond een heldere bron in het zuiden. Reizigers noemen haar Sunspring. Een overdekte bazaar, een theehuis en een bastion aan zee.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="deel" aria-labelledby="doel">
+        <h2 id="doel">Het doel</h2>
+        <p class="tekst">Elk zegel is in acht stukken geslagen en over de eilanden verspreid. Zoek de stukken, maak een zegel heel en versla zijn bewaker. Heeft je team genoeg zegels in de kast, dan gaat de Kluis onder het Mistkasteel open. Het team dat de kist van de Kapitein opent, wint de reis.</p>
+        <ul class="zegels">
+            <li><img src="minecraft/zegel-storm.webp" alt="" width="96" height="96">Stormzegel</li>
+            <li><img src="minecraft/zegel-zon.webp" alt="" width="96" height="96">Zonnezegel</li>
+            <li><img src="minecraft/zegel-heks.webp" alt="" width="96" height="96">Heksenzegel</li>
+            <li><img src="minecraft/zegel-zee.webp" alt="" width="96" height="96">Zeezegel</li>
+            <li><img src="minecraft/zegel-kasteel.webp" alt="" width="96" height="96">Kasteelzegel</li>
+        </ul>
+        <p class="tekst">Na het openen van de kist gaat het spel gewoon door. Je stad, je spullen en de eilanden blijven, en je kunt verder spelen en bouwen.</p>
+    </section>
+
+    <section class="deel" aria-labelledby="voorbeeld">
+        <h2 id="voorbeeld">Zo kan een avond gaan</h2>
+        <div class="prikbord">
+            <article class="briefje"><h3>Een klus voor de apotheker</h3><p>Sigrid in Scandives zoekt zestien bessen voor haar zalf. Je plukt ze in het bos en krijgt smaragden. Help je de stad vaker, dan kennen de winkeliers je en betaal je minder.</p></article>
+            <article class="briefje"><h3>Een spoor door de stad</h3><p>Op het prikbord staat dat er een stuk van het Zeezegel tussen verdronken zuilen ligt. De havenwachter weet de richting, de bakker heeft een oude kaart, en de apotheker is er zelf geweest.</p></article>
+            <article class="briefje"><h3>De bewaker wordt wakker</h3><p>Jullie laatste stuk ligt in de kast. Het zegel is heel, en ergens op zee komt de Verdronken Stuurman boven. Samen versla je hem en draag je het zegel op je rug naar huis.</p></article>
+            <article class="briefje"><h3>Gestolen</h3><p>Iemand van Sunspire vaart 's nachts naar Scandives en haalt het Heksenzegel uit de kast. Dat mag, zolang er iemand van jouw team online is. Let dus op je haven.</p></article>
+            <article class="briefje"><h3>De mist trekt op</h3><p>Rond het Mistkasteel hangt de mist. Als hij even optrekt, gaat boven in de burcht de troonzaal open. Wie dan dichtbij is, hoort een deur.</p></article>
+            <article class="briefje"><h3>Onderweg</h3><p>Een fles spoelt aan met een briefje van iemand uit de Discord. Een spookschip vaart voorbij. En soms komt de Kraken boven, met een schat die je nergens anders vindt.</p></article>
+        </div>
+    </section>
+
+    <section class="deel" aria-labelledby="mee">
+        <h2 id="mee">Zo doe je mee</h2>
+        <ol class="stappen">
+            <li>Kom in de Discord en meld je aan met de naam van je Minecraft-account.</li>
+            <li>Installeer het modpack met de gratis Modrinth-app. De uitleg staat in de Discord.</li>
+            <li>Start het spel en klik op Naar BlackFlagMC. Op de pier in de lobby open je de schatkist, en je vaart uit naar de stad van je team.</li>
+        </ol>
+        <div class="knoppen" style="margin-top:26px">
+            <a class="knop" href="https://discord.gg/nmu3Gt7WuE" target="_blank" rel="noopener">Naar de Discord</a>
+        </div>
+        <p class="klein">Alleen op Minecraft Java Edition op de computer. Je team krijg je vanzelf bij je eerste overtocht.</p>
+    </section>
+</main>
+<footer class="slot"><div class="wrap"><p>BlackFlagMC</p><a href="https://gwnlarss.nl" target="_blank" rel="noopener" aria-label="Partner: GwnLarss Studio's"><img src="gwnlarss-studio.png?v=2" alt="Partner: GwnLarss Studio's" width="166" height="58"></a></div></footer>
+<script src="cc.js?v=11"></script>
+<script>CC.kop('');</script>
+</body>
+</html>
